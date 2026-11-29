@@ -1,4 +1,7 @@
 """Contrats du mail HTML autonome : liens, images et desinscription."""
+import io
+import os
+import re
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
@@ -85,6 +88,143 @@ class Infolettre(unittest.TestCase):
                 self.assertIn('alt', image)
                 self.assertNotIn(urlsplit(image['src']).path[-4:], ('.svg', 'webp'))
                 self.assertTrue(image.get('width'))
+
+
+@unittest.skipUnless(os.environ.get('INFOLETTRE_RENDU'), 'INFOLETTRE_RENDU non defini')
+class RenduInfolettre(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from playwright.sync_api import sync_playwright
+        cls.playwright = sync_playwright().start()
+        moteur = os.environ.get('INFOLETTRE_MOTEUR', 'chromium')
+        cls.browser = (
+            cls.playwright.chromium.launch(channel='msedge')
+            if moteur == 'chromium' else cls.playwright.webkit.launch()
+        )
+        cls.html = MODELE.read_text(encoding='utf-8').replace(
+            '{{POCHETTE}}', SITE + '/images/pochette-monsieur-clerge.jpg'
+        ).replace('{{CLIP}}', SITE + '/images/infolettre/monsieur-clerge-clip.jpg')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def page(self, largeur, sans_styles=False):
+        page = self.browser.new_page(viewport={'width': largeur, 'height': 900})
+        page.route('https://fonts.googleapis.com/**', lambda route: route.abort())
+
+        def fichier(route):
+            chemin = MODELE.parents[2] / urlsplit(route.request.url).path.lstrip('/')
+            if chemin.is_file():
+                route.fulfill(path=str(chemin))
+            else:
+                route.abort()
+
+        page.route(SITE + '/**', fichier)
+        html = self.html
+        if sans_styles:
+            html = re.sub(r'<style\b[^>]*>.*?</style>', '', html, flags=re.S)
+        page.set_content(html, wait_until='networkidle')
+        page.evaluate('document.fonts.ready')
+        return page
+
+    def gmail(self, page):
+        page.evaluate("""() => {
+            const body = document.body;
+            const message = document.createElement('div');
+            message.className = body.className;
+            message.style.cssText = body.style.cssText;
+            while (body.firstChild) message.appendChild(body.firstChild);
+            body.removeAttribute('class');
+            body.removeAttribute('style');
+            body.append(document.createElement('u'), message);
+        }""")
+
+    def inverser(self, page):
+        # Modele de l'inversion observee, pas une emulation de l'application Gmail.
+        page.evaluate("""() => {
+            const elements = Array.from(document.querySelectorAll('body,body *'));
+            const styles = elements.map(e => {
+                const s = getComputedStyle(e);
+                return {e, color:s.color, background:s.backgroundColor};
+            });
+            function inverse(value, background) {
+                const n = value.match(/[\\d.]+/g).map(Number);
+                if (n.length > 3 && n[3] === 0) return null;
+                const [r,g,b] = n;
+                if (Math.max(r,g,b)-Math.min(r,g,b) < 25)
+                    return `rgb(${255-r},${255-g},${255-b})`;
+                if (background) return `rgb(${255-r},${255-g},${255-b})`;
+                return `rgb(${Math.round(r*.25)},${Math.round(g*.25)},${Math.round(b*.25)})`;
+            }
+            for (const {e,color,background} of styles) {
+                const c=inverse(color, false), bg=inverse(background, true);
+                if (c) e.style.setProperty('color', c, 'important');
+                if (bg) e.style.setProperty('background-color', bg, 'important');
+            }
+        }""")
+
+    def contraste(self, element):
+        from PIL import Image
+        image = Image.open(io.BytesIO(element.screenshot())).convert('RGB')
+        lumieres = []
+        pixels = image.tobytes()
+        for debut in range(0, len(pixels), 3):
+            rgb = [v / 255 for v in pixels[debut:debut + 3]]
+            rgb = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in rgb]
+            lumieres.append(sum(v * poids for v, poids in zip(rgb, (.2126, .7152, .0722))))
+        lumieres.sort()
+        return (lumieres[int(len(lumieres) * .98)] + .05) / (lumieres[0] + .05)
+
+    def test_gmail_sombre_conserve_fond_et_contraste(self):
+        from PIL import Image
+        for largeur in (320, 390, 700, 1440):
+            with self.subTest(largeur=largeur):
+                page = self.page(largeur)
+                self.gmail(page)
+                for sombre in (False, True):
+                    if sombre:
+                        self.inverser(page)
+                    cadre = page.locator('.lettre-cadre')
+                    image = Image.open(io.BytesIO(cadre.screenshot())).convert('RGB')
+                    self.assertLess(max(image.getpixel((5, 10))), 20, 'Le fond noir a blanchi')
+                    self.assertGreaterEqual(self.contraste(page.locator('.lettre-prose p').first), 4.5)
+                    for texte in page.locator('.gmail-difference').all():
+                        self.assertGreaterEqual(self.contraste(texte), 4.5, texte.inner_text()[:60])
+                    for lien in page.locator('a').all():
+                        if lien.inner_text().strip() and not lien.locator('img').count():
+                            self.assertGreaterEqual(self.contraste(lien), 4.5, lien.inner_text())
+                    self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), largeur)
+                page.close()
+
+    def test_hors_gmail_images_et_actions_preservees(self):
+        for largeur in (320, 390, 700, 1440):
+            with self.subTest(largeur=largeur):
+                page = self.page(largeur)
+                self.assertEqual(page.locator('.gmail-screen').first.evaluate(
+                    'e => getComputedStyle(e).mixBlendMode'
+                ), 'normal')
+                self.assertEqual(page.locator('img').evaluate_all(
+                    'images => images.filter(i => !i.complete || !i.naturalWidth).length'
+                ), 0)
+                self.assertGreaterEqual(self.contraste(page.locator('.lettre-prose p').first), 4.5)
+                for bouton in page.locator('.lettre-bouton').all():
+                    taille = bouton.bounding_box()
+                    self.assertGreaterEqual(taille['height'], 44)
+                    self.assertGreaterEqual(taille['width'], 44)
+                self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), largeur)
+                page.close()
+
+    def test_sans_css_aucun_fond_verrouille_seul(self):
+        for largeur in (320, 390, 700):
+            with self.subTest(largeur=largeur):
+                page = self.page(largeur, sans_styles=True)
+                self.gmail(page)
+                self.inverser(page)
+                self.assertGreaterEqual(self.contraste(page.locator('.lettre-prose p').first), 4.5)
+                self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), largeur)
+                page.close()
 
 
 if __name__ == '__main__':
