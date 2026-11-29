@@ -177,6 +177,17 @@ class RenduInfolettre(unittest.TestCase):
         lumieres.sort()
         return (lumieres[int(len(lumieres) * .98)] + .05) / (lumieres[0] + .05)
 
+    def verifier_degrade(self, element):
+        from PIL import Image
+        image = Image.open(io.BytesIO(element.screenshot())).convert('RGB')
+        couleurs = [
+            image.getpixel((5, round(10 + (image.height - 21) * position / 10)))
+            for position in range(11)
+        ]
+        self.assertTrue(all(b > max(r, g) for r, g, b in couleurs), 'Fond non bleu')
+        bleus = [b for r, g, b in couleurs]
+        self.assertGreaterEqual(max(bleus) - min(bleus), 32, 'Fond uniforme au lieu du degrade')
+
     def test_gmail_sombre_conserve_fond_et_contraste(self):
         from PIL import Image
         for largeur in (320, 390, 700, 1440):
@@ -189,6 +200,7 @@ class RenduInfolettre(unittest.TestCase):
                     cadre = page.locator('.lettre-cadre')
                     image = Image.open(io.BytesIO(cadre.screenshot())).convert('RGB')
                     self.assertLess(max(image.getpixel((5, 10))), 20, 'Le fond noir a blanchi')
+                    self.verifier_degrade(page.locator('.lettre-prose'))
                     self.assertGreaterEqual(self.contraste(page.locator('.lettre-prose p').first), 4.5)
                     for texte in page.locator('.gmail-difference').all():
                         self.assertGreaterEqual(self.contraste(texte), 4.5, texte.inner_text()[:60])
@@ -209,6 +221,7 @@ class RenduInfolettre(unittest.TestCase):
                     'images => images.filter(i => !i.complete || !i.naturalWidth).length'
                 ), 0)
                 self.assertGreaterEqual(self.contraste(page.locator('.lettre-prose p').first), 4.5)
+                self.verifier_degrade(page.locator('.lettre-prose'))
                 for bouton in page.locator('.lettre-bouton').all():
                     taille = bouton.bounding_box()
                     self.assertGreaterEqual(taille['height'], 44)
@@ -225,6 +238,47 @@ class RenduInfolettre(unittest.TestCase):
                 self.assertGreaterEqual(self.contraste(page.locator('.lettre-prose p').first), 4.5)
                 self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), largeur)
                 page.close()
+
+    def test_liens_jaunes(self):
+        from PIL import Image
+        for largeur in (390, 700):
+            for mode in ('normal', 'gmail-clair', 'gmail-sombre', 'sans-css'):
+                with self.subTest(largeur=largeur, mode=mode):
+                    page = self.page(largeur, sans_styles=mode == 'sans-css')
+                    if mode.startswith('gmail'):
+                        self.gmail(page)
+                    if mode == 'gmail-sombre':
+                        self.inverser(page)
+                    for lien in page.locator('a').all():
+                        if not lien.inner_text().strip():
+                            continue
+                        texte = lien.locator('.gmail-yellow').first
+                        self.assertEqual(texte.count(), 1, lien.inner_text())
+                        image = Image.open(io.BytesIO(texte.screenshot())).convert('RGB')
+                        pixels = image.tobytes()
+                        jaunes = sum(
+                            1 for i in range(0, len(pixels), 3)
+                            if pixels[i] > 180 and 120 < pixels[i + 1] < 230 and pixels[i + 2] < 110
+                        )
+                        proportion = jaunes / (image.width * image.height)
+                        self.assertGreater(proportion, .005, lien.inner_text())
+                        self.assertLess(proportion, .5, 'Fond jaune au lieu de lettres jaunes')
+                        self.assertGreaterEqual(self.contraste(texte), 4.5, lien.inner_text())
+                        if mode.startswith('gmail') and lien.evaluate(
+                            "e => e.style.textDecoration === 'underline'"
+                        ):
+                            ligne = max(
+                                sum(
+                                    1 for r, g, b in (
+                                        image.getpixel((x, y)) for x in range(image.width)
+                                    ) if r > 180 and 120 < g < 230 and b < 110
+                                )
+                                for y in range(image.height // 2, image.height)
+                            )
+                            self.assertGreater(
+                                ligne / image.width, .8, 'Soulignement absent : ' + lien.inner_text()
+                            )
+                    page.close()
 
 
 if __name__ == '__main__':
