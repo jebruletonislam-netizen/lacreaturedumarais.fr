@@ -170,9 +170,15 @@ chaque campagne utilisant ce document : `modern` ajoute un second titre, une ic�
 et de grandes marges autour du cadre. Ne pas changer le modèle des confirmations
 d'inscription. Le document fournit son fond noir, son viewport et un cadre de
 640 px maximum, sans marge extérieure sur mobile. Le texte de présentation conserve
-les trois paragraphes validés par l'auteur. Les polices Religath et Bebas Neue sont
-facultatives dans les messageries : Georgia et Arial prennent le relais si les polices
-distantes ou le bloc `<style>` sont bloqués. Le titre en Religath et la signature du
+les trois paragraphes validés par l'auteur. Le texte utilise Religath et ses ligatures,
+comme le site ; Cinzel, également prévu sur le site, prend le relais si Religath
+échoue. Sans polices distantes, la pile locale est Trajan Pro, Palatino Linotype,
+Book Antiqua, Palatino, Georgia, Times New Roman, puis `serif`, selon disponibilité.
+Les capitales sont conservées par `text-transform:uppercase` en ligne, sans modifier
+le texte source ; le corps reste à 16 px minimum. Bebas Neue reste prioritaire pour
+les boutons, puis Arial Narrow et Arial. Les déclarations de polices externes sont
+masquées à Outlook classique par une condition `!mso` : son moteur Word peut ignorer
+la pile de repli lorsqu'il rencontre `@font-face`. Le titre en Religath et la signature du
 site sont aussi fournis en PNG, avec texte alternatif, pour conserver leur dessin.
 Les PNG de `images/infolettre/` reprennent les visuels du projet : `blason-ppp-or.png`
 est le blason fourni par le propriétaire, isolé des fragments de texte voisins et
@@ -196,7 +202,9 @@ actions existent aussi en texte si les images sont bloquées. L'article, les par
 le clip YouTube et sa page avec photos ont chacun leur lien.
 Lancer `python -X utf8 -m unittest discover -s _outils -p test_infolettre.py`,
 puis contrôler le corps récupéré par API avec son `template`, et le rendu à
-320, 390 et 700 px, notamment sans polices distantes et sans bloc `<style>`.
+320, 390, 700 et 1440 px, notamment sans polices distantes et sans bloc `<style>`.
+Vérifier la police réellement utilisée, pas seulement `getComputedStyle().fontFamily`.
+Ces simulations ne remplacent pas une réception réelle dans Gmail, Outlook ou Mail.
 Un aperçu local du seul corps ne prouve pas l'absence de l'habillage Buttondown.
 Pendant les retouches, conserver le mail en brouillon (`status: draft`), même si une
 ancienne `publish_date` reste renseignée. Aucun envoi, test ou programmation sans accord
