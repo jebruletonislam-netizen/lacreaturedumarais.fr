@@ -175,6 +175,12 @@ est le blason fourni par le propriétaire, isolé des fragments de texte voisins
 centré sur fond noir ; la signature vient de `images/pied-titre.webp`, et l'icône
 Instagram de `images/icone-instagram.webp`. Le même blason sert d'icône et d'image
 de marque Buttondown, ainsi que de sceau en haut à droite et en bas au centre du mail.
+Pour changer ce visuel par API, téléverser le PNG avec `POST /v1/images` (champ
+multipart `image`). Les champs `icon` et `image` de la newsletter attendent la clé
+de stockage `images/...` de l'image téléversée, tandis que le champ `image` d'un
+email attend son URL absolue. Une URL externe affectée directement à l'icône est
+préfixée par le stockage et devient invalide : vérifier l'URL retournée et comparer
+le contenu téléchargé avec le PNG d'origine.
 L'avatar affiché près de l'expéditeur dans une boîte de réception dépend de la
 messagerie, pas seulement de ces réglages. Tous les liens du mail restent dans le
 mode normal ou les réseaux officiels. Buttondown ajoute le lien de désinscription
