@@ -163,10 +163,22 @@ sur une page noindex). Lancer `python -m unittest discover -s _outils -p test_fl
 puis, après publication, la même commande avec `FLUX_URL=https://lacreaturedumarais.fr/flux.xml`.
 L'infolettre (`_includes/infolettre.html`, page Nouvelles) inscrit les adresses sur
 Buttondown (compte `lacreaturedumarais`, français, heure de Paris). Modèle de mail de
-sortie : `_outils/infolettre/monsieur-clerge.html` (HTML en ligne, sans ligne vide ;
+sortie : `_outils/infolettre/monsieur-clerge.html` (styles essentiels en ligne, sans ligne vide ;
 remplacer `{{POCHETTE}}` et `{{CLIP}}` par des URL absolues du site et préfixer le corps
-par `<!-- buttondown-editor-mode: plaintext -->`). Programmer l'envoi 15 min après la
-publication de la sortie, pour que les images soient déjà en ligne.
+par `<!-- buttondown-editor-mode: plaintext -->`). Le texte de présentation conserve
+les trois paragraphes validés par l'auteur. Les polices Religath et Bebas Neue sont
+facultatives dans les messageries : Georgia et Arial prennent le relais si les polices
+distantes ou le bloc `<style>` sont bloqués. Le titre en Religath et la signature du
+site sont aussi fournis en PNG, avec texte alternatif, pour conserver leur dessin.
+Les PNG de `images/infolettre/` reprennent les visuels existants : le sceau recadre la
+partie gauche de `images/logo-ppp-entete.webp`, la signature vient de `images/pied-titre.webp`,
+et l'icône Instagram de `images/icone-instagram.webp`. Le sceau figure en haut à droite
+et en bas au centre ; tous les liens du mail restent dans le mode normal ou les réseaux
+officiels. Buttondown ajoute le lien de désinscription dans son propre pied de page.
+Pendant les retouches, conserver le mail en brouillon (`status: draft`), même si une
+ancienne `publish_date` reste renseignée. Aucun envoi, test ou programmation sans accord
+du propriétaire. Après validation, programmer au moins 15 min après la publication
+et vérifier que la page, les images et le clip sont accessibles avant l'envoi.
 
 Le générateur conserve les permaliens, les libellés, les titres des morceaux,
 les données de parution, les descriptions d'images et les paroles publiées des
