@@ -19,6 +19,15 @@ local : prévisualiser avec un serveur statique (`python -m http.server`), en sa
 que les pages en `layout: seo-page` et les routes déclarées seulement par
 `permalink` ne s'y affichent pas comme en production.
 
+Le bandeau normal utilise des rangées automatiques de même hauteur dans `index.html`
+et `seo-pages.css`, sans taille spéciale pour la dernière rubrique. Sur écran court,
+la navigation reste défilable. Tester ses extraits HTML/CSS avec
+`python -X utf8 -m unittest discover -s _outils -p test_navigation.py`
+(Playwright Python et Edge), puis contrôler les pages complètes.
+Le logo des archives putrides conserve son blason central ; son lettrage et sa
+couronne utilisent le vert `#39ff6e` avec un fin contour violet `#9608f8`,
+conformément à `charte.css`. Le logo du mode normal reste indépendant.
+
 `apercu.js` affiche l'aperçu d'un lien interne au survol (souris seulement). L'image
 retenue est, dans l'ordre : `og:image` de la page visée, portrait de sa fiche
 (`.fiche2 [data-lb-src]`), puis la première image de contenu, en ignorant décors,
