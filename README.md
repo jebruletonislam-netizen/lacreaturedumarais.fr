@@ -206,6 +206,26 @@ puis contrôler le corps récupéré par API avec son `template`, et le rendu à
 Vérifier la police réellement utilisée, pas seulement `getComputedStyle().fontFamily`.
 Ces simulations ne remplacent pas une réception réelle dans Gmail, Outlook ou Mail.
 Un aperçu local du seul corps ne prouve pas l'absence de l'habillage Buttondown.
+Gmail sur iPhone peut inverser les couleurs unies tout en conservant les dégradés :
+ne jamais verrouiller seulement le fond, au risque d'obtenir du texte sombre sur
+fond sombre. Le modèle cible Gmail avec `u + .lettre-body` (conserver le doctype
+et la classe du body), puis protège les fonds et le texte ensemble. Les deux
+conteneurs `gmail-screen` / `gmail-difference` entourent seulement le texte,
+jamais les images. La technique conserve le blanc, pas les couleurs arbitraires :
+dans Gmail, les liens et légendes passent donc en blanc ; titres dorés et blasons
+en image gardent leurs couleurs. Les boutons pleins utilisent du blanc sur rouge
+`#c00000` pour conserver un contraste suffisant. Hors Gmail, les liens gardent
+leurs couleurs. Si le CSS est retiré, aucune image de fond ne reste verrouillée
+seule : les couleurs unies peuvent être adaptées ensemble par la messagerie.
+Source du correctif : [Gmail et les modes de fusion](https://www.hteumeuleu.com/2021/fixing-gmail-dark-mode-css-blend-modes/).
+Les tests de rendu optionnels nécessitent Playwright Python et Pillow :
+`$env:INFOLETTRE_RENDU='1'; python -X utf8 -m unittest discover -s _outils -p test_infolettre.py`.
+Ils utilisent Edge par défaut ; définir aussi `$env:INFOLETTRE_MOTEUR='webkit'`
+pour WebKit (installer ce moteur avec `python -m playwright install webkit` s'il manque).
+Ils reproduisent la transformation observée, mesurent un contraste d'au moins
+4,5:1, vérifient le fond noir, les images et les débordements. WebKit n'est pas
+l'application Gmail iPhone : terminer par un test reçu sur l'appareil, en clair et
+en sombre, avant de déclarer ce rendu validé.
 Pendant les retouches, conserver le mail en brouillon (`status: draft`), même si une
 ancienne `publish_date` reste renseignée. Aucun envoi, test ou programmation sans accord
 du propriétaire. Après validation, programmer au moins 15 min après la publication
