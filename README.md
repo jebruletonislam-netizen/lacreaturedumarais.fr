@@ -170,15 +170,24 @@ les trois paragraphes validés par l'auteur. Les polices Religath et Bebas Neue 
 facultatives dans les messageries : Georgia et Arial prennent le relais si les polices
 distantes ou le bloc `<style>` sont bloqués. Le titre en Religath et la signature du
 site sont aussi fournis en PNG, avec texte alternatif, pour conserver leur dessin.
-Les PNG de `images/infolettre/` reprennent les visuels existants : le sceau recadre la
-partie gauche de `images/logo-ppp-entete.webp`, la signature vient de `images/pied-titre.webp`,
-et l'icône Instagram de `images/icone-instagram.webp`. Le sceau figure en haut à droite
-et en bas au centre ; tous les liens du mail restent dans le mode normal ou les réseaux
-officiels. Buttondown ajoute le lien de désinscription dans son propre pied de page.
+Les PNG de `images/infolettre/` reprennent les visuels du projet : `blason-ppp-or.png`
+est le blason fourni par le propriétaire, isolé des fragments de texte voisins et
+centré sur fond noir ; la signature vient de `images/pied-titre.webp`, et l'icône
+Instagram de `images/icone-instagram.webp`. Le même blason sert d'icône et d'image
+de marque Buttondown, ainsi que de sceau en haut à droite et en bas au centre du mail.
+L'avatar affiché près de l'expéditeur dans une boîte de réception dépend de la
+messagerie, pas seulement de ces réglages. Tous les liens du mail restent dans le
+mode normal ou les réseaux officiels. Buttondown ajoute le lien de désinscription
+dans son propre pied de page.
 Pendant les retouches, conserver le mail en brouillon (`status: draft`), même si une
 ancienne `publish_date` reste renseignée. Aucun envoi, test ou programmation sans accord
 du propriétaire. Après validation, programmer au moins 15 min après la publication
 et vérifier que la page, les images et le clip sont accessibles avant l'envoi.
+Les adresses des abonnés restent exclusivement chez Buttondown, jamais dans le dépôt.
+Une inscription API de type `regular` suppose un accord préalable ; le formulaire
+public conserve la double confirmation. Les tests utilisent
+`POST /v1/emails/{id}/send-draft` avec le seul propriétaire dans `recipients`, sans
+envoyer la campagne aux abonnés.
 
 Le générateur conserve les permaliens, les libellés, les titres des morceaux,
 les données de parution, les descriptions d'images et les paroles publiées des
