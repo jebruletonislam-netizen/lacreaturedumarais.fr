@@ -162,7 +162,11 @@ matter et entre seul dans le flux, du plus récent au plus ancien (pas de `flux_
 sur une page noindex). Lancer `python -m unittest discover -s _outils -p test_flux.py`,
 puis, après publication, la même commande avec `FLUX_URL=https://lacreaturedumarais.fr/flux.xml`.
 L'infolettre (`_includes/infolettre.html`, page Nouvelles) inscrit les adresses sur
-Buttondown (compte `lacreaturedumarais`) : écrire chaque envoi depuis Buttondown.
+Buttondown (compte `lacreaturedumarais`, français, heure de Paris). Modèle de mail de
+sortie : `_outils/infolettre/monsieur-clerge.html` (HTML en ligne, sans ligne vide ;
+remplacer `{{POCHETTE}}` et `{{CLIP}}` par des URL absolues du site et préfixer le corps
+par `<!-- buttondown-editor-mode: plaintext -->`). Programmer l'envoi 15 min après la
+publication de la sortie, pour que les images soient déjà en ligne.
 
 Le générateur conserve les permaliens, les libellés, les titres des morceaux,
 les données de parution, les descriptions d'images et les paroles publiées des
