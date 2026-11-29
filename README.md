@@ -206,16 +206,26 @@ puis contrôler le corps récupéré par API avec son `template`, et le rendu à
 Vérifier la police réellement utilisée, pas seulement `getComputedStyle().fontFamily`.
 Ces simulations ne remplacent pas une réception réelle dans Gmail, Outlook ou Mail.
 Un aperçu local du seul corps ne prouve pas l'absence de l'habillage Buttondown.
+Le texte repose sur un dégradé bleu nuit `#000020` → `#000068` → `#000030`,
+inspiré du bleu profond du site. Le dégradé reste dans le bloc CSS, jamais en ligne :
+les clients qui retirent les styles ou ignorent les dégradés gardent le bleu uni de secours.
 Gmail sur iPhone peut inverser les couleurs unies tout en conservant les dégradés :
 ne jamais verrouiller seulement le fond, au risque d'obtenir du texte sombre sur
 fond sombre. Le modèle cible Gmail avec `u + .lettre-body` (conserver le doctype
 et la classe du body), puis protège les fonds et le texte ensemble. Les deux
 conteneurs `gmail-screen` / `gmail-difference` entourent seulement le texte,
-jamais les images. La technique conserve le blanc, pas les couleurs arbitraires :
-dans Gmail, les liens et légendes passent donc en blanc ; titres dorés et blasons
-en image gardent leurs couleurs. Les boutons pleins utilisent du blanc sur rouge
-`#c00000` pour conserver un contraste suffisant. Hors Gmail, les liens gardent
-leurs couleurs. Si le CSS est retiré, aucune image de fond ne reste verrouillée
+jamais les images. Leur masque blanc protège le texte courant. Chaque libellé
+cliquable ajoute, dans cet ordre, `gmail-yellow`, `gmail-yellow-multiply` et
+`gmail-yellow-difference` : le masque du texte est teinté en jaune par multiplication
+avant la fusion avec le fond, sans colorer le rectangle du lien. Conserver ces
+trois couches à l'intérieur de `gmail-difference`, y compris pour les liens dans
+les paragraphes et le pied de page. Hors Gmail ou sans CSS, les spans héritent
+du jaune `#ffcc00` défini en ligne sur le lien. Pour les liens soulignés, répéter
+`text-decoration:underline` sur `gmail-yellow-difference` : le trait doit appartenir
+au masque intérieur pour rester visible et jaune, notamment dans les paragraphes.
+Les boutons pleins utilisent
+ce jaune sur rouge `#b00000` pour conserver un contraste d'au moins 4,5:1.
+Les images gardent leurs couleurs. Si le CSS est retiré, aucune image de fond ne reste verrouillée
 seule : les couleurs unies peuvent être adaptées ensemble par la messagerie.
 Source du correctif : [Gmail et les modes de fusion](https://www.hteumeuleu.com/2021/fixing-gmail-dark-mode-css-blend-modes/).
 Les tests de rendu optionnels nécessitent Playwright Python et Pillow :
@@ -223,7 +233,10 @@ Les tests de rendu optionnels nécessitent Playwright Python et Pillow :
 Ils utilisent Edge par défaut ; définir aussi `$env:INFOLETTRE_MOTEUR='webkit'`
 pour WebKit (installer ce moteur avec `python -m playwright install webkit` s'il manque).
 Ils reproduisent la transformation observée, mesurent un contraste d'au moins
-4,5:1, vérifient le fond noir, les images et les débordements. WebKit n'est pas
+4,5:1, vérifient les pixels jaunes des libellés et de leur soulignement,
+le fond noir, le dégradé bleu, les images et les débordements.
+Vérifier la couleur peinte, pas seulement `color`, car les modes
+de fusion modifient le rendu final. WebKit n'est pas
 l'application Gmail iPhone : terminer par un test reçu sur l'appareil, en clair et
 en sombre, avant de déclarer ce rendu validé.
 Pendant les retouches, conserver le mail en brouillon (`status: draft`), même si une
