@@ -163,9 +163,13 @@ sur une page noindex). Lancer `python -m unittest discover -s _outils -p test_fl
 puis, après publication, la même commande avec `FLUX_URL=https://lacreaturedumarais.fr/flux.xml`.
 L'infolettre (`_includes/infolettre.html`, page Nouvelles) inscrit les adresses sur
 Buttondown (compte `lacreaturedumarais`, français, heure de Paris). Modèle de mail de
-sortie : `_outils/infolettre/monsieur-clerge.html` (styles essentiels en ligne, sans ligne vide ;
+sortie : `_outils/infolettre/monsieur-clerge.html` (document HTML complet, styles essentiels en ligne, sans ligne vide ;
 remplacer `{{POCHETTE}}` et `{{CLIP}}` par des URL absolues du site et préfixer le corps
-par `<!-- buttondown-editor-mode: plaintext -->`). Le texte de présentation conserve
+par `<!-- buttondown-editor-mode: plaintext -->`). Affecter `template: "naked"` à
+chaque campagne utilisant ce document : `modern` ajoute un second titre, une icône
+et de grandes marges autour du cadre. Ne pas changer le modèle des confirmations
+d'inscription. Le document fournit son fond noir, son viewport et un cadre de
+640 px maximum, sans marge extérieure sur mobile. Le texte de présentation conserve
 les trois paragraphes validés par l'auteur. Les polices Religath et Bebas Neue sont
 facultatives dans les messageries : Georgia et Arial prennent le relais si les polices
 distantes ou le bloc `<style>` sont bloqués. Le titre en Religath et la signature du
@@ -183,8 +187,17 @@ préfixée par le stockage et devient invalide : vérifier l'URL retournée et c
 le contenu téléchargé avec le PNG d'origine.
 L'avatar affiché près de l'expéditeur dans une boîte de réception dépend de la
 messagerie, pas seulement de ces réglages. Tous les liens du mail restent dans le
-mode normal ou les réseaux officiels. Buttondown ajoute le lien de désinscription
-dans son propre pied de page.
+mode normal ou les réseaux officiels. Le modèle `naked` n'ajoute pas de pied de
+page : conserver impérativement les liens visibles `{{ unsubscribe_url }}` et
+`{{ manage_subscription_url }}` dans le cadre, sans remplacer ces variables lors
+de l'envoi API. Buttondown les personnalise pour chaque destinataire.
+Le titre, la pochette, les blasons et la vignette du clip sont cliquables ; les
+actions existent aussi en texte si les images sont bloquées. L'article, les paroles,
+le clip YouTube et sa page avec photos ont chacun leur lien.
+Lancer `python -X utf8 -m unittest discover -s _outils -p test_infolettre.py`,
+puis contrôler le corps récupéré par API avec son `template`, et le rendu à
+320, 390 et 700 px, notamment sans polices distantes et sans bloc `<style>`.
+Un aperçu local du seul corps ne prouve pas l'absence de l'habillage Buttondown.
 Pendant les retouches, conserver le mail en brouillon (`status: draft`), même si une
 ancienne `publish_date` reste renseignée. Aucun envoi, test ou programmation sans accord
 du propriétaire. Après validation, programmer au moins 15 min après la publication
