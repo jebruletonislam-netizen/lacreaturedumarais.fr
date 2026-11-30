@@ -36,6 +36,10 @@ icônes, ailes, auras et en-têtes.
 Sur les fiches du bestiaire, les galeries d’au moins trois clips affichent trois
 clips par rangée dès 900 px et un seul en dessous. Les surnoms de Vampirix et
 d’Éphébus figurent sur leurs fiches respectives, pas dans l’index ni sur les pages d’album.
+Une fiche retirée du bestiaire redirige vers son index ; retirer aussi sa carte,
+ses références dans les autres fiches, son entrée dans la recherche et les repères
+liés à cette fiche, puis régénérer les registres. Cela ne supprime pas les crédits,
+clips ou photos conservés ailleurs.
 
 ### Merch (cabinet de curiosités)
 

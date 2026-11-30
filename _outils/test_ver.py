@@ -388,7 +388,7 @@ with sync_playwright() as p:
             ("Quelle est la philosophie de la Créature ?", "partisanisme"),
             ("Pourquoi mêler le sacré et la merde ?", "ferveur"),
             ("De Chyren à Confiteor", "Panvampirium"),
-            ("Qui est Madame Edwarda ?", "Edwarda"),
+            ("Qui est Éphébelle ?", "Éphébelle"),
             ("Et son enfant ?", "Éphébito"),
             ("Qui est Ephebto ?", "Éphébito"),
             ("Comment réparer mon moteur quantique intergalactique ?", "pas de passage assez sûr"),
@@ -416,7 +416,7 @@ with sync_playwright() as p:
             ("Quelles sont tes sources ?", "Biographie"),
             ("Sur quel album est Casso ?", "Rien à déclarer"),
             ("En quelle année est sorti Rien à déclarer ?", "2018"),
-            ("Quelle est la date de naissance exacte d’Edwarda ?", "pas de passage assez sûr"),
+            ("Quelle est la date de naissance exacte d’Éphébelle ?", "pas de passage assez sûr"),
         ]
         for query, expected in cases:
             answer = question(page, query)
@@ -429,15 +429,19 @@ with sync_playwright() as p:
         assert "2018" in page.locator(".cn-log").inner_text()
         assert page.locator(".cn-log .cn-m").count() <= 48
 
-        page.goto(BASE + "/mode-putride/bestiaire/edwarda/")
-        portrait = page.locator(".fiche2 .cz-edw")
-        assert portrait.get_attribute("data-lb-src") == "/images/putride/edwarda-portrait.webp"
-        assert page.locator(".gal a[href='/SECTIONS/actu/dive1.jpg']").count() == 1
+        for ancienne in ("/mode-putride/bestiaire/edwarda/", "/mode-putride-personnage-edwarda.html"):
+            page.goto(BASE + ancienne)
+            page.wait_for_url(BASE + "/mode-putride/bestiaire/")
+            assert page.locator("main a[href*='/edwarda/']").count() == 0
+            assert "Edwarda" not in page.locator("main").inner_text()
+        page.goto(BASE + "/mode-putride/bestiaire/ephebelle/")
+        portrait = page.locator(".fiche2 .fx-ebl")
+        assert portrait.get_attribute("data-lb-src") == "/images/putride/ephebelle-profil.jpg"
         assert page.locator(".fiche2 .fgz").evaluate(
-            "(im) => im.complete && im.naturalWidth === 900"
+            "(im) => im.complete && im.naturalWidth === 1365"
         )
-        photos = page.locator(".gal a[href*='/edw-']")
-        assert photos.count() == 9
+        photos = page.locator(".gal a:has(img[src$='.th.webp'])")
+        assert photos.count() == 4
         for photo in photos.all():
             if photo.evaluate("(a)=>a.closest('li').hidden"):
                 page.get_by_role("button", name="Page suivante", exact=True).click()
@@ -451,7 +455,7 @@ with sync_playwright() as p:
             active = int(page.locator("#lb .lb-c").inner_text().split("/")[0]) - 1
             enlarged = page.locator("#lb .lb-slide img").nth(active)
             assert enlarged.get_attribute("src") == full
-            page.wait_for_function("(im)=>im.complete && im.naturalWidth===1050", arg=enlarged.element_handle())
+            page.wait_for_function("(im)=>im.complete && Math.max(im.naturalWidth,im.naturalHeight)>900", arg=enlarged.element_handle())
             page.keyboard.press("Escape")
         context.close()
         print(f"Dialogue, contexte, fautes, historique et portrait : {width}px OK", flush=True)
@@ -513,14 +517,14 @@ with sync_playwright() as p:
         )
         page = context.new_page()
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(BASE + "/mode-putride/bestiaire/edwarda/")
-        portrait = page.locator(".fiche2 .cz-edw")
+        page.goto(BASE + "/mode-putride/bestiaire/ephebelle/")
+        portrait = page.locator(".fiche2 .fx-ebl")
         portrait.tap()
         assert "on" in portrait.get_attribute("class")
         assert not page.locator("#lb").is_visible()
         portrait.tap()
         page.wait_for_selector("#lb")
-        assert page.locator("#lb img[src$='edwarda-portrait.webp']").count() > 0
+        assert page.locator("#lb img[src$='ephebelle-profil.jpg']").count() > 0
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         context.close()
     print("Portrait tactile : effet puis liseuse à 320, 390 et 820px OK", flush=True)
