@@ -1,11 +1,27 @@
 import tempfile
 import unittest
+import json
 from pathlib import Path
 
 from oracle import ajoute_reperes, extraits, pieces_transcrites, url_page
 
 
 class OracleExtractionTests(unittest.TestCase):
+    def test_fiche_retiree_absente_du_bestiaire_et_des_registres(self):
+        racine = Path(__file__).resolve().parents[1]
+        bestiaire = racine / "mode-putride" / "bestiaire"
+        _, entries = extraits(bestiaire / "edwarda" / "index.html")
+        self.assertEqual(len(entries), 0)
+        for page in bestiaire.rglob("index.html"):
+            with self.subTest(page=page.relative_to(racine)):
+                self.assertNotIn("edwarda", page.read_text(encoding="utf-8").lower())
+        for nom in ("oracle-putride.json", "oracle-cachot.json"):
+            donnees = json.loads((racine / nom).read_text(encoding="utf-8"))
+            self.assertNotIn(
+                "/mode-putride/bestiaire/edwarda/",
+                [url for _, url in donnees["p"]],
+            )
+
     def extrait(self, html):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "index.html"
