@@ -942,7 +942,7 @@
     if(/^\/biographie\/$/.test(u))return ['D’où vient Cul-Pointu ?','Qui est Tancrède Charon ?'];
     if(/^\/presse\/$/.test(u))return ['Demander un dossier de presse','Quelle est l’actualité du label ?'];
     if(/^\/videos?\//.test(u))return ['Quel clip regarder d’abord ?'];
-    if(/^\/nouvelles\//.test(u))return ['Quelle est la prochaine sortie ?','Comment suivre les sorties ?'];
+    if(/^\/nouvelles\//.test(u))return ['Quelle est la dernière sortie ?','Comment suivre les sorties ?'];
     if(/^\/contact\/$/.test(u))return ['Comment proposer un concert ?'];
     return [];
   }
@@ -1148,7 +1148,7 @@
     if(KB)return Promise.resolve(KB);
     if(attente)return attente;
     var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},12000);
-    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=31',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
+    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=32',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
       if(!d||!Array.isArray(d.p)||!Array.isArray(d.e)||!d.e.length||
         !d.p.every(function(p){return Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string'&&/^\/(?!\/)/.test(p[1]);})||
         !d.e.every(function(e){return Array.isArray(e)&&Number.isInteger(e[0])&&d.p[e[0]]&&typeof e[1]==='string'&&typeof e[2]==='string'&&typeof e[3]==='string';}))throw new Error('Registres invalides');
@@ -1477,6 +1477,18 @@
     var noms=entites(q),oral=parole(q);
     if(oral&&!suiteDemandee&&(noms.length<2||oral.voix==='parcours'))return oral;
     var contextuel=!noms.length&&p&&p.sujet&&(suiteDemandee||/^(et |pourquoi (il|elle)|ses |son |sa |il |elle |ils |elles |quelles preuves|les sources|d ou)/.test(n));
+    /* l'actualité : le dernier article de /nouvelles/ (rangées du plus récent au plus ancien), puis les deux précédents */
+    if(!contextuel&&!suiteDemandee&&(/\b(quoi de neuf|actu|actus|actualites?|nouvelles|news|recemment|en ce moment)\b/.test(n)||!noms.length&&/\bderniere?s? (sortie|sorties|nouvelle|nouvelles|news)\b/.test(n))){
+      var pn=KB.P.findIndex(function(x){return x[1]==='/nouvelles/';}),dernieres=[];
+      KB.E.forEach(function(e,ix){if(e.p===pn&&e.h&&dernieres.length<3)dernieres.push(ix);});
+      if(dernieres.length){
+        var article=function(e){var i=KB.P.findIndex(function(x){return x[0]===e.h;});return i>=0?KB.P[i][1]:lien(e);};
+        var une=KB.E[dernieres[0]],url=article(une);
+        var hn=esc(normal?'Voici la dernière nouvelle des archives.':'Le dernier bruit qui remonte du marais. Frais, pour une fois.')+'<span class="src">'+esc(une.h)+'</span><q>'+esc(coupe(une.t,650))+'</q><br><a class="lire" href="'+esc(url)+'">Lire l’article →</a>';
+        if(dernieres.length>1)hn+='<span class="va">Avant cela : '+dernieres.slice(1).map(function(ix){var e=KB.E[ix];return '<a href="'+esc(article(e))+'">'+esc(e.h)+'</a>';}).join(' · ')+'</span>';
+        return {r:'a',h:hn,sujet:url,sources:[url],ix:dernieres[0],question:q};
+      }
+    }
     var pageP=contextuel?KB.P.findIndex(function(x){return x[1]===p.sujet;}):-1;
     var requete=(suiteDemandee&&p&&p.question?p.question:q).replace(/\bmme\b/gi,'Madame');
     if(!normal&&/\b(ton histoire|tes lieux|ou (habites|vis) tu)\b/.test(n)&&!noms.length&&!contextuel)requete+=' Ver baptistère';

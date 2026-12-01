@@ -292,6 +292,22 @@ const dateLisible = d => {
 const motsRares = texte => new Set(normaliseMots(texte).split(' ').filter(m => m.length >= 6));
 const indexMots = new WeakMap();
 
+// Le modele ignore la date : sans elle, une annonce passee ("sortiront le 30 novembre")
+// reste lue au futur apres la sortie.
+const jourParis = maintenant => {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Paris',
+      year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date(maintenant))
+      .map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}`;
+  } catch {
+    return new Date(maintenant).toISOString().slice(0, 10);
+  }
+};
+const dateDuJour = maintenant => `\n\nDATE DU JOUR\nNous sommes le ${dateLisible(jourParis(maintenant))}
+(heure de Paris). Une sortie dont la date est passee a eu lieu : parles-en au passe,
+meme si un extrait plus ancien l'annonce au futur.`;
+
 // Catalogue complet a chaque tour, paroles completes des deux titres les plus
 // cites (titre nomme, page consultee, vers recopie). Un titre sous embargo n'a
 // que sa date, jamais ses paroles.
@@ -626,7 +642,7 @@ export function prepareDialogue(data, notes = coulisses, corpus = registres, lis
     choisitCoulisses(messages, notes, tristana ? NOTES_TRISTANA : NOTES_ENTETE) +
     choisitParoles(messages, {tristana, page: titrePage, liste, maintenant});
   return {
-    messages: [{role: 'system', content: (tristana ? TRISTANA : PERSONNAGE) + memoire + page +
+    messages: [{role: 'system', content: (tristana ? TRISTANA : PERSONNAGE) + dateDuJour(maintenant) + memoire + page +
       '\n\nEXTRAITS DOCUMENTAIRES (le champ n donne le marqueur [S<n>])\n' + contexte + rappel + consigne},
     ...messages],
     sources,

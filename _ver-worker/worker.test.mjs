@@ -424,6 +424,14 @@ test('paroles : catalogue complet, titres cites en entier, embargo et reserve', 
   assert.doesNotMatch(messages[0].content, /le ver qui danse/);
 });
 
+test('date du jour a Paris transmise au modele', () => {
+  const contenu = quand => prepareDialogue({consent: true, revision: corpus.revision, ids: [],
+    persona: 'tristana', messages: [{role: 'user', content: 'Quoi de neuf ?'}]},
+    {noyau: '', sections: []}, corpus, [], Date.parse(quand)).messages[0].content;
+  assert.match(contenu('2026-11-30T23:30:00Z'), /DATE DU JOUR\nNous sommes le 1 decembre 2026\n\(heure de Paris\)/);
+  assert.match(contenu('2026-11-30T12:00:00Z'), /Nous sommes le 30 novembre 2026/);
+});
+
 test('statistiques anonymes de la question d ouverture', async () => {
   const d = new Date('2026-11-24T10:00:00Z');
   assert.equal(cleStat({persona: 'tristana', messages: [{role: 'user', content: 'Qui est  Monsieur Clerg\u00e9 ?'}]}, d),

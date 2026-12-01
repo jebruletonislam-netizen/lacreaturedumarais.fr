@@ -164,6 +164,11 @@ Le Worker joint le catalogue complet et les paroles entières des deux titres
 évoqués ; un titre sous embargo (`EMBARGO`) reste « sous scellés » jusqu'à sa date.
 Relancer le script à chaque nouvelle publication puis redéployer le Worker ;
 `npm run deploy` refuse de partir si le fichier manque ou est vide.
+Le message système donne aussi la date du jour (heure de Paris) : une sortie
+annoncée pour une date passée est racontée au passé. Après une sortie, publier
+quand même son article dans Nouvelles (accueil compris), régénérer les corpus et
+mettre au passé l'actualité des notes de coulisses. Sans IA, « Quoi de neuf ? »
+répond avec le premier article de `/nouvelles/`.
 
 ### Compte à rebours, infolettre et flux RSS
 
