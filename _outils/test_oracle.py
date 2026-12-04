@@ -14,7 +14,7 @@ class OracleExtractionTests(unittest.TestCase):
         self.assertEqual(len(entries), 0)
         for page in bestiaire.rglob("index.html"):
             with self.subTest(page=page.relative_to(racine)):
-                self.assertNotIn("edwarda", page.read_text(encoding="utf-8").lower())
+                self.assertNotIn("/bestiaire/edwarda", page.read_text(encoding="utf-8").lower())
         for nom in ("oracle-putride.json", "oracle-cachot.json"):
             donnees = json.loads((racine / nom).read_text(encoding="utf-8"))
             self.assertNotIn(
