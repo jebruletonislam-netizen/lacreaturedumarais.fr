@@ -85,6 +85,9 @@ body{min-height:100vh;background:#000;color:#fff;font:400 2.25rem/2rem "Bebas Ne
 .route-content .ah h2{display:inline-block;margin:.2rem 0 1rem;padding:.04em .1em 0;border:0;background:#fc0;color:#000;line-height:.8;text-shadow:none}
 .route-content .machine-album-title{display:inline;margin:.2rem 0 1rem;padding:.04em .1em 0;border:0;background:#fc0;color:#000;font:400 4.6rem/.82 "Bebas Neue",sans-serif;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:none}
 .route-content .clip-title{text-transform:uppercase}
+.route-content .clip-miniature{max-width:38rem;margin:1.5rem auto}
+.route-content .clip-miniature img{display:block;width:100%;height:auto;margin:0}
+.route-content .clip-miniature figcaption{margin-top:.45rem;text-align:center;font-size:.95rem;opacity:.85}
 .route-content .ah p{font-family:"Bebas Neue","Arial Narrow",Impact,sans-serif;font-size:2.3rem;letter-spacing:.01em;line-height:1.1}
 .route-content .cgal{display:grid;grid-template-columns:minmax(0,1fr);gap:1.8rem;max-width:90rem}
 .route-content .cc{display:grid;grid-template-columns:minmax(0,36rem) minmax(0,1fr);align-items:center;gap:2rem;min-height:clamp(14rem,24vh,22rem);padding:1rem 0;border-bottom:.2rem solid rgba(255,0,0,.55)}

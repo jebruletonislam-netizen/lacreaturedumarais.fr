@@ -35,6 +35,8 @@ Site officiel : https://lacreaturedumarais.fr/
 - Clips : Misérables, Chimaera Rothomagensis, La côte Sainte-Catherine, La Chute, Dis, ferme un instant les yeux
 
 ## Photos et visuels
+- [Portrait officiel de Tancrède Charon, alias Cul-Pointu et La Créature du Marais](https://lacreaturedumarais.fr/images/creature.webp) : robe noire et lance, image HD ; [page source](https://lacreaturedumarais.fr/la-creature-du-marais/)
+- [Miniature de Chimaera Rothomagensis](https://lacreaturedumarais.fr/images/miniature-chimaera-rothomagensis.jpg) : la Créature frappe aux portes de Saint-Patrice, à Rouen, une torche à la main ; [récit et contexte](https://lacreaturedumarais.fr/video/clip-chimaera/)
 - Pochettes : en tête de chaque page album ou single de la [Discographie](https://lacreaturedumarais.fr/discographie/), en haute définition sur la page [Presse](https://lacreaturedumarais.fr/presse/)
 - [Monsieur Clergé : clip et photos](https://lacreaturedumarais.fr/video/clip-monsieur-clerge/) : clip du troisième single d’In Odium Fidei (30 novembre 2026)
 - Photos du tournage de Misérables (Rouen) : [Il y a des choses qui puent à Rouen](https://lacreaturedumarais.fr/nouvelles/il-y-a-des-choses-qui-puent-a-rouen/) et [page du clip](https://lacreaturedumarais.fr/video/clip-miserables/)
@@ -42,6 +44,7 @@ Site officiel : https://lacreaturedumarais.fr/
 - Visuels d'Omerta434 (pochette, disque, un visuel par titre) : [Omerta434](https://lacreaturedumarais.fr/discographie/omerta434/)
 - Photo officielle de Tancrède Charon : [La Créature du Marais](https://lacreaturedumarais.fr/la-creature-du-marais/)
 - Crédit des photos et visuels : © PUANTEUR PUTRIDE Productions (conditions : [Droits d’utilisation](https://lacreaturedumarais.fr/droits-d-utilisation/))
+- Les images publiques sont associées à leurs pages sources dans le [sitemap d’images](https://lacreaturedumarais.fr/sitemap.xml). Les photos illustrent ces pages ; les légendes distinguent portrait, pochette, miniature et tournage. Conserver ce contexte et le crédit lors d’une présentation.
 
 ## Écoute
 - Bandcamp : https://cul-pointu.bandcamp.com/

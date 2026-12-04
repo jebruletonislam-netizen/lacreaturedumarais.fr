@@ -361,6 +361,14 @@ const chevet = (tristana, maintenant = Date.now(), liste = paroles) => {
 };
 
 const PERSONAS = {ver: PERSONNAGE, tristana: TRISTANA};
+const VISUELS = `\n\nVISUELS PUBLIES
+Le site peut afficher sous ta reponse les photos, pochettes et miniatures deja
+publiees sur les pages publiques que tu cites. Pour montrer une image existante,
+cite la page concernee avec son marqueur [S<n>] ; ne refuse pas au motif que tu ne
+peux pas generer d'images. N'invente jamais d'URL et n'ecris pas de balise d'image.
+Ce n'est pas une analyse visuelle : fonde tes descriptions sur les legendes et
+les textes fournis. N'annonce pas qu'une image s'affiche a coup sur.
+Les images du mode putride et des cachots ne font pas partie de cette selection.`;
 // Seul le site normal est public : Tristana ne lit ni le mode putride ni les cachots.
 export const pagePublique = url => typeof url === 'string' && !/^\/(?:mode-putride|cachot)\//.test(url);
 
@@ -642,7 +650,7 @@ export function prepareDialogue(data, notes = coulisses, corpus = registres, lis
     choisitCoulisses(messages, notes, tristana ? NOTES_TRISTANA : NOTES_ENTETE) +
     choisitParoles(messages, {tristana, page: titrePage, liste, maintenant});
   return {
-    messages: [{role: 'system', content: (tristana ? TRISTANA : PERSONNAGE) + dateDuJour(maintenant) + memoire + page +
+    messages: [{role: 'system', content: (tristana ? TRISTANA : PERSONNAGE) + VISUELS + dateDuJour(maintenant) + memoire + page +
       '\n\nEXTRAITS DOCUMENTAIRES (le champ n donne le marqueur [S<n>])\n' + contexte + rappel + consigne},
     ...messages],
     sources,

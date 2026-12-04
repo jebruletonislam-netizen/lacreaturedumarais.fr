@@ -2,6 +2,7 @@
 
 python _outils/test_ver.py http://127.0.0.1:8851
 Ajouter --ia pour ne vérifier que le transport IA simulé, --fenetre pour la fenêtre seule.
+Ajouter --images pour les visuels publics dans les deux dialogues.
 Les captures vont dans VER_CAPTURES (dossier temporaire par défaut).
 Nécessite Playwright Python et Microsoft Edge.
 """
@@ -299,6 +300,85 @@ def tristana(browser, width):
     print(f"Tristana, extraits publics, puces et partage en image {width}px OK", flush=True)
 
 
+def images_dialogue(browser, width):
+    """Visuels publiés, limites du sitemap, restauration et erreurs sans toucher au texte."""
+    for normal in (True, False):
+        context = browser.new_context(viewport={"width": width, "height": 844})
+        context.add_init_script("localStorage.setItem('lcdm-calme','1')")
+        endpoint = "https://ver-tests.workers.dev/chat"
+        context.route("**/ver-ia.json*", lambda route: route.fulfill(
+            content_type="application/json", body=json.dumps({"url": endpoint})))
+        etat = {"source": "/la-creature-du-marais/", "erreur": False}
+        requetes, erreurs = [], []
+        caption = "Portrait de La Créature du Marais <img src=x onerror=alert(1)>"
+        image = {"@type": "ImageObject", "contentUrl": "https://lacreaturedumarais.fr/images/creature.webp",
+                 "thumbnailUrl": "https://lacreaturedumarais.fr/presse/vignettes/creature.webp",
+                 "caption": caption}
+        images = [image, image,
+                  dict(image, contentUrl="https://ailleurs.invalid/pixel.webp"),
+                  dict(image, contentUrl="https://lacreaturedumarais.fr/images/putride/ver.webp"),
+                  dict(image, contentUrl="https://lacreaturedumarais.fr/images/absente-du-sitemap.webp")]
+        html = ('<meta name="robots" content="index,follow"><main>'
+                '<script type="application/ld+json">' + json.dumps({"@graph": images}) + "</script></main>")
+
+        def source(route):
+            route.fulfill(status=503 if etat["erreur"] else 200, content_type="text/html", body=html)
+
+        def service(route):
+            headers = {"Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Methods": "POST",
+                       "Access-Control-Allow-Headers": "Content-Type"}
+            if route.request.method == "OPTIONS":
+                route.fulfill(status=204, headers=headers)
+                return
+            route.fulfill(headers=headers, content_type="application/json", body=json.dumps({
+                "text": "Voici la page publiée. [S1]", "truncated": False, "suites": [],
+                "sources": [{"n": 1, "title": "Page source", "url": etat["source"]}],
+            }))
+
+        context.route("**/la-creature-du-marais/", source)
+        context.route(endpoint, service)
+        page = context.new_page()
+        page.on("pageerror", lambda e: erreurs.append(str(e)))
+        page.on("request", lambda r: requetes.append(r.url))
+        page.goto(BASE + ("/" if normal else "/mode-putride/bestiaire/ver/"))
+        page.locator(".cn-or").click()
+        page.locator(".cn-ai-on").click()
+        question(page, "Qui est la Créature du Marais ? Montrez-moi une photo.")
+        page.wait_for_function(
+            "() => { const i = document.querySelector('.cn-visuels img'); return i && i.naturalWidth > 0; }")
+        galerie = page.locator(".cn-visuels")
+        assert galerie.locator("img").count() == 1
+        assert galerie.locator("img").get_attribute("alt") == caption
+        assert galerie.locator("a[href='/images/creature.webp']").count() == 1
+        assert galerie.locator("a[href='/la-creature-du-marais/']").count() == 1
+        assert "© PUANTEUR PUTRIDE Productions" in galerie.inner_text()
+        assert page.locator(".cn-log img[src=x]").count() == 0
+        assert not any("ailleurs.invalid" in u or "absente-du-sitemap" in u for u in requetes)
+        assert not any("/images/putride/ver.webp" in u for u in requetes)
+        assert galerie.evaluate("(g) => g.scrollWidth <= g.clientWidth + 1")
+        page.screenshot(path=f"{SORTIE}/visuels-{'tristana' if normal else 'ver'}-{width}.png")
+        page.reload()
+        page.locator(".cn-or").click()
+        page.wait_for_selector(".cn-visuels img")
+        assert page.locator(".cn-visuels img").count() == 1
+
+        if not normal:
+            etat["source"] = "/mode-putride/bestiaire/gargouille/"
+            question(page, "Montre-moi la Gargouille.")
+            assert page.locator(".cn-wa").last.locator(".cn-visuels").count() == 0
+
+        etat["erreur"] = True
+        page.reload()
+        page.locator(".cn-or").click()
+        page.wait_for_selector(".cn-visuels-erreur")
+        assert "Voici la page publiée." in page.locator(".cn-log").inner_text()
+        assert page.locator(".cn-visuels img").count() == 0
+        assert "momentanément indisponibles" in page.locator(".cn-visuels-erreur").inner_text()
+        assert not erreurs, erreurs
+        context.close()
+    print(f"Visuels publics, sources, exclusion des images cachées et erreurs {width}px OK", flush=True)
+
+
 def fenetre(browser, width):
     """Sans IA : suggestions liées à la page, résumé, fenêtre agrandie, retour en bas et passage surligné."""
     mobile = width < 900
@@ -361,6 +441,11 @@ def fenetre(browser, width):
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge", args=["--mute-audio"])
     errors = []
+    if "--images" in sys.argv:
+        for width in (1366, 390):
+            images_dialogue(browser, width)
+        browser.close()
+        sys.exit(0)
     if "--ia" in sys.argv:
         for width in (1366, 390):
             dialogue_ia(browser, width)
@@ -397,7 +482,7 @@ with sync_playwright() as p:
         for query, expected in cases:
             answer = question(page, query)
             assert expected in answer, (width, query, answer)
-        assert page.locator(".cn-log img").count() == 0
+        assert page.locator(".cn-log img[src=x]").count() == 0
         cases = [
             ("Salut", "journée"),
             ("Comment vas-tu ?", "Kobal"),

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url><loc>https://lacreaturedumarais.fr/</loc><lastmod>2026-12-01</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/</loc><lastmod>2026-12-04</lastmod>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/accueil-demonia.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/accueil-jb.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-miserables.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/odium-fidei.jpg</image:loc></image:image>
@@ -10,10 +13,12 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-machines-infernales.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-jubile.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/la-creature-du-marais/</loc><lastmod>2026-11-01</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/la-creature-du-marais/</loc><lastmod>2026-12-04</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/biographie/</loc><lastmod>2026-11-01</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/biographie/</loc><lastmod>2026-12-04</lastmod>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.webp</image:loc></image:image>
+  </url>
   <url><loc>https://lacreaturedumarais.fr/discographie/</loc><lastmod>2026-11-30</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/odium-fidei.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-confiteor.webp</image:loc></image:image>
@@ -204,15 +209,16 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/SECTIONS/actu/poubelle.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/SECTIONS/actu/poubelle1.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/video/clip-chimaera/</loc><lastmod>2026-11-16</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/video/clip-chimaera/</loc><lastmod>2026-12-04</lastmod>
     <video:video>
-      <video:thumbnail_loc>https://img.youtube.com/vi/A_SfjREwRWI/maxresdefault.jpg</video:thumbnail_loc>
+      <video:thumbnail_loc>https://lacreaturedumarais.fr/images/miniature-chimaera-rothomagensis.jpg</video:thumbnail_loc>
       <video:title>Chimaera Rothomagensis</video:title>
       <video:description>Clip de La Créature du Marais tourné à Rouen : la gargouille de Saint Romain poursuit la Créature dans une chasse fantastique.</video:description>
       <video:player_loc>https://www.youtube.com/embed/A_SfjREwRWI</video:player_loc>
       <video:duration>260</video:duration>
       <video:publication_date>2025-09-19</video:publication_date>
     </video:video>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/miniature-chimaera-rothomagensis.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/angenoir1.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/angenoirblasonrouen.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/angenoir2.webp</image:loc></image:image>
@@ -300,7 +306,7 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/odium-fidei.jpg</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/droits-d-utilisation/</loc><lastmod>2026-11-16</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/droits-d-utilisation/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/mentions-legales/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/contact/</loc><lastmod>2026-11-01</lastmod></url>
 </urlset>

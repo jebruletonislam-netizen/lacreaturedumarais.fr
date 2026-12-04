@@ -75,6 +75,29 @@ class ScheduledSeoTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             controle(self.site, as_of=self.release)
 
+    def test_public_images_remain_accessible_to_search_and_ai_bots(self):
+        image = self.site / "images" / "portrait.webp"
+        image.parent.mkdir()
+        image.write_bytes(b"fixture")
+        (self.site / "sitemap.xml").write_text(
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+            f'<url><loc>{ORIGIN}/</loc><image:image><image:loc>{ORIGIN}/images/portrait.webp'
+            '</image:loc></image:image></url></urlset>', encoding="utf-8",
+        )
+        with contextlib.redirect_stdout(io.StringIO()):
+            controle(self.site)
+        with (self.site / "robots.txt").open("a", encoding="utf-8") as file:
+            file.write("\nUser-agent: OAI-SearchBot\nDisallow: /images/\n")
+        with self.assertRaisesRegex(ValueError, "Image bloquée pour OAI-SearchBot"):
+            controle(self.site)
+
+    def test_noimageindex_cannot_silently_hide_public_images(self):
+        with (self.site / "index.html").open("a", encoding="utf-8") as file:
+            file.write('<meta name="robots" content="index,follow,noimageindex">')
+        with self.assertRaisesRegex(ValueError, "Images interdites"):
+            controle(self.site, as_of=self.release)
+
 
 if __name__ == "__main__":
     unittest.main()

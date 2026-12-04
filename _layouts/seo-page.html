@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/seo-pages.css?v=5">
+  <link rel="stylesheet" href="/seo-pages.css?v=6">
   <link rel="stylesheet" href="/charte.css?v=1">
   {% if page.albums_css %}<link rel="stylesheet" href="/albums.css?v=1">{% endif %}
   <meta property="og:type" content="{% if page.youtube_id %}video.other{% elsif page.og_type %}{{ page.og_type }}{% else %}website{% endif %}">
@@ -27,12 +27,13 @@
   <meta property="og:url" content="{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}">
   <meta property="og:site_name" content="La Créature du Marais">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:image" content="{% if page.youtube_id %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% elsif page.og_image %}{{ page.og_image }}{% else %}https://lacreaturedumarais.fr/images/og-creature.jpg{% endif %}">
-  <meta property="og:image:alt" content="{% if page.youtube_id %}Miniature du clip {{ page.clip_title | escape }}{% elsif page.og_alt %}{{ page.og_alt | escape }}{% else %}La Créature du Marais, Tancrède Charon en robe noire tenant une lance, sur fond rouge{% endif %}">
+  <meta property="og:image" content="{% if page.primary_image %}https://lacreaturedumarais.fr{{ page.primary_image }}{% elsif page.youtube_id %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% elsif page.og_image %}{{ page.og_image }}{% else %}https://lacreaturedumarais.fr/images/og-creature.jpg{% endif %}">
+  <meta property="og:image:alt" content="{% if page.primary_image_alt %}{{ page.primary_image_alt | escape }}{% elsif page.youtube_id %}Miniature du clip {{ page.clip_title | escape }}{% elsif page.og_alt %}{{ page.og_alt | escape }}{% else %}La Créature du Marais, Tancrède Charon en robe noire tenant une lance, sur fond rouge{% endif %}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ page.title | escape }}">
   <meta name="twitter:description" content="{{ page.description | escape }}">
-  <meta name="twitter:image" content="{% if page.youtube_id %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% elsif page.og_image %}{{ page.og_image }}{% else %}https://lacreaturedumarais.fr/images/og-creature.jpg{% endif %}">
+  <meta name="twitter:image" content="{% if page.primary_image %}https://lacreaturedumarais.fr{{ page.primary_image }}{% elsif page.youtube_id %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% elsif page.og_image %}{{ page.og_image }}{% else %}https://lacreaturedumarais.fr/images/og-creature.jpg{% endif %}">
+  <meta name="twitter:image:alt" content="{% if page.primary_image_alt %}{{ page.primary_image_alt | escape }}{% elsif page.youtube_id %}Miniature du clip {{ page.clip_title | escape }}{% elsif page.og_alt %}{{ page.og_alt | escape }}{% else %}La Créature du Marais, Tancrède Charon en robe noire tenant une lance, sur fond rouge{% endif %}">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -42,6 +43,20 @@
     "name": {{ page.title | jsonify }},
     "description": {{ page.description | jsonify }},
     "inLanguage": "fr-FR",
+    {% if page.primary_image %}
+    "primaryImageOfPage": {
+      "@type": "ImageObject",
+      "@id": "https://lacreaturedumarais.fr{{ page.primary_image }}#image",
+      "contentUrl": "https://lacreaturedumarais.fr{{ page.primary_image }}",
+      "thumbnailUrl": "https://lacreaturedumarais.fr{{ page.primary_image_thumbnail | default: page.primary_image }}",
+      "caption": {{ page.primary_image_alt | jsonify }},
+      "about": {"@id": "https://lacreaturedumarais.fr/#artist"},
+      "creditText": "PUANTEUR PUTRIDE Productions",
+      "copyrightNotice": "© PUANTEUR PUTRIDE Productions",
+      "license": "https://lacreaturedumarais.fr/droits-d-utilisation/",
+      "acquireLicensePage": "https://lacreaturedumarais.fr/contact/"
+    },
+    {% endif %}
     "isPartOf": {"@id": "https://lacreaturedumarais.fr/#website"},
     "about": {"@id": "https://lacreaturedumarais.fr/#artist"}
   }
@@ -56,7 +71,7 @@
     "alternateName": ["La Créature du Marais", "Cul-Pointu"],
     "url": "https://lacreaturedumarais.fr/",
     "mainEntityOfPage": "https://lacreaturedumarais.fr/la-creature-du-marais/",
-    "image": "https://lacreaturedumarais.fr/images/creature.jpg",
+    "image": {"@id": "https://lacreaturedumarais.fr/images/creature.webp#image"},
     "jobTitle": "Artiste musical",
     "homeLocation": {
       "@type": "Place",
@@ -83,7 +98,7 @@
     "@type": "VideoObject",
     "name": {{ page.clip_title | jsonify }},
     "description": {{ page.description | jsonify }},
-    "thumbnailUrl": ["https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg"],
+    "thumbnailUrl": ["{% if page.primary_image %}https://lacreaturedumarais.fr{{ page.primary_image }}{% else %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% endif %}"],
     {% if page.upload_date %}"uploadDate": "{{ page.upload_date }}",{% endif %}
     {% if page.duration %}"duration": "{{ page.duration }}",{% endif %}
     "embedUrl": "https://www.youtube.com/embed/{{ page.youtube_id }}",
@@ -190,6 +205,6 @@
   {% if page.player %}<script src="/putride-genius.js?v=3"></script><script src="/lecteur.js?v=8"></script><script src="/titres.js?v=3"></script>{% endif %}
   <script src="/slime.js?v=16"></script>
 <script src="/apercu.js?v=3" defer></script>
-<script src="/coins.js?v=41" defer></script>
+<script src="/coins.js?v=42" defer></script>
 </body>
 </html>

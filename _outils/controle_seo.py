@@ -15,6 +15,8 @@ from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
 ORIGIN = "https://lacreaturedumarais.fr"
+IMAGE_BOTS = ("Googlebot-Image", "Bingbot", "OAI-SearchBot", "ChatGPT-User",
+              "Claude-SearchBot", "PerplexityBot")
 NS = {
     "s": "http://www.sitemaps.org/schemas/sitemap/0.9",
     "i": "http://www.google.com/schemas/sitemap-image/1.1",
@@ -113,6 +115,8 @@ def controle(site, base_url=None, as_of=None):
                 raise ValueError(f"Canonical incorrect : {page.canonicals}")
             if "noindex" in page.meta.get("robots", "").lower():
                 raise ValueError("Page noindex dans le sitemap")
+            if "noimageindex" in page.meta.get("robots", "").lower():
+                raise ValueError("Images interdites à l’indexation sur une page publique")
             if not page.title.strip() or not page.meta.get("description"):
                 raise ValueError("Titre ou description absent")
             for ld in objects(page.jsonld):
@@ -120,11 +124,21 @@ def controle(site, base_url=None, as_of=None):
                     for key in ("name", "description", "thumbnailUrl", "uploadDate", "embedUrl"):
                         if not ld.get(key):
                             raise ValueError(f"VideoObject sans {key}")
+                if ld.get("@type") == "ImageObject" and ld.get("contentUrl"):
+                    image_url = ld["contentUrl"]
+                    if not image_url.startswith(ORIGIN + "/"):
+                        raise ValueError("ImageObject hors du domaine canonique")
+                    for bot in IMAGE_BOTS:
+                        if not robots.can_fetch(bot, image_url):
+                            raise ValueError(f"ImageObject bloqué pour {bot} : {image_url}")
+                    for key in ("caption", "creditText", "copyrightNotice", "license", "acquireLicensePage"):
+                        if not ld.get(key):
+                            raise ValueError(f"ImageObject sans {key} : {image_url}")
             for image in item.findall("i:image/i:loc", NS):
                 images += 1
                 if not image.text or not image.text.startswith(ORIGIN + "/"):
                     raise ValueError("Image hors du domaine")
-                for bot in ("Googlebot-Image", "Bingbot"):
+                for bot in IMAGE_BOTS:
                     if not robots.can_fetch(bot, image.text):
                         raise ValueError(f"Image bloquée pour {bot} : {image.text}")
                 target = site / unquote(urlsplit(image.text).path).lstrip("/")

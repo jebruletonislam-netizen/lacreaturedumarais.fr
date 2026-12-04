@@ -92,6 +92,25 @@ en premier ? » sur un album, « D'où vient Cul-Pointu ? » sur la Biographie,
 « Demander un dossier de presse » sur Presse… Un bouton `[data-tristana="question"]`
 dans une page ouvre la fenêtre et pose la question (`Coins.pose(q)`), comme sur Presse.
 
+Les réponses sourcées de Tristana et du Ver peuvent montrer deux visuels publics,
+avec légende, crédit, ouverture de l'original et lien vers leur page. `coins.js`
+croise les images autorisées par `sitemap.xml` avec les `ImageObject` et les images
+de contenu des pages concernées ; aucune URL d'image n'est fournie par le modèle.
+Les fiches de la Créature et les disques putrides peuvent utiliser leur page
+publique équivalente, jamais leurs images cachées. Les requêtes restent sur le site,
+sont mises en cache pour la session et expirent après huit secondes ; un échec
+affiche un message sans retirer la réponse textuelle.
+Tester le rendu et ces limites avec `python -X utf8 _outils/test_ver.py http://127.0.0.1:8851 --images`.
+
+Pour les moteurs et les IA externes, conserver les originaux dans le sitemap
+d'images, des éléments HTML `img` avec texte alternatif, les métadonnées
+`ImageObject` et les autorisations de `robots.txt`. `primary_image`,
+`primary_image_alt` et, facultativement, `primary_image_thumbnail` décrivent
+l'image principale d'une page `seo-page` (aperçus sociaux et `primaryImageOfPage`).
+`llms.txt` donne aussi les liens directs du portrait officiel et de la miniature
+de Chimaera, avec leurs pages sources. Ces signaux facilitent la découverte,
+sans garantir une indexation ni un affichage par un service tiers.
+
 Sur `/discographie/monsieur-clerge/`, les puces proposent « Qui est Monsieur Clergé ? »
 dès le 30 novembre 2026 à 18 h 30 (`SORTIES` dans `coins.js`) ; avant cette date,
 les pages normales proposent « Que se passe-t-il le 30 novembre ? ». Chaque réponse

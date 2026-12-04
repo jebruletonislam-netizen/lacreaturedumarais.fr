@@ -78,6 +78,10 @@
   +'.cn-m a{color:var(--c2);text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:2px}'
   +'.cn-m .va{display:block;margin-top:6px;font-size:.88em;opacity:.9}'
   +'.cn-m .lire{display:inline-block;margin-top:6px;font-weight:600}'
+  +'.cn-visuels{max-width:94%;width:100%;margin:8px 0;box-sizing:border-box}.cn-visuels[hidden]{display:none}'
+  +'.cn-visuels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cn-visuels figure{min-width:0;margin:0;padding:7px;border:1px solid var(--l);border-radius:8px;background:#000}'
+  +'.cn-visuels img{display:block;width:100%;height:140px;object-fit:contain}.cn-visuels a{color:var(--c);text-underline-offset:2px}.cn-visuels figcaption{font-size:12px;line-height:1.35;margin-top:6px}'
+  +'.cn-visuels small{display:block;margin-top:5px;font-size:10px}.cn-visuels-erreur{font-size:12px;color:var(--c2)}'
   +'.cn-live::after{content:"▍";margin-left:2px;color:var(--c);animation:cn-dot 1s infinite}'
   /* trois suggestions au plus, toujours lisibles en entier : elles passent à la ligne au lieu de défiler */
   +'.cn-sug{display:flex;flex-wrap:wrap;gap:5px 6px;padding:2px 12px 8px}.cn-sug:empty{display:none}'
@@ -317,6 +321,7 @@
       if(normal&&!m.err&&kitUtile(w))w.appendChild(kitPresse());
       else if(normal&&!m.err&&infolettreUtile(w))w.appendChild(infolettre());}
     log.appendChild(w);
+    if(!m.ac&&!m.err&&m.sources&&m.sources.length)illustre(w,m);
     var corps=m.h;
     if(!anim||calme){d.innerHTML=corps;bas();return;}
     bas();
@@ -335,6 +340,113 @@
   }
   function ajoute(m,anim){hist.push(m);garde();bulle(m,anim);if(m.r==='a')suggestions();}
   function rendu(){log.textContent='';hist.forEach(function(m){bulle(m,false);});suggestions();majRelance();bas();}
+  /* Le sitemap autorise les images ; les pages citées fournissent leurs légendes.
+     Aucune URL d'image n'est acceptée du modèle, même chez le Ver. */
+  var indexVisuels=null,pagesVisuels=new Map();
+  function cheminVisuel(valeur){
+    if(typeof valeur!=='string'||!valeur)return '';
+    try{
+      var u=new URL(valeur,SITE),p=decodeURIComponent(u.pathname);
+      if(u.origin!==SITE||u.search||u.hash||!/^\/(?:images|SECTIONS|presse\/vignettes)\//.test(p)||
+        /^\/images\/(?:cachot|putride|retard-tinables|rouen)\//i.test(p)||!/\.(?:jpe?g|png|webp|avif)$/i.test(p))return '';
+      return u.pathname;
+    }catch(e){return '';}
+  }
+  function litVisuels(url){
+    var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},8000);
+    return fetch(url,{credentials:'same-origin',signal:controleur.signal}).then(function(r){
+      if(!r.ok||new URL(r.url).origin!==location.origin)throw new Error('Visuels HTTP '+r.status);
+      return r.text();
+    }).finally(function(){clearTimeout(timer);});
+  }
+  function sitemapVisuels(){
+    if(indexVisuels)return indexVisuels;
+    indexVisuels=litVisuels('/sitemap.xml').then(function(texte){
+      var xml=new DOMParser().parseFromString(texte,'application/xml'),index=new Map();
+      if(xml.querySelector('parsererror')||xml.documentElement.localName!=='urlset')throw new Error('Sitemap des visuels invalide');
+      Array.from(xml.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9','url')).forEach(function(page){
+        var loc=page.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9','loc')[0],u=loc&&new URL(loc.textContent);
+        if(!u||u.origin!==SITE||/^\/(?:mode-putride|cachot)/.test(u.pathname))return;
+        var images=Array.from(page.getElementsByTagNameNS('http://www.google.com/schemas/sitemap-image/1.1','loc'))
+          .map(function(n){return cheminVisuel(n.textContent);}).filter(Boolean);
+        if(images.length)index.set(u.pathname,images);
+      });
+      return index;
+    }).catch(function(e){indexVisuels=null;throw e;});
+    return indexVisuels;
+  }
+  function visuelsPage(url,autorises){
+    if(pagesVisuels.has(url))return pagesVisuels.get(url);
+    var attente=litVisuels(url).then(function(texte){
+      var doc=new DOMParser().parseFromString(texte,'text/html'),robots=doc.querySelector('meta[name=robots]'),images=[];
+      if(robots&&/\bnoindex\b/i.test(robots.content))return images;
+      function prend(src,legende,miniature){
+        src=cheminVisuel(src);
+        if(!src||autorises.indexOf(src)<0||images.some(function(i){return i.src===src;})||typeof legende!=='string'||!legende.trim())return;
+        images.push({src:src,miniature:cheminVisuel(miniature)||src,legende:legende.trim(),page:url});
+      }
+      function objet(o){
+        if(!o||typeof o!=='object')return;
+        if(o['@type']==='ImageObject')prend(o.contentUrl,o.caption||o.name,o.thumbnailUrl);
+        Object.keys(o).forEach(function(k){objet(o[k]);});
+      }
+      doc.querySelectorAll('script[type="application/ld+json"]').forEach(function(s){objet(JSON.parse(s.textContent));});
+      doc.querySelectorAll('main img').forEach(function(img){
+        if(img.closest('[hidden],[aria-hidden=true]'))return;
+        var lien=img.closest('a'),src=cheminVisuel(lien&&lien.getAttribute('href'))||img.getAttribute('src');
+        var picture=img.closest('picture'),source=picture&&picture.querySelector('source[type="image/webp"]');
+        prend(src,img.alt,source?source.getAttribute('srcset').split(/[ ,]/)[0]:img.getAttribute('src'));
+      });
+      return images;
+    }).catch(function(e){pagesVisuels.delete(url);throw e;});
+    pagesVisuels.set(url,attente);
+    return attente;
+  }
+  function pageVisuels(url){
+    if(url==='/mode-putride/bestiaire/createur/')return '/la-creature-du-marais/';
+    if(url==='/mode-putride/discographie/machines/')return '/discographie/les-machines-infernales/';
+    return url.replace(/^\/mode-putride\/(discographie\/|in-odium-fidei\/)/,function(_,suite){
+      return suite==='in-odium-fidei/'?'/discographie/in-odium-fidei/':'/discographie/';
+    });
+  }
+  function illustre(w,m){
+    var urls=Array.from(new Set(m.sources.map(function(u){return pageVisuels(u.split('#')[0]);})))
+      .filter(function(u){return /^\/(?!\/)/.test(u)&&!/^\/(?:mode-putride|cachot)/.test(u);});
+    if(!urls.length)return;
+    var bloc=D.createElement('div');bloc.className='cn-visuels';bloc.hidden=true;
+    w.insertBefore(bloc,w.querySelector('.cn-act'));
+    sitemapVisuels().then(function(index){
+      return Promise.all(urls.filter(function(u){return index.has(u);}).slice(0,2).map(function(u){return visuelsPage(u,index.get(u));}));
+    }).then(function(groupes){
+      if(!w.isConnected)return;
+      var motsQuestion=mots(m.question||''),vus=new Set(),images=[].concat.apply([],groupes).filter(function(i){
+        if(vus.has(i.src))return false;vus.add(i.src);return true;
+      });
+      function score(i){var t=norm(i.legende);return motsQuestion.filter(function(mot){return t.indexOf(mot)>=0;}).length;}
+      images.sort(function(a,b){return score(b)-score(a);});images=images.slice(0,2);
+      if(!images.length){bloc.remove();return;}
+      var grille=D.createElement('div');grille.className='cn-visuels-grid';bloc.appendChild(grille);
+      images.forEach(function(i){
+        var figure=D.createElement('figure'),lien=D.createElement('a'),img=D.createElement('img'),legende=D.createElement('figcaption'),source=D.createElement('a');
+        lien.href=i.src;lien.target='_blank';lien.rel='noopener';lien.setAttribute('aria-label','Ouvrir l’image : '+i.legende);
+        img.alt=i.legende;img.loading='lazy';img.decoding='async';
+        img.addEventListener('load',function(){if(colle)bas();});
+        img.addEventListener('error',function(){
+          console.error('Le Ver : image indisponible.',i.miniature);img.remove();
+          lien.textContent='Image indisponible — ouvrir l’original';
+        });
+        img.src=i.miniature;lien.appendChild(img);figure.appendChild(lien);
+        legende.appendChild(D.createTextNode(i.legende+' '));
+        source.href=i.page;source.textContent='Voir la page';legende.appendChild(source);figure.appendChild(legende);grille.appendChild(figure);
+      });
+      var credit=D.createElement('small'),droits=D.createElement('a');
+      droits.href='/droits-d-utilisation/';droits.textContent='© PUANTEUR PUTRIDE Productions';credit.appendChild(droits);bloc.appendChild(credit);
+      bloc.hidden=false;if(colle)bas();else majBas();
+    }).catch(function(e){
+      console.error('Le Ver : visuels indisponibles.',e);
+      if(w.isConnected){bloc.hidden=false;bloc.classList.add('cn-visuels-erreur');bloc.textContent='Les visuels sont momentanément indisponibles. Les pages citées restent accessibles.';}
+    });
+  }
   function dernierQ(){for(var i=hist.length-1;i>=0;i--)if(hist[i].r==='q')return i;return -1;}
   /* « Autre réponse » sur la dernière réponse de l'IA, « Réessayer » après un échec ;
      les gestes de forme reposent la même question pour une réponse plus courte, plus longue ou plus simple */
@@ -1148,7 +1260,7 @@
     if(KB)return Promise.resolve(KB);
     if(attente)return attente;
     var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},12000);
-    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=32',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
+    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=33',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
       if(!d||!Array.isArray(d.p)||!Array.isArray(d.e)||!d.e.length||
         !d.p.every(function(p){return Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string'&&/^\/(?!\/)/.test(p[1]);})||
         !d.e.every(function(e){return Array.isArray(e)&&Number.isInteger(e[0])&&d.p[e[0]]&&typeof e[1]==='string'&&typeof e[2]==='string'&&typeof e[3]==='string';}))throw new Error('Registres invalides');
@@ -1578,6 +1690,12 @@
       if(/\bkobal\b/.test(n)&&!/\bver\b/.test(n))requete+=' Ver farces';
     }
     var noms=entites(requete),r=cherche(requete);
+    if(!normal&&/\b(photos?|images?|portraits?|visuels?|pochettes?|miniatures?)\b/.test(n)){
+      noms.slice(0,2).forEach(function(pi){
+        var publicPi=pageDe(pageVisuels(KB.P[pi][1]));
+        if(publicPi>=0&&publicPi!==pi)prend(chapeau(publicPi));
+      });
+    }
     /* l'actualité vient des derniers articles de /nouvelles/, rangés du plus récent au plus ancien */
     if(/\b(quoi de neuf|actu|actus|actualites?|nouvelles|news|recemment|en ce moment|derniere?s? (sortie|sorties|nouvelle|nouvelles|clip|single|album|news))\b/.test(n)){
       var pn=KB.P.findIndex(function(p){return p[1]==='/nouvelles/';}),k=0;

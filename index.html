@@ -22,13 +22,41 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "ImageObject",
+      "contentUrl": "https://lacreaturedumarais.fr/images/accueil-demonia.webp",
+      "caption": "La Créature du Marais, alias Cul-Pointu, lisant un magazine.",
+      "creditText": "PUANTEUR PUTRIDE Productions",
+      "copyrightNotice": "© PUANTEUR PUTRIDE Productions",
+      "license": "https://lacreaturedumarais.fr/droits-d-utilisation/",
+      "acquireLicensePage": "https://lacreaturedumarais.fr/contact/"
+    },
+    {
+      "@type": "ImageObject",
+      "contentUrl": "https://lacreaturedumarais.fr/images/accueil-jb.webp",
+      "caption": "Jb en casque et cotte de mailles, tenant une flasque dans une ruelle.",
+      "creditText": "PUANTEUR PUTRIDE Productions",
+      "copyrightNotice": "© PUANTEUR PUTRIDE Productions",
+      "license": "https://lacreaturedumarais.fr/droits-d-utilisation/",
+      "acquireLicensePage": "https://lacreaturedumarais.fr/contact/"
+    },
+    {
       "@type": "Person",
       "@id": "https://lacreaturedumarais.fr/#artist",
       "name": "Tancrède Charon",
       "alternateName": ["La Créature du Marais", "Cul-Pointu"],
       "url": "https://lacreaturedumarais.fr/",
       "mainEntityOfPage": "https://lacreaturedumarais.fr/la-creature-du-marais/",
-      "image": "https://lacreaturedumarais.fr/images/creature.jpg",
+      "image": {
+        "@type": "ImageObject",
+        "@id": "https://lacreaturedumarais.fr/images/creature.webp#image",
+        "contentUrl": "https://lacreaturedumarais.fr/images/creature.webp",
+        "thumbnailUrl": "https://lacreaturedumarais.fr/presse/vignettes/creature.webp",
+        "caption": "Portrait officiel de Tancrède Charon, alias Cul-Pointu et La Créature du Marais, en robe noire et tenant une lance.",
+        "creditText": "PUANTEUR PUTRIDE Productions",
+        "copyrightNotice": "© PUANTEUR PUTRIDE Productions",
+        "license": "https://lacreaturedumarais.fr/droits-d-utilisation/",
+        "acquireLicensePage": "https://lacreaturedumarais.fr/contact/"
+      },
       "jobTitle": "Artiste musical",
       "homeLocation": {
         "@type": "Place",
@@ -667,7 +695,7 @@ body[data-via-ust] #archive-objets .back{display:none}
 <p><a class="identity-link" href="/la-creature-du-marais/">La Créature du Marais</a>, surnommée « Cul-Pointu », de son vrai nom Tancrède Charon, est un artiste underground normand basé à Rouen, capitale de la Normandie.</p>
 <figure class="ib" style="margin-top:.5rem"><img decoding="async" width="900" height="506" alt="La Créature du Marais lisant un magazine" loading="lazy" src="images/accueil-demonia.webp"/></figure>
 <p>Son univers met en scène une « post-France » en ruines, hantée par la perte du sacré, l’isolement et la sensation d’effondrement culturel. Rouen y devient une ville mentale et symbolique : cité gothique, marécage spirituel, refuge brumeux d’un poète errant entre désir de pureté et fascination pour la chute.</p>
-<figure class="ib"><img decoding="async" width="900" height="401" alt="Jb" loading="lazy" src="images/accueil-jb.webp"/></figure>
+<figure class="ib"><img decoding="async" width="900" height="401" alt="Jb en casque et cotte de mailles, tenant une flasque dans une ruelle" loading="lazy" src="images/accueil-jb.webp"/></figure>
 <p>Influencé par Baudelaire, Rabelais, Villon, Huysmans, Verlaine ou Céline, Tancrède mêle romantisme noir, catholicisme mystique, poésie médiévale et culture internet dans une écriture où le sublime côtoie constamment l’ordurier. Son œuvre explore la culpabilité, la solitude, l’amour obsessionnel, le péché, la honte et le besoin impossible de rédemption. Les figures féminines y apparaissent comme des muses idéalisées puis détruites par le désir, tandis que la religion devient à la fois refuge, obsession et combat intérieur. Derrière la provocation, l’humour noir et l’outrance volontaire se dessine surtout le portrait d’une bête hantée par la peur de la damnation, la nostalgie d’un absolu inaccessible et le sentiment de se repentir trop tard dans un monde vidé d’espoir.</p>
 <div class="clr"></div>
 <div class="blk"><h2>DERNIER MÉFAIT</h2>
@@ -1414,6 +1442,6 @@ else fail("Échec de l’envoi"+(m?" ("+m+")":"")+".")}})
 </script>
 <script src="slime.js?v=16"></script>
 <script src="apercu.js?v=3" defer></script>
-<script src="/coins.js?v=41" defer></script>
+<script src="/coins.js?v=42" defer></script>
 </body>
 </html>
