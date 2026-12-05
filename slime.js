@@ -517,8 +517,8 @@
     c.globalAlpha=1;
   }
   /* rose flamboyante : couronne, douze soufflets, meneaux ; l'oculus porte le blason de PUANTEUR PUTRIDE */
-  function rose(c,cx,cy,R,g,a,B,bl){
-    var col=teinte(g),lw=Math.min(10,Math.max(1,R*.012)),i,an,d=.17;
+  function rose(c,cx,cy,R,col,a,B,bl){
+    var lw=Math.min(10,Math.max(1,R*.012)),i,an,d=.17;
     neon(c,function(){c.beginPath();c.arc(cx,cy,R,0,TAU);},col,a,lw);
     neon(c,function(){c.beginPath();c.arc(cx,cy,R*.88,0,TAU);},col,a*.6,lw*.6);
     neon(c,function(){c.beginPath();c.arc(cx,cy,R*.45,0,TAU);},col,a*.45,lw*.5);
@@ -664,7 +664,7 @@
             fl.addColorStop(0,rgba(teinte(g),.28*eclat));fl.addColorStop(1,rgba(teinte(g),0));
             c.fillStyle=fl;c.fillRect(0,0,W,H);
           }
-          rose(c,cx,ry,R,g,allume*(1-.45*eclat),B,bl*(1+.7*eclat));
+          rose(c,cx,ry,R,teinte(g),allume*(1-.45*eclat),B,bl*(1+.7*eclat));
           paillettes(c,cx,ry,R*.95,bl*(1-eclat),eclats,dt);
         }
         tunnel(c,cx,cy,S0,p,g,allume,ph,.12,zr);
@@ -707,7 +707,8 @@
 
   var arriving=null;
   try{arriving=sessionStorage.getItem(KEY);sessionStorage.removeItem(KEY);}catch(e){}
-  if(arriving&&!reduce){
+  /* « dedale » : la page du dédale allume elle-même ses néons à l'arrivée */
+  if(arriving&&!reduce&&arriving!=='dedale'){
     busy=true;
     (arriving==='up'?revealUp():arriving==='cachot'?revealVisage():arriving==='cachot-up'?revealCachot(true):revealDown()).then(function(){busy=false;}).catch(function(error){console.error('Transition d’arrivée impossible',error);clearAll();busy=false;});
     setTimeout(function(){busy=false;},6000);
@@ -731,5 +732,6 @@
       setTimeout(function(){clearAll();busy=false;},4500);
     }).catch(function(error){console.error('Transition impossible',error);clearAll();busy=false;});
   });
-  window.Slime={couleurs:{vert:VERT,ombre:VERT_OMBRE,clair:VERT_CLAIR,trait:VERT_TRAIT,reflet:REFLET},crotte:crotte,clystere:clystereEtain,odeur:odeur};
+  window.Slime={couleurs:{vert:VERT,ombre:VERT_OMBRE,clair:VERT_CLAIR,trait:VERT_TRAIT,reflet:REFLET},crotte:crotte,clystere:clystereEtain,odeur:odeur,
+    neon:{trait:neon,quadrilobe:quadrilobe,rose:rose,rgba:rgba,coeur:coeur,fumee:texFumee,coins:coins,blasonNeon:blasonNeon,blason:blason,calme:reduce}};
 })();

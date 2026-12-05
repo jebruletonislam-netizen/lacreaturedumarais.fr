@@ -10,6 +10,12 @@ GitHub Pages (Jekyll). Trois couches :
   pages en `noindex` ;
 - **les cachots** (`cachot/`) : troisième couche, également en `noindex`.
 
+Le bouton « entrer dans les égouts » mène au dédale `egouts/` (`noindex`, hors sitemap),
+dessiné en canvas par `dedale.js` et `dedale.css`. Le bon chemin ouvre le mode putride ;
+une porte y mène aussi aux cachots, avec le mot de passe de « Plus bas ». Le chemin et le
+mot de passe sont vérifiés par empreinte (`window.PB` de `plusbas.js`) : ne jamais les
+écrire en clair dans le code ni dans ce fichier. Le dessin réutilise `Slime.neon` de `slime.js`.
+
 Les images vivent dans `images/` (et `SECTIONS/` pour les anciennes) ; une photo de
 galerie s'affiche en vignette `X.th.webp` (grand côté ≤ 900 px) et ouvre la version
 complète. Les scripts et styles partagés sont chargés avec `?v=N` : après une
@@ -494,8 +500,8 @@ Pour un serveur local qui rend déjà les gabarits :
 `python _outils/controle_seo.py --base-url http://127.0.0.1:8851`.
 Le contrôle vérifie les URL, les canoniques, les directives robots, les images,
 le JSON-LD et les champs vidéo. Il ne simule pas la décision d'indexation des moteurs.
-Sur le site construit, il vérifie également le `noindex` de chaque page putride
-ou des cachots, anciennes adresses comprises. Laisser ces pages explorables pour
+Sur le site construit, il vérifie également le `noindex` de chaque page putride,
+des cachots ou du dédale `egouts/`, anciennes adresses comprises. Laisser ces pages explorables pour
 que les moteurs lisent la balise. Les registres JSON du Ver, sans balise HTML,
 sont exclus de l’exploration par `robots.txt`. Ces règles ne limitent pas l’accès par URL.
 

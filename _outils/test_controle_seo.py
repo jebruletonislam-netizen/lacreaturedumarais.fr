@@ -64,7 +64,8 @@ class ScheduledSeoTests(unittest.TestCase):
         self.assertIn("1 pages", result.stdout)
 
     def test_hidden_pages_need_noindex_even_when_absent_from_sitemap(self):
-        for path in ("mode-putride/bestiaire/index.html", "cachot/index.html", "mode-putride-personnage.html"):
+        for path in ("mode-putride/bestiaire/index.html", "cachot/index.html", "mode-putride-personnage.html",
+                     "egouts/index.html"):
             with self.subTest(path=path):
                 file = self.site / path
                 file.parent.mkdir(parents=True, exist_ok=True)

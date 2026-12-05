@@ -15,6 +15,7 @@ from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 
 ORIGIN = "https://lacreaturedumarais.fr"
+COUCHES_CACHEES = ("/mode-putride", "/cachot", "/egouts")
 IMAGE_BOTS = ("Googlebot-Image", "Bingbot", "OAI-SearchBot", "ChatGPT-User",
               "Claude-SearchBot", "PerplexityBot")
 NS = {
@@ -102,7 +103,7 @@ def controle(site, base_url=None, as_of=None):
             if url in seen or urlsplit(url).query or urlsplit(url).fragment:
                 raise ValueError("URL répétée ou contenant paramètres/ancre")
             seen.add(url)
-            if path.startswith(("/mode-putride", "/cachot")):
+            if path.startswith(COUCHES_CACHEES):
                 raise ValueError("Une couche cachée apparaît dans le sitemap")
             for bot in ("Googlebot", "Bingbot"):
                 if not robots.can_fetch(bot, url):
@@ -158,7 +159,7 @@ def controle(site, base_url=None, as_of=None):
             path = "/" + file.relative_to(site).as_posix()
             path = path.removesuffix("index.html")
             page = Page(file.read_text(encoding="utf-8"))
-            if path.startswith(("/mode-putride", "/cachot")):
+            if path.startswith(COUCHES_CACHEES):
                 directives = page.meta.get("robots", "").lower().replace(",", " ").split()
                 if "noindex" not in directives:
                     errors.append(f"Couche cachée sans noindex : {path}")

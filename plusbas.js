@@ -91,6 +91,14 @@
   }
 
   /* ---------- la porte ---------- */
+  /* la porte des cachots du dédale des égouts partage la même réponse, le même laissez-passer et la même giclée */
+  window.PB={
+    empreinte:empreinte,
+    juste:function(v){return empreinte(norm(v))===EMPREINTE;},
+    laissezPasser:function(){try{sessionStorage.setItem(KEY,'o'+Date.now());}catch(e){}},
+    perime:function(){try{sessionStorage.removeItem(KEY);}catch(e){}},
+    giclee:giclee
+  };
   window.PBInit=function(){
     var box=document.getElementById('pb');if(!box||box.__ok)return;box.__ok=1;
     var lock=box.querySelector('.pb-lock'),open=box.querySelector('.pb-open'),form=box.querySelector('form'),inp=box.querySelector('input'),msg=box.querySelector('.pb-msg');
