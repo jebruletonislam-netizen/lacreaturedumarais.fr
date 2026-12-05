@@ -17,6 +17,8 @@ jobs:
       run: python3 -m unittest discover -s _outils -p test_oracle.py
     - name: Check source sitemap and SEO checker
       run: python3 -m unittest discover -s _outils -p 'test_*seo.py'
+    - name: Check the Mode Putride sewer lock
+      run: python3 -m unittest discover -s _outils -p test_egouts.py
     - name: Build the site in the jekyll/builder container
       run: |
         docker run \

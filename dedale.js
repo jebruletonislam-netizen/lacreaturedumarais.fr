@@ -1,7 +1,9 @@
 /* Le dédale des égouts : de la plaque de la surface jusqu'à la bouche d'égout du Mode Putride.
    Quatre carrefours, en néon comme la descente aux cachots : le château gothique flamboyant, les souterrains romans,
-   les égouts de brique, puis les collecteurs. Chaque bon passage enfonce plus bas ; un mauvais finit dans une impasse
-   et renvoie sous la plaque. Au premier carrefour, la droite mène à la porte des cachots, fermée sans le mot de passe. */
+   les caves de brique, puis les égouts, où s'ouvre la bouche. Chaque bon passage enfonce plus bas ; un mauvais finit dans une impasse
+   et renvoie sous la plaque. Au premier carrefour, la droite mène à la porte des cachots, fermée sans le mot de passe.
+   Atteindre la bouche ouvre le Mode Putride à ce navigateur (lcdm-egouts) ; la bouche mène à la page putride
+   demandée avant le détour par les égouts (lcdm-vers), sinon à l'accueil putride. */
 (function(){
   'use strict';
   var N=window.Slime&&window.Slime.neon,PB=window.PB,cv=document.getElementById('dd-scene');
@@ -22,11 +24,11 @@
       portes:[{u:-.56,hw:.29,v1:1.5,cv:.62},{u:.56,hw:.29,v1:1.5,cv:.62}]},
     {nom:'II · Les souterrains',fond:[6,3,2],halo:[90,40,0],a:[255,150,24],b:[238,231,214],w:[255,214,150],vert:.25,forme:'plein',dessin:roman,
       portes:[{u:-.56,hw:.3,v1:1.15,cv:.5},{u:.56,hw:.3,v1:1.15,cv:.5}]},
-    {nom:'III · Les égouts',fond:[1,6,2],halo:[20,70,0],a:[150,240,50],b:[255,186,0],w:[214,255,134],vert:.6,forme:'plein',dessin:brique,
+    {nom:'III · Les caves',fond:[1,6,2],halo:[20,70,0],a:[150,240,50],b:[255,186,0],w:[214,255,134],vert:.6,forme:'plein',dessin:brique,
       portes:[{u:-.6,hw:.42,v1:.92,cv:.42},{u:.6,hw:.42,v1:.92,cv:.42}]},
-    {nom:'IV · Les collecteurs',fond:[4,1,8],halo:[60,0,110],a:[57,255,110],b:[150,8,248],w:[200,255,214],vert:1,forme:'rond',dessin:tuyaux,
+    {nom:'IV · Les égouts',fond:[4,1,8],halo:[60,0,110],a:[57,255,110],b:[150,8,248],w:[200,255,214],vert:1,forme:'rond',dessin:tuyaux,
       portes:[{u:-.62,hw:.46,v0:.22,v1:1.14,cv:.68},{u:.62,hw:.46,v0:.22,v1:1.14,cv:.68}]},
-    {nom:'La bouche d’égout',fond:[4,0,9],halo:[90,0,170],a:[57,255,110],b:[150,8,248],w:[214,255,134],vert:1,forme:'rond',dessin:bouche,portes:[]}
+    {nom:'IV · Les égouts',fond:[4,0,9],halo:[90,0,170],a:[57,255,110],b:[150,8,248],w:[214,255,134],vert:1,forme:'rond',dessin:bouche,portes:[]}
   ];
   var TEXTES={
     impasse:'Impasse. Il faut tout reprendre depuis la plaque.',
@@ -277,7 +279,7 @@
     });
   }
 
-  /* ---------- III · les égouts : mur de briques, deux bouches voûtées, la conduite qui goutte ---------- */
+  /* ---------- III · les caves : mur de briques, deux bouches voûtées, la conduite qui goutte ---------- */
   function brique(passe,nv,t){
     var A=nv.a,B=nv.b,Wt=nv.w,D=nv.portes,hw=.42,vs=.5;
     if(passe===0){D.forEach(function(d,i){ouverture(function(){plein(d.u,hw,0,vs);},d,i);});return;}
@@ -302,7 +304,7 @@
     trait(function(){poly([[-.13,2.05],[-.13,2.9]]);poly([[.13,2.05],[.13,2.9]]);},B,.5,.8);
   }
 
-  /* ---------- IV · les collecteurs : deux gros tuyaux rivetés qui bavent, une vanne ---------- */
+  /* ---------- IV · les égouts : deux gros tuyaux rivetés qui bavent, une vanne ---------- */
   function tuyaux(passe,nv,t){
     var A=nv.a,B=nv.b,Wt=nv.w,D=nv.portes,R=.46,cy=.68;
     if(passe===0){D.forEach(function(d,i){ouverture(function(){rond(X(d.u),Y(cy),R*P.S);},d,i);});return;}
@@ -510,8 +512,13 @@
       var ch=etat.chemin+dir;
       if(!bonPas(ch)){etat.lieu='impasse';return;}
       etat.chemin=ch;
-      if(ch.length===4)etat.lieu='bouche';else etat.n=ch.length;
+      if(ch.length===4){etat.lieu='bouche';ouvreBouche();}else etat.n=ch.length;
     });
+  }
+  function ouvreBouche(){
+    var vers='';
+    try{localStorage.setItem('lcdm-egouts','1');vers=sessionStorage.getItem('lcdm-vers')||'';}catch(e){}
+    ui.bouche.href=/^\/mode-putride\//.test(vers)?vers:'/mode-putride/accueil/';
   }
 
   /* ---------- l'interface : passages, porte, retour, bouche ---------- */
@@ -564,10 +571,11 @@
     else if(e.key==='ArrowRight'){e.preventDefault();choix('d');}
   });
   ui.retour.addEventListener('click',function(){if(!occupe)recule();});
+  ui.bouche.addEventListener('click',function(){try{sessionStorage.removeItem('lcdm-vers');}catch(e){}});
 
   /* la porte des cachots : même réponse et même laissez-passer que « Plus bas » */
   PB.perime();
-  var MOT=['É','P','H','É','B','A','A','L'],MSG=['Raté. Le fluide te remercie.','Non. Prends-le en pleine face.','Faux. Te voilà tout vert.','Mauvaise réponse. Ça gicle.'],rate=0;
+  var MSG=['Raté. Le fluide te remercie.','Non. Prends-le en pleine face.','Faux. Te voilà tout vert.','Mauvaise réponse. Ça gicle.'],rate=0;
   function lettres(l){for(var i=0;i<ui.lettres.length;i++)ui.lettres[i].textContent=l[i]||'';}
   ui.inp.addEventListener('input',function(){lettres((ui.inp.value.match(/[A-Za-z\u00C0-\u00FF]/g)||[]).slice(0,8).map(function(x){return x.toUpperCase();}));});
   ui.porte.addEventListener('submit',function(e){
@@ -575,7 +583,7 @@
     var v=ui.inp.value,btn=ui.porte.querySelector('button');
     if(!v.trim()||occupe){ui.inp.focus();return;}
     if(PB.juste(v)){
-      PB.laissezPasser();lettres(MOT);ui.msg.textContent='';occupe=true;ui.inp.disabled=btn.disabled=true;
+      PB.laissezPasser();ui.msg.textContent='';occupe=true;ui.inp.disabled=btn.disabled=true;
       joue(1.6,function(k){porteOuverte=k;},function(){ui.cachot.click();});
       return;
     }

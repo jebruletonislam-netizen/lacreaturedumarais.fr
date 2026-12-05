@@ -11,10 +11,21 @@ GitHub Pages (Jekyll). Trois couches :
 - **les cachots** (`cachot/`) : troisième couche, également en `noindex`.
 
 Le bouton « entrer dans les égouts » mène au dédale `egouts/` (`noindex`, hors sitemap),
-dessiné en canvas par `dedale.js` et `dedale.css`. Le bon chemin ouvre le mode putride ;
-une porte y mène aussi aux cachots, avec le mot de passe de « Plus bas ». Le chemin et le
-mot de passe sont vérifiés par empreinte (`window.PB` de `plusbas.js`) : ne jamais les
-écrire en clair dans le code ni dans ce fichier. Le dessin réutilise `Slime.neon` de `slime.js`.
+dessiné en canvas par `dedale.js` et `dedale.css` : I · Le château, II · Les souterrains,
+III · Les caves, IV · Les égouts, où s'ouvre la bouche du mode putride. Une impasse renvoie
+au château ; au château, une porte mène aussi aux cachots avec le mot de passe de « Plus bas »,
+qui reste un second accès. Le chemin est vérifié par empreinte et la réponse par `PB.juste`
+(`plusbas.js`) : ne les écrire en clair ni dans `dedale.js` ni dans ce fichier. Le dessin
+réutilise `Slime.neon` de `slime.js`.
+
+Le mode putride est verrouillé tant que le navigateur n'a pas atteint la bouche : chaque page
+de `mode-putride/` porte, juste après le script `CALME`, un script qui renvoie vers `/egouts/`
+sans `localStorage["lcdm-egouts"]`. Il garde l'adresse demandée dans `sessionStorage["lcdm-vers"]`,
+et la bouche y mène une fois le dédale résolu. Toute nouvelle page putride reprend ce script ;
+les pages de redirection n'en ont pas besoin. Les cachots ne sont pas verrouillés par le dédale.
+Les tests Playwright qui ouvrent le mode putride posent `lcdm-egouts` dans leur contexte.
+`python -X utf8 -m unittest discover -s _outils -p test_egouts.py` (lancé par la CI) vérifie
+que chaque page putride porte ce script.
 
 Les images vivent dans `images/` (et `SECTIONS/` pour les anciennes) ; une photo de
 galerie s'affiche en vignette `X.th.webp` (grand côté ≤ 900 px) et ouvre la version

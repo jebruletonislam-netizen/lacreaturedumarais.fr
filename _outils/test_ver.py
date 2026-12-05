@@ -440,6 +440,15 @@ def fenetre(browser, width):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge", args=["--mute-audio"])
+    nouveau_contexte = browser.new_context
+
+    def contexte_initie(**options):
+        # Le Mode Putride ne s'ouvre qu'après le dédale des égouts.
+        context = nouveau_contexte(**options)
+        context.add_init_script("localStorage.setItem('lcdm-egouts','1')")
+        return context
+
+    browser.new_context = contexte_initie
     errors = []
     if "--images" in sys.argv:
         for width in (1366, 390):
