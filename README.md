@@ -64,10 +64,11 @@ clips ou photos conservés ailleurs.
   `sitemap.xml` tant qu'il est « en construction ». L'ajouter au sitemap quand des
   pièces existent.
 - Mode putride : `mode-putride/merch/` remplace l'ancienne rubrique MÉFAITS ;
-  `mode-putride/mefaits/` et `mode-putride-mefaits.html` y redirigent. Les planches
-  (posters) et le bon de commande sont sur la page ; le script en bas de page porte
-  la configuration `MERCH` (`ouvert`, `prix` par format, `port` par zone).
-- Commandes fermées (`ouvert:false`, bouton désactivé). Avant de les ouvrir, choisir
+  `mode-putride/mefaits/` et `mode-putride-mefaits.html` y redirigent. Comme en mode
+  normal, la page affiche des vitrines vides et un état « en cours de préparation »,
+  avec les couleurs vertes et violettes du Mode Putride et un lien vers l'infolettre.
+  Aucun catalogue, prix, formulaire de commande ni script de vente n'est affiché.
+- Aucune vente ouverte. Avant d'ajouter un catalogue et des commandes, choisir
   le mode de vente : vente directe (PayPal Business au nom de PUANTEUR PUTRIDE
   Productions, mentions légales et CGV complètes obligatoires) ou impression à la
   demande (la plateforme est le vendeur). L'adresse de livraison se saisit chez PayPal.
