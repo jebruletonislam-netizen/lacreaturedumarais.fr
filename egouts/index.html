@@ -11,13 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@500&display=swap" rel="stylesheet">
 <link rel="preload" href="/fonts/RELIGATH-Demo.otf" as="font" type="font/otf" crossorigin>
 <link rel="stylesheet" href="/charte.css?v=1">
-<link rel="stylesheet" href="/dedale.css?v=1">
+<link rel="stylesheet" href="/dedale.css?v=2">
 <script>try{if(sessionStorage.getItem("lcm-slime")){document.documentElement.className+=" slx";setTimeout(function(){document.documentElement.classList.remove("slx")},3500)}}catch(e){}</script><link href="/images/favicon.png" rel="icon" type="image/png"><link href="/images/favicon.png" rel="apple-touch-icon">
 </head>
 <body data-lieu="carrefour" data-niveau="0">
 <canvas id="dd-scene" aria-hidden="true"></canvas>
 <main class="dd">
-  <h1 class="dd-k" id="dd-k" aria-live="polite">I · Le château</h1>
+  <h1 class="sr-only">Les égouts</h1>
+  <p class="sr-only" id="dd-etat" role="status"></p>
   <button class="dd-pas" id="dd-g" type="button" aria-label="Prendre le passage de gauche"><span aria-hidden="true">GAUCHE</span></button>
   <button class="dd-pas" id="dd-d" type="button" aria-label="Prendre le passage de droite"><span aria-hidden="true">DROITE</span></button>
   <div class="dd-lettres" id="dd-lettres" aria-hidden="true" hidden><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
@@ -36,6 +37,6 @@
 </main>
 <script src="/slime.js?v=17"></script>
 <script src="/plusbas.js?v=7"></script>
-<script src="/dedale.js?v=2"></script>
+<script src="/dedale.js?v=3"></script>
 </body>
 </html>

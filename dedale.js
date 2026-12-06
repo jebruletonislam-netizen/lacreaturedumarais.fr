@@ -1,7 +1,8 @@
 /* Le dédale des égouts : de la plaque de la surface jusqu'à la bouche d'égout du Mode Putride.
    Quatre carrefours, en néon comme la descente aux cachots : le château gothique flamboyant, les souterrains romans,
-   les caves de brique, puis les égouts, où s'ouvre la bouche. Chaque bon passage enfonce plus bas ; un mauvais finit dans une impasse
-   et renvoie sous la plaque. Au premier carrefour, la droite mène à la porte des cachots, fermée sans le mot de passe.
+   les caves de brique, puis les égouts, où s'ouvre la bouche. Chaque bon passage enfonce plus bas ; les détours restants finissent dans une impasse
+   et renvoient sous la plaque. Le détour des caves ouvre le réseau de la côte Sainte-Catherine, avec retour au même carrefour.
+   Au premier carrefour, la droite mène à la porte des cachots, fermée sans le mot de passe. Les noms des lieux restent des repères de construction.
    Atteindre la bouche ouvre le Mode Putride à ce navigateur (lcdm-egouts) ; la bouche mène à la page putride
    demandée avant le détour par les égouts (lcdm-vers), sinon à l'accueil putride. */
 (function(){
@@ -33,6 +34,12 @@
   var TEXTES={
     impasse:'Impasse. Il faut tout reprendre depuis la plaque.',
     bouche:'Mode Putride'
+  };
+  var CAVES={
+    galerie:{g:'rigoles',d:'escalier',description:'Une galerie voûtée, deux passages latéraux et une niche vide.'},
+    rigoles:{g:'citerne',d:'galerie',description:'Des rigoles traversent une salle vide. Deux passages restent ouverts.'},
+    citerne:{g:'escalier',d:'rigoles',description:'Une citerne d’eau croupie, longée par deux passages.'},
+    escalier:{g:'galerie',d:'citerne',description:'Un escalier monte vers une grille fermée. Deux passages contournent les marches.'}
   };
 
   /* ---------- le cadre : unité S, sol de la façade gy, point de fuite (cx, vy) ---------- */
@@ -304,6 +311,119 @@
     trait(function(){poly([[-.13,2.05],[-.13,2.9]]);poly([[.13,2.05],[.13,2.9]]);},B,.5,.8);
   }
 
+  /* ---------- les caves de la côte Sainte-Catherine : quatre salles vides reliées en boucle ---------- */
+  function caves(passe,nv,t){
+    var A=nv.a,B=nv.b,Wt=nv.w,D=nv.portes,salle=etat.cave,hw=.42,vs=.5;
+    function bassin(){poly([[-.27,.04],[.27,.04],[.88,-.62],[-.88,-.62],[-.27,.04]]);}
+    function niche(){plein(0,.3,1.46,1.92);}
+    if(passe===0){
+      D.forEach(function(d,i){ouverture(function(){plein(d.u,hw,0,vs);},d,i);});
+      if(salle==='citerne'){
+        c.fillStyle='#061308';c.beginPath();bassin();c.fill();
+      }else{
+        c.fillStyle='#020503';c.beginPath();niche();c.closePath();c.fill();
+      }
+      return;
+    }
+    c.save();c.beginPath();section(1,nv.forme);c.closePath();
+    D.forEach(function(d){plein(d.u,hw+.11,0,vs);c.closePath();});
+    if(salle!=='citerne'){niche();c.closePath();}
+    c.clip('evenodd');
+    trait(function(){
+      for(var r=0;r<19;r++){
+        var v=r*.18;mv(-1.5,v);ln(1.5,v);
+        for(var j=0;j<10;j++){var u=-1.6+(j+(r%2)*.5)*.34;mv(u,v);ln(u,v+.18);}
+      }
+    },Wt,.2,.65);
+    c.restore();
+    D.forEach(function(d){
+      trait(function(){plein(d.u,hw,0,vs);},A,.95,1.25);
+      trait(function(){plein(d.u,hw+.11,0,vs);},B,.7,.9);
+      trait(function(){
+        for(var k=0;k<=10;k++){
+          var a=Math.PI+k/10*Math.PI;
+          c.moveTo(X(d.u)+Math.cos(a)*hw*P.S,Y(vs)+Math.sin(a)*hw*P.S);
+          c.lineTo(X(d.u)+Math.cos(a)*(hw+.11)*P.S,Y(vs)+Math.sin(a)*(hw+.11)*P.S);
+        }
+      },Wt,.55,.65);
+      profondeur('plein',d.u,hw,0,vs,0,A,.3);
+    });
+    if(salle==='galerie'){
+      trait(niche,B,.75,1);
+      trait(function(){
+        plein(0,.37,1.46,1.92);
+        poly([[-.36,1.42],[.36,1.42]]);
+        [-1,1].forEach(function(s){
+          poly([[s*1.15,0],[s*1.15,1.72],[s*1.23,1.8]]);
+          poly([[s*1.3,0],[s*1.3,1.8]]);
+          poly([[s*1.11,1.72],[s*1.34,1.72],[s*1.34,1.8],[s*1.11,1.8]]);
+          plein(s*.82,.2,1.38,1.78);
+          poly([[s*.15,0],[s*.15,1.02]]);
+        });
+        poly([[-1.3,2.42],[1.3,2.42]]);
+      },B,.7,.9);
+      trait(function(){
+        plein(0,.19,1.55,1.88);
+        for(var i=0;i<3;i++)poly([[-.19+i*.19,1.56],[-.19+i*.19,1.88]]);
+      },Wt,.45,.65);
+    }else if(salle==='rigoles'){
+      trait(niche,B,.8,1);
+      trait(function(){
+        for(var u=-.22;u<.25;u+=.11)poly([[u,1.5],[u,1.95]]);
+        poly([[-.3,1.68],[.3,1.68]]);
+        [-1,1].forEach(function(s){
+          poly([[s*1.25,2.48],[s*.15,2.48],[s*.15,1.12]]);
+          poly([[s*1.25,2.4],[s*.23,2.4],[s*.23,1.12]]);
+          poly([[s*.12,1.13],[s*.26,1.13]]);
+          poly([[s*.12,0],[s*.12,.88]]);
+          poly([[s*.26,0],[s*.26,.88]]);
+        });
+        poly([[-.14,-.16],[-.34,-.5],[.34,-.5],[.14,-.16],[-.14,-.16]]);
+        for(var i=1;i<6;i++){
+          var y=-.16-i*.34/6,w=.14+i*.2/6;
+          poly([[-w,y],[w,y]]);
+        }
+      },B,.8,.9);
+      bave(0,1.12,.38,t,A,6);
+    }else if(salle==='citerne'){
+      trait(function(){
+        rond(X(0),Y(1.96),.43*P.S);rond(X(0),Y(1.96),.49*P.S);
+        poly([[-.09,2.4],[-.09,2.9]]);poly([[.09,2.4],[.09,2.9]]);
+        poly([[-.09,1.53],[-.09,.9],[.09,.9],[.09,1.53]]);
+      },B,.85,1.1);
+      for(var k=1;k<=4;k++){
+        (function(k){trait(function(){rond(X(0),Y(1.96),(.43-k*.07)*P.S);},A,.55/k,.7);})(k);
+      }
+      trait(bassin,A,.9,1.2);
+      trait(function(){
+        for(var i=0;i<6;i++){
+          var v=-.08-i*.085,w=.25+i*.075,dx=calme?0:.025*Math.sin(t+i);
+          poly([[-w+dx,v],[w*.6+dx,v]]);
+        }
+        [-1,1].forEach(function(s){poly([[s*.31,.08],[s*.96,-.62]]);});
+      },Wt,.55,.7);
+      bave(0,.88,.12,t,A,4);
+    }else if(salle==='escalier'){
+      trait(niche,B,.85,1.2);
+      trait(function(){
+        for(var u=-.2;u<.25;u+=.1)poly([[u,1.46],[u,2.02]]);
+        poly([[-.3,1.65],[.3,1.65]]);
+        for(var i=0;i<9;i++){
+          var v=i*.15,w=.16-i*.006;
+          poly([[-w,v],[w,v],[w,v+.075],[-w,v+.075]]);
+        }
+        poly([[-.18,0],[-.13,1.43]]);poly([[.18,0],[.13,1.43]]);
+        poly([[-.3,1.42],[.3,1.42]]);
+        [-1,1].forEach(function(s){
+          poly([[s*1.16,0],[s*1.16,2.12]]);
+          poly([[s*1.26,0],[s*1.26,2.2]]);
+          poly([[s*1.16,2.12],[s*.44,2.52]]);
+        });
+      },B,.8,1);
+      trait(function(){rond(X(.09),Y(1.72),.045*P.S);},Wt,.9,.8);
+    }
+  }
+
   /* ---------- IV · les égouts : deux gros tuyaux rivetés qui bavent, une vanne ---------- */
   function tuyaux(passe,nv,t){
     var A=nv.a,B=nv.b,Wt=nv.w,D=nv.portes,R=.46,cy=.68;
@@ -455,7 +575,7 @@
   }
 
   /* ---------- la scène ---------- */
-  var etat={lieu:'carrefour',n:0,chemin:'',survol:{g:0,d:0},cible:{g:0,d:0}};
+  var etat={lieu:'carrefour',n:0,chemin:'',cave:'',survol:{g:0,d:0},cible:{g:0,d:0}};
   var cam={x:0,y:0,z:1,noir:1},allumage=0,occupe=true,anim=null;
   function niveau(){return etat.lieu==='porte'?0:etat.lieu==='bouche'?4:etat.n;}
   function dessine(t,dt){
@@ -465,7 +585,7 @@
     c.fillStyle=rgba(nv.fond,1);c.fillRect(0,0,W,H);
     c.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(W/2-cam.x*cam.z),dpr*(H/2-cam.y*cam.z));
     couloir(nv,t,true);
-    var f=etat.lieu==='impasse'?impasse:etat.lieu==='porte'?porteCachots:nv.dessin;
+    var f=etat.lieu==='impasse'?impasse:etat.lieu==='porte'?porteCachots:etat.lieu==='caves'?caves:nv.dessin;
     f(0,nv,t);
     c.globalCompositeOperation='lighter';
     couloir(nv,t,false);
@@ -499,16 +619,22 @@
     joue(1.3,function(k){cam.z=lerp(.5,1,1-Math.pow(1-k,3));cam.noir=1-smooth(k/.5);allumage=k;},function(){cam.z=1;cam.noir=0;allumage=1;occupe=false;maj(true);});
   }
   function recule(){
+    var depuisCaves=etat.lieu==='caves';
     occupe=true;maj();
     joue(1.1,function(k){cam.z=lerp(1,.35,smooth(k));cam.noir=smooth((k-.35)/.6);},function(){
-      etat.lieu='carrefour';etat.n=0;etat.chemin='';porteOuverte=0;arrive();
+      etat.lieu='carrefour';etat.cave='';
+      if(!depuisCaves){etat.n=0;etat.chemin='';}
+      porteOuverte=0;arrive();
     });
   }
   function choix(dir){
-    if(occupe||etat.lieu!=='carrefour')return;
+    if(occupe||(etat.lieu!=='carrefour'&&etat.lieu!=='caves'))return;
     var d=NIV[etat.n].portes[dir==='g'?0:1];
     avance(X(d.u),Y(d.cv),function(){
+      if(etat.lieu==='caves'){etat.cave=CAVES[etat.cave][dir];return;}
       if(etat.n===0&&dir==='d'){etat.lieu='porte';return;}
+      /* Le détour ne consomme aucun pas du chemin principal. */
+      if(etat.n===2&&dir==='g'){etat.lieu='caves';etat.cave='galerie';return;}
       var ch=etat.chemin+dir;
       if(!bonPas(ch)){etat.lieu='impasse';return;}
       etat.chemin=ch;
@@ -523,7 +649,7 @@
 
   /* ---------- l'interface : passages, porte, retour, bouche ---------- */
   var ui={
-    k:document.getElementById('dd-k'),t:document.getElementById('dd-t'),
+    statut:document.getElementById('dd-etat'),t:document.getElementById('dd-t'),bas:document.querySelector('.dd-bas'),
     g:document.getElementById('dd-g'),d:document.getElementById('dd-d'),
     porte:document.getElementById('dd-porte'),lettres:document.querySelectorAll('#dd-lettres b'),lettresBox:document.getElementById('dd-lettres'),
     inp:document.getElementById('dd-mdp'),msg:document.getElementById('dd-msg'),retour:document.getElementById('dd-retour'),
@@ -532,26 +658,34 @@
   function boite(el,x0,y0,x1,y1){el.style.left=x0+'px';el.style.top=y0+'px';el.style.width=(x1-x0)+'px';el.style.height=(y1-y0)+'px';}
   function place(){
     if(!ui.g)return;
+    P.gy=Math.min(H*.82,H*.5+1.48*P.S,etat.lieu==='caves'?ui.bas.getBoundingClientRect().top-44:H);
+    P.vy=P.gy-1.05*P.S;
     var nv=NIV[niveau()];
-    if(etat.lieu==='carrefour')['g','d'].forEach(function(k,i){var d=nv.portes[i];boite(ui[k],X(d.u-d.hw-.04),Y(d.v1+.04),X(d.u+d.hw+.04),Y(0));});
+    if(etat.lieu==='carrefour'||etat.lieu==='caves')['g','d'].forEach(function(k,i){var d=nv.portes[i];boite(ui[k],X(d.u-d.hw-.04),Y(d.v1+.04),X(d.u+d.hw+.04),Y(0));});
     if(etat.lieu==='bouche')boite(ui.bouche,X(-.86),Y(1.98),X(.86),Y(.26));
     if(etat.lieu==='porte')boite(ui.lettresBox,X(-.8),Y(2.42)-.06*P.S,X(.8),Y(2.42)+.06*P.S);
   }
   function maj(fini){
-    var l=etat.lieu,nv=NIV[niveau()];
-    body.setAttribute('data-lieu',l);body.setAttribute('data-niveau',niveau());body.classList.toggle('dd-occupe',occupe);
-    ui.k.textContent=l==='porte'?'La porte des cachots':nv.nom;
+    var l=etat.lieu;
+    body.setAttribute('data-lieu',l);body.setAttribute('data-niveau',niveau());body.setAttribute('data-cave',etat.cave);body.classList.toggle('dd-occupe',occupe);
+    if(fini)ui.statut.textContent=l==='caves'?CAVES[etat.cave].description:{
+      carrefour:'Deux passages s’ouvrent devant vous : gauche ou droite.',
+      porte:'Une porte fermée. Un mot de passe est requis.',
+      impasse:'Un mur ferme le passage. Vous pouvez rebrousser chemin.',
+      bouche:'Une bouche d’égout ouvre le passage vers le Mode Putride.'
+    }[l];
     ui.t.textContent=TEXTES[l]||'';
-    ui.g.hidden=ui.d.hidden=l!=='carrefour';
+    ui.g.hidden=ui.d.hidden=l!=='carrefour'&&l!=='caves';
     ui.g.setAttribute('aria-disabled',occupe?'true':'false');ui.d.setAttribute('aria-disabled',occupe?'true':'false');
     ui.porte.hidden=ui.lettresBox.hidden=l!=='porte';
-    ui.retour.hidden=!(l==='impasse'||l==='porte');
+    ui.retour.hidden=!(l==='impasse'||l==='porte'||l==='caves');
+    ui.retour.textContent=l==='caves'?'← REVENIR AU CARREFOUR':'← REBROUSSER CHEMIN';
     ui.bouche.hidden=l!=='bouche';
     place();
     /* le focus ne reste jamais sur un contrôle caché (sauf à l'arrivée sous la plaque : rien ne doit désigner un passage) */
     var a=document.activeElement;
     if(fini&&deja&&(!a||a===body||a.closest('[hidden]'))){
-      var cible={carrefour:ui.g,porte:ui.inp,impasse:ui.retour,bouche:ui.bouche}[l];
+      var cible={carrefour:ui.g,caves:ui.g,porte:ui.inp,impasse:ui.retour,bouche:ui.bouche}[l];
       if(cible)cible.focus({preventScroll:true});
     }
     if(fini)deja=true;
@@ -592,7 +726,7 @@
     PB.giclee(function(){ui.inp.disabled=btn.disabled=false;ui.inp.focus();});
   });
   /* retour par l'historique depuis les cachots ou le Mode Putride : on repart de la plaque */
-  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);arrive();}});
+  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);arrive();}});
 
   var att;
   window.addEventListener('resize',function(){clearTimeout(att);att=setTimeout(cadre,60);});

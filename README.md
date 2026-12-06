@@ -12,8 +12,13 @@ GitHub Pages (Jekyll). Trois couches :
 
 Le bouton « entrer dans les égouts » mène au dédale `egouts/` (`noindex`, hors sitemap),
 dessiné en canvas par `dedale.js` et `dedale.css` : I · Le château, II · Les souterrains,
-III · Les caves, IV · Les égouts, où s'ouvre la bouche du mode putride. Une impasse renvoie
-au château ; au château, une porte mène aussi aux cachots avec le mot de passe de « Plus bas »,
+III · Les caves, IV · Les égouts, où s'ouvre la bouche du mode putride. Ces noms sont des
+repères de construction : aucun titre de niveau ne s'affiche dans le décor.
+Le détour du carrefour des caves ouvre le réseau de la côte Sainte-Catherine : galerie
+voûtée, salle aux rigoles, citerne et escalier grillagé, quatre salles vides reliées en
+boucle. Le bouton de retour rejoint le même carrefour sans effacer la progression
+ni ouvrir le Mode Putride. Les autres impasses renvoient encore au château.
+Au château, une porte mène aussi aux cachots avec le mot de passe de « Plus bas »,
 qui reste un second accès. Le chemin est vérifié par empreinte et la réponse par `PB.juste`
 (`plusbas.js`) : ne les écrire en clair ni dans `dedale.js` ni dans ce fichier. Le dessin
 réutilise `Slime.neon` de `slime.js`.
@@ -26,6 +31,9 @@ les pages de redirection n'en ont pas besoin. Les cachots ne sont pas verrouill�
 Les tests Playwright qui ouvrent le mode putride posent `lcdm-egouts` dans leur contexte.
 `python -X utf8 -m unittest discover -s _outils -p test_egouts.py` (lancé par la CI) vérifie
 que chaque page putride porte ce script.
+Avec `EGOUTS_BASE_URL` défini sur l'adresse du serveur de prévisualisation, la même
+commande lance aussi les tests Playwright/Edge du réseau de caves, de son retour,
+des autres embranchements et du parcours principal, sur bureau et mobile.
 
 Les images vivent dans `images/` (et `SECTIONS/` pour les anciennes) ; une photo de
 galerie s'affiche en vignette `X.th.webp` (grand côté ≤ 900 px) et ouvre la version
