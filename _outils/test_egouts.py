@@ -1,5 +1,6 @@
 """Verrou du Mode Putride ; parcours navigateur si EGOUTS_BASE_URL est défini."""
 import os
+import json
 import re
 import unittest
 from pathlib import Path
@@ -38,14 +39,15 @@ class Parcours(unittest.TestCase):
         cls.browser.close()
         cls.playwright.stop()
 
-    def etat(self, page, lieu, niveau, cave=""):
+    def etat(self, page, lieu, niveau, cave="", detour=""):
         page.wait_for_function(
-            """([lieu, niveau, cave]) =>
+            """([lieu, niveau, cave, detour]) =>
               document.body.dataset.lieu === lieu &&
               document.body.dataset.niveau === niveau &&
               (document.body.dataset.cave || '') === cave &&
+              (document.body.dataset.detour || '') === detour &&
               !document.body.classList.contains('dd-occupe')""",
-            arg=[lieu, str(niveau), cave],
+            arg=[lieu, str(niveau), cave, detour],
         )
 
     def pas(self, page, direction, clavier=False):
@@ -90,10 +92,14 @@ class Parcours(unittest.TestCase):
                         self.etat(page, "caves", 2, salle)
                         self.assertEqual(page.locator("#dd-k").count(), 0)
                         self.assertLessEqual(page.locator("h1").bounding_box()["width"], 1)
+                        self.assertEqual(page.locator(".dd-pas span").count(), 0)
                         self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+                        self.assertLess(page.locator("#dd-g").bounding_box()["x"],
+                                        page.locator("#dd-d").bounding_box()["x"])
                         bas = page.locator(".dd-bas").bounding_box()
-                        for label in page.locator(".dd-pas span").all():
-                            box = label.bounding_box()
+                        for passage in page.locator(".dd-pas:visible").all():
+                            box = passage.bounding_box()
+                            self.assertGreaterEqual(box["y"], 0)
                             self.assertLessEqual(box["y"] + box["height"], bas["y"])
                         page.locator("#dd-retour").click()
                         self.etat(page, "carrefour", 2)
@@ -124,15 +130,54 @@ class Parcours(unittest.TestCase):
             self.pas(page, "g")
             self.etat(page, "carrefour", 1)
             self.pas(page, "g")
-            self.etat(page, "impasse", 1)
+            self.etat(page, "detour", 1, detour="baptistere")
+            self.assertTrue(page.locator("#dd-ver").is_visible())
             page.locator("#dd-retour").click()
-            self.etat(page, "carrefour", 0)
-            for niveau, direction in enumerate(("g", "d", "d"), 1):
-                self.pas(page, direction)
-                self.etat(page, "carrefour", niveau)
+            self.etat(page, "carrefour", 1)
             self.pas(page, "d")
-            self.etat(page, "impasse", 3)
+            self.etat(page, "carrefour", 2)
+            self.pas(page, "g")
+            self.etat(page, "caves", 2, "galerie")
+            self.pas(page, "g")
+            self.etat(page, "caves", 2, "rigoles")
+            page.locator("#dd-annexe").click()
+            self.etat(page, "detour", 2, "rigoles", "remise")
+            page.locator("#dd-relique").click()
+            self.assertIn("Éphébus", page.locator("#dd-trace-texte").inner_text())
+            self.pas(page, "g", clavier=True)
+            self.etat(page, "detour", 2, "rigoles", "remise")
+            page.locator("#dd-trace-fermer").click()
             page.locator("#dd-retour").click()
+            self.etat(page, "caves", 2, "rigoles")
+            self.pas(page, "d")
+            self.pas(page, "d")
+            self.etat(page, "caves", 2, "escalier")
+            page.locator("#dd-annexe").click()
+            self.etat(page, "detour", 2, "escalier", "kitz")
+            page.locator("#dd-relique").click()
+            self.assertIn("Kitz-Latouch", page.locator("#dd-trace-titre").inner_text())
+            page.locator("#dd-trace-fermer").click()
+            page.locator("#dd-retour").click()
+            self.etat(page, "caves", 2, "escalier")
+            page.locator("#dd-retour").click()
+            self.etat(page, "carrefour", 2)
+            self.pas(page, "d")
+            self.etat(page, "carrefour", 3)
+            self.pas(page, "d")
+            self.etat(page, "detour", 3, detour="collecteur")
+            page.locator("#dd-relique").click()
+            self.assertIn("Charon", page.locator("#dd-trace-texte").inner_text())
+            self.assertEqual(page.locator("#dd-media iframe").count(), 0)
+            page.route("https://www.youtube-nocookie.com/**", lambda r: r.fulfill(body="<p>Clip</p>"))
+            page.locator("#dd-ecouter").click()
+            self.assertIn("A_SfjREwRWI", page.locator("#dd-media iframe").get_attribute("src"))
+            page.keyboard.press("Escape")
+            page.locator("#dd-media iframe").wait_for(state="detached")
+            self.assertEqual(page.locator("#dd-media iframe").count(), 0)
+            page.locator("#dd-retour").click()
+            self.etat(page, "carrefour", 3)
+            self.assertIsNone(page.evaluate("localStorage.getItem('lcdm-egouts')"))
+            page.reload()
             self.etat(page, "carrefour", 0)
             for direction in ("g", "d", "g"):
                 self.pas(page, direction)
@@ -140,6 +185,72 @@ class Parcours(unittest.TestCase):
             page.reload()
             self.etat(page, "carrefour", 0)
             self.assertIsNone(page.evaluate("localStorage.getItem('lcdm-egouts')"))
+        finally:
+            context.close()
+
+    def test_ver_du_baptistere_contexte_et_consentement(self):
+        context = self.browser.new_context(reduced_motion="reduce")
+        endpoint = "https://ver-tests.workers.dev/chat"
+        envois = []
+        context.route("**/ver-ia.json*", lambda route: route.fulfill(
+            content_type="application/json", body=json.dumps({"url": endpoint})))
+
+        def service(route):
+            headers = {"Access-Control-Allow-Origin": self.base,
+                       "Access-Control-Allow-Methods": "POST",
+                       "Access-Control-Allow-Headers": "Content-Type"}
+            if route.request.method == "OPTIONS":
+                route.fulfill(status=204, headers=headers)
+                return
+            envois.append(route.request.post_data_json)
+            route.fulfill(headers=headers, content_type="application/json", body=json.dumps({
+                "text": "Je circule sous les margelles.", "sources": [],
+                "suites": ["Qui est la Gargouille ?"], "truncated": False,
+            }))
+
+        context.route(endpoint, service)
+        try:
+            page = context.new_page()
+            erreurs = []
+            page.on("pageerror", lambda error: erreurs.append(str(error)))
+            page.goto(self.base + "/egouts/")
+            self.etat(page, "carrefour", 0)
+            self.assertFalse(page.locator("#dd-ver").is_visible())
+            self.pas(page, "g")
+            self.pas(page, "g")
+            self.etat(page, "detour", 1, detour="baptistere")
+            page.locator("#dd-ver").click()
+            self.assertIn("raccourcis", page.locator(".cn-log").inner_text())
+            page.locator("#cn-q").fill("Un indice pour le dédale ?")
+            page.keyboard.press("ArrowLeft")
+            self.etat(page, "detour", 1, detour="baptistere")
+            page.locator(".cn-f button[type=submit]").click()
+            page.wait_for_function("document.querySelector('.cn-log').textContent.includes('pierre sèche')")
+            self.assertEqual(envois, [])
+            for width, height in ((390, 844), (844, 390)):
+                page.set_viewport_size({"width": width, "height": height})
+                panneau = page.locator("#cn-oracle").bounding_box()
+                envoyer = page.locator(".cn-f button[type=submit]").bounding_box()
+                self.assertGreaterEqual(envoyer["y"], panneau["y"])
+                self.assertLessEqual(envoyer["y"] + envoyer["height"], panneau["y"] + panneau["height"])
+                self.assertLessEqual(envoyer["y"] + envoyer["height"], height)
+            page.get_by_role("button", name="ACTIVER L’IA").click()
+            page.locator("#cn-q").fill("Comment circules-tu sous Rouen ?")
+            page.locator(".cn-f button[type=submit]").click()
+            page.wait_for_function("document.querySelector('.cn-log').textContent.includes('Je circule sous les margelles.')")
+            self.assertEqual(len(envois), 1)
+            self.assertEqual(envois[0]["scene"], "baptistere")
+            self.assertEqual(envois[0]["page"], "/mode-putride/bestiaire/ver/")
+            self.assertNotIn("persona", envois[0])
+            self.assertEqual(envois[0]["messages"], [{"role": "user", "content": "Comment circules-tu sous Rouen ?"}])
+            self.assertTrue(envois[0]["consent"])
+            self.assertIsNone(page.evaluate("localStorage.getItem('lcdm-egouts')"))
+            page.locator(".cn-x").click()
+            page.locator("#dd-retour").click()
+            self.etat(page, "carrefour", 1)
+            self.assertFalse(page.locator("#dd-ver").is_visible())
+            self.assertFalse(page.locator("#cn-oracle").is_visible())
+            self.assertEqual(erreurs, [])
         finally:
             context.close()
 

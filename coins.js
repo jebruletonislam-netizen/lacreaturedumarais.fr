@@ -15,7 +15,9 @@
     cf.setAttribute('data-cf-beacon','{"token": "a3ea00b1e6b1468eaffbfc66d80cc642"}');document.head.appendChild(cf);
   }
   var D=document,H=D.documentElement,LS='lcdm-calme',SS='lcdm-oracle';
-  var couche=/^\/cachot\//.test(location.pathname)?'cachot':/^\/mode-putride\//.test(location.pathname)?'putride':'normal';
+  var dedale=/^\/egouts\//.test(location.pathname);
+  if(dedale)SS+='-baptistere';
+  var couche=/^\/cachot\//.test(location.pathname)?'cachot':dedale||/^\/mode-putride\//.test(location.pathname)?'putride':'normal';
   var normal=couche==='normal',NOM=normal?'Tristana':'le Ver';
   var calme=window.CALME!=null?!!window.CALME:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
@@ -165,12 +167,16 @@
     normal:['Par quel disque commencer ?','Quoi de neuf ?','Que cache le marais ?','Qui est la Créature du Marais ?','Où écouter Cul-Pointu ?','Comment suivre les sorties ?'],
     cachot:['Comment vas-tu ?','Qui est Kavod TinkiWizkhi ?','Qui est Noo-Noo ?','Pourquoi PUANTEUR PUTRIDE est-il au cachot ?','La Gazette du Prisonnier','Les reliques cachées']
   };
+  if(dedale){
+    ACC.putride='Ne lève pas la bouche. Le baptistère est au-dessus de ta tête ; moi, j’en visite les dessous. Je passe d’une margelle à l’autre par les caves et les conduites des fontaines. Les vampires ont leurs processions. J’ai mes raccourcis. Que veux-tu savoir ?';
+    SUG.putride=['Comment circules-tu sous Rouen ?','Un indice pour la suite ?','Pourquoi es-tu à l’envers ?'];
+  }
   var ICO_OR='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M35 38a3 3 0 0 1-6 0a6 6 0 0 1 12 0a9 9 0 0 1-18 0a12 12 0 0 1 24 0a15 15 0 0 1-30 0C17 27 31 28 27 16"/><circle cx="26" cy="11" r="5.5" style="fill:currentColor"/><circle cx="27.8" cy="9.8" r="1.6" style="fill:#000;stroke:none"/></svg>';
   var ICO_PP='<img src="/images/cachot/logo-pp-blanc.webp" alt="" width="34" height="34" decoding="async">';
   if(normal)ICO_OR=ICO_PP;
   var TITRE_OB=normal?'Tristana, attachée de presse de PUANTEUR PUTRIDE Productions : questions sur la Créature':'Le Ver, l’Oracle : questions sur le lore';
   var ROLE=normal?'Presse et archives de PUANTEUR PUTRIDE.':'Serviteur de Kobal.';
-  var ob=el('<button type="button" class="cn-b cn-or'+cls+'" aria-expanded="false" aria-controls="cn-oracle" aria-label="'+TITRE_OB+'" title="'+TITRE_OB+'">'+ICO_OR+'</button>');
+  var ob=dedale?D.getElementById('dd-ver'):el('<button type="button" class="cn-b cn-or'+cls+'" aria-expanded="false" aria-controls="cn-oracle" aria-label="'+TITRE_OB+'" title="'+TITRE_OB+'">'+ICO_OR+'</button>');
   var pan=el('<section class="cn-p'+cls+'" id="cn-oracle" role="dialog" aria-labelledby="cn-ot" hidden>'
     +'<div class="cn-h"><div><b id="cn-ot">'+(normal?'Tristana':'Le Ver')+'</b><small>'+ROLE+' Dialogue local, sans IA générative.</small></div><span class="cn-hb">'
     +'<button type="button" class="cn-hx cn-new" aria-label="Nouvelle conversation" title="Nouvelle conversation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.5v6M9 10.5h6"/></svg></button>'
@@ -1043,6 +1049,7 @@
   }
   /* amorces propres à la page consultée : un disque, la biographie, la presse… */
   function amorcesPage(){
+    if(dedale)return SUG.putride;
     var u=location.pathname.replace(/index\.html$/,''),img=D.querySelector('.ah img');
     if(/\/discographie\/[^/]+\/$/.test(u)){
       var single=img&&/du single|single/i.test(img.alt+' '+((D.querySelector('.ah .meta,.ah .am')||{}).textContent||''));
@@ -1062,7 +1069,7 @@
     if(!KB||typeof url!=='string')return -1;url=url.split('#')[0];
     return KB.P.findIndex(function(x){return x[1]===url&&!/^Repère /.test(x[0]);});
   }
-  function pageCourante(){return pageDe(location.pathname.replace(/index\.html$/,''));}
+  function pageCourante(){return pageDe(dedale?'/mode-putride/bestiaire/ver/':location.pathname.replace(/index\.html$/,''));}
   /* « Les saints · Saint RomainDOMPTEUR » devient « Saint Romain » */
   function titreSection(h){return String(h).split(' · ').pop().replace(/([a-zà-ÿ’'»)\d])[A-ZÀ-ÖØ-Þ][A-ZÀ-ÖØ-Þ .’'-]{2,}$/,'$1').trim();}
   function sections(pi){
@@ -1260,7 +1267,7 @@
     if(KB)return Promise.resolve(KB);
     if(attente)return attente;
     var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},12000);
-    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=35',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
+    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=36',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
       if(!d||!Array.isArray(d.p)||!Array.isArray(d.e)||!d.e.length||
         !d.p.every(function(p){return Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string'&&/^\/(?!\/)/.test(p[1]);})||
         !d.e.every(function(e){return Array.isArray(e)&&Number.isInteger(e[0])&&d.p[e[0]]&&typeof e[1]==='string'&&typeof e[2]==='string'&&typeof e[3]==='string';}))throw new Error('Registres invalides');
@@ -1573,6 +1580,11 @@
   }
   function repond(q){
     var p=precedent(),n=norm(q),suiteDemandee=/^(et )?(ensuite|apres|continue|la suite|encore|developpe|dis m en plus|pourquoi|comment ca|et alors)$/.test(n);
+    if(dedale){
+      if(/\b(indice|dedale|perdu|chemin|mot de passe)\b/.test(n))return {r:'a',h:esc('La porte verrouillée n’est pas la bouche des égouts. Regarde ce que les murs abandonnent à mesure que tu descends : la pierre sèche, puis l’eau, puis le fluide. Mes raccourcis ne sont pas tous les tiens. Tu peux visiter les détours et revenir au carrefour ; je ne te mâcherai ni le parcours ni le mot de passe.')};
+      if(/circul|te deplaces|tes raccourcis/.test(n))return {r:'a',h:esc('Les fontaines ont leurs conduites ; les baptistères, leurs dessous. Je me glisse dans les caves de Rouen et je ressors sous une autre margelle. Ils me croient partout à la fois. Il suffit d’être plus étroit que leurs certitudes.'),sources:['/mode-putride/bestiaire/ver/']};
+      if(/a l envers|d ou.*sang|au plafond/.test(n))return {r:'a',h:esc('D’ordinaire, je nage dans le sang du baptistère. Tu es passé dessous : je me penche pour te recevoir. Le plafond fuit un peu. Les grandes cérémonies ont toujours quelques problèmes de plomberie.')};
+    }
     var pc=pageCourante(),pass=q.match(PASSAGE);
     if(pass)return explique(pass[1]);
     if(demandeResume(n)&&!entites(q).length){var pr=pageDesignee(n,p),rs=pr>=0&&resume(pr);if(rs)return rs;}
@@ -1758,6 +1770,7 @@
     if(pc>=0)corps.page=KB.P[pc][1];
     if(forme)corps.forme=forme;
     if(normal)corps.persona='tristana';
+    if(dedale)corps.scene='baptistere';
     return fetch(iaURL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
       headers:{'Content-Type':'application/json'},signal:req.controleur.signal,body:JSON.stringify(corps)
     }).then(function(r){
@@ -1865,9 +1878,11 @@
   }
 
   function pose(){
-    if(!normal)D.body.appendChild(fx);D.body.appendChild(ob);D.body.appendChild(pan);D.body.appendChild(selB);D.dispatchEvent(new Event('coins:pret'));
+    if(!normal&&!dedale)D.body.appendChild(fx);
+    if(!dedale){D.body.appendChild(ob);D.body.appendChild(selB);}
+    D.body.appendChild(pan);D.dispatchEvent(new Event('coins:pret'));
     if(couche==='cachot'){
-      var ver=D.createElement('script');ver.src='/ver.js?v=6';
+      var ver=D.createElement('script');ver.src='/ver.js?v=7';
       ver.onload=function(){window.Ver.go();};
       ver.onerror=function(){console.error('Le Ver : animation indisponible. Le dialogue reste accessible.');};
       D.head.appendChild(ver);

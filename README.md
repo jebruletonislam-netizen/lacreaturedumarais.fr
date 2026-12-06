@@ -13,11 +13,28 @@ GitHub Pages (Jekyll). Trois couches :
 Le bouton « entrer dans les égouts » mène au dédale `egouts/` (`noindex`, hors sitemap),
 dessiné en canvas par `dedale.js` et `dedale.css` : I · Le château, II · Les souterrains,
 III · Les caves, IV · Les égouts, où s'ouvre la bouche du mode putride. Ces noms sont des
-repères de construction : aucun titre de niveau ne s'affiche dans le décor.
+repères de construction : aucun titre de niveau ni libellé « gauche / droite »
+ne s'affiche dans le décor. Les baies restent cliquables et nommées pour les
+lecteurs d'écran ; les flèches du clavier fonctionnent hors dialogue.
 Le détour du carrefour des caves ouvre le réseau de la côte Sainte-Catherine : galerie
-voûtée, salle aux rigoles, citerne et escalier grillagé, quatre salles vides reliées en
-boucle. Le bouton de retour rejoint le même carrefour sans effacer la progression
-ni ouvrir le Mode Putride. Les autres impasses renvoient encore au château.
+voûtée basse, chambre de partage polygonale, haut réservoir à passerelle et puits
+de regard à escalier : quatre volumes distincts reliés en boucle. La remise du
+Vampirium s'ouvre depuis la chambre de partage ; le passage de Kitz depuis le regard.
+Les autres détours mènent sous le baptistère et au collecteur de la Seine.
+Le bouton de retour rejoint le carrefour ou la salle d'origine sans effacer la
+progression ni ouvrir le Mode Putride.
+Les pierres pleines gardent des accents néon. Le blason orné fourni par l'auteur
+(`images/putride/blason-orne-dedale.webp`) apparaît discrètement dans les caves,
+puis davantage près des égouts ; il ne figure pas au château ni dans les souterrains.
+Les décors sont originaux : les références visuelles servent aux volumes, pas à
+reprendre des personnages ou des plans. Les adductions anciennes de Gaalor, Carville
+et Yonville, connues par le [Livre des fontaines de Jacques Le Lieur](https://gallica.bnf.fr/accueil/fr/html/le-livre-des-fontaines?mode=desktop),
+inspirent les architectures ; leur jonction avec les caves, égouts et baptistères
+appartient à la fiction du site, pas à une reconstitution topographique.
+Les objets à examiner évoquent Villon, Huysmans, les Conards, le pot de chambre de
+la Normandie et Charon. Au collecteur, le lecteur de *Chimaera Rothomagensis*
+ne se charge qu'au clic et disparaît à la fermeture. La sonnette de Kitz reste
+muette avant le clic.
 Au château, une porte mène aussi aux cachots avec le mot de passe de « Plus bas »,
 qui reste un second accès. Le chemin est vérifié par empreinte et la réponse par `PB.juste`
 (`plusbas.js`) : ne les écrire en clair ni dans `dedale.js` ni dans ce fichier. Le dessin
@@ -34,6 +51,13 @@ que chaque page putride porte ce script.
 Avec `EGOUTS_BASE_URL` défini sur l'adresse du serveur de prévisualisation, la même
 commande lance aussi les tests Playwright/Edge du réseau de caves, de son retour,
 des autres embranchements et du parcours principal, sur bureau et mobile.
+Sous le baptistère, `ver.js` dessine le Ver suspendu avec le corps et le visage déjà
+utilisés ailleurs. Le bouton posé sur lui ouvre `coins.js`, sans bouton flottant
+ailleurs dans le dédale. Son historique est séparé (`lcdm-oracle-baptistere-putride`) ;
+le dialogue local donne des indices indirects et l'IA reste soumise au consentement.
+La requête porte `scene: "baptistere"` et la page de la fiche du Ver, présente dans
+le corpus. Le Worker ajoute le contexte de la rencontre sans solution ni mot de
+passe ; cette scène est refusée pour Tristana. Les autres dialogues ne changent pas.
 
 Les images vivent dans `images/` (et `SECTIONS/` pour les anciennes) ; une photo de
 galerie s'affiche en vignette `X.th.webp` (grand côté ≤ 900 px) et ouvre la version
@@ -372,7 +396,9 @@ L'accord est lié à l'adresse du service et à la session de l'onglet. Les mess
 locaux antérieurs ne sont pas transmis. Le navigateur envoie le message courant,
 au plus six paires question/réponse IA, dix indices d'extraits, l'adresse de la
 page lue (`page`, refusée si elle n'est pas une page du corpus) et une forme
-facultative (`court`, `long`, `simple`). Avec `stream: true`, le Worker répond en
+facultative (`court`, `long`, `simple`). La scène facultative `scene: "baptistere"`
+est réservée au Ver ; toute autre scène ou une scène avec Tristana renvoie `400`.
+Avec `stream: true`, le Worker répond en
 NDJSON (`application/x-ndjson`) : lignes `{"d":…}` (texte), `{"t":…}` (attente),
 puis `{"fin":true,"text","truncated","suites","sources"}` ou `{"error":…}`. Sans
 `stream`, la réponse JSON reste celle d'avant. Le modèle termine par une ligne

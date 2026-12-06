@@ -1521,7 +1521,7 @@
 
   /* Clins d'œil furtifs, chargés seulement sur leur page : la Fourolle (Chyren, Confiteor), le père Kitz-Latouch en tricycle (sa fiche, In Odium Fidei, Éphébus, Rouen, Saints de Rouen, le Vampirium), la fête du Délycium (Territoire), le Ver du baptistère (un peu partout) */
   (function(){
-    var CLINS=[[/^\/mode-putride\/discographie\/(chyren|confiteor)\/?$/,'Fourolle','/fourolle.js?v=4'],[/^\/mode-putride\/(in-odium-fidei|archives\/le-vampirium|bestiaire\/(pere-kitz-latouch|ephebus|rouen|saints-de-rouen))\/?$/,'Kitz','/kitz.js?v=4'],[/^\/mode-putride\/territoire\/?$/,'Fete','/fete.js?v=4'],[/^\/mode-putride\/(?!archives\/ordures)/,'Ver','/ver.js?v=6']],charge={};
+    var CLINS=[[/^\/mode-putride\/discographie\/(chyren|confiteor)\/?$/,'Fourolle','/fourolle.js?v=4'],[/^\/mode-putride\/(in-odium-fidei|archives\/le-vampirium|bestiaire\/(pere-kitz-latouch|ephebus|rouen|saints-de-rouen))\/?$/,'Kitz','/kitz.js?v=4'],[/^\/mode-putride\/territoire\/?$/,'Fete','/fete.js?v=4'],[/^\/mode-putride\/(?!archives\/ordures)/,'Ver','/ver.js?v=7']],charge={};
     function verif(){
       CLINS.forEach(function(q){
         if(q[0].test(location.pathname)){

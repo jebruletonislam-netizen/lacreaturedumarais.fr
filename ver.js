@@ -117,7 +117,7 @@
   }
 
   /* ---------- le ver ---------- */
-  function dessineVer(c,pts,hx,hy,L,TH,sp,clips,tNow){
+  function dessineVer(c,pts,hx,hy,L,TH,sp,clips,tNow,inverse){
     var out=[],acc=0,tgt=0,i=pts.length-1,k=0,ax=hx,ay=hy,dx,dy,d,q,f;
     out.push({x:hx,y:hy,b:pts[i]?pts[i].b:0,ln:pts[i]?pts[i].ln:-1,f:0});
     for(;i>0&&tgt<L;i--){
@@ -157,7 +157,7 @@
       if(HI&&HI.complete&&HI.naturalWidth){
         var sw=TH*2.6,sh=sw*HI.naturalHeight/HI.naturalWidth;
         /* le visage regarde le visiteur, comme sur l'image : il reste droit, et s'incline un peu du côté où le ver avance */
-        c.save();c.translate(h.x,h.y);c.rotate(Math.cos(a)*.32+Math.sin(tNow*6)*.06);
+        c.save();c.translate(h.x,h.y);c.rotate((inverse?Math.PI:0)+Math.cos(a)*.32+Math.sin(tNow*6)*.06);
         c.shadowColor='rgba(255,36,48,.85)';c.shadowBlur=TH*.8;
         c.drawImage(HI,-sw/2,-sh+TH*.95,sw,sh);
         c.restore();
@@ -609,9 +609,21 @@
   }
   function stopFx(){clearTimeout(timer);clearTimeout(cycle);fin(false,true);clearTimeout(timer);}
   function stop(){on=false;stopFx();}
+  /* Le dédale réutilise le même corps et le même visage, sans lancer une promenade. */
+  function suspendu(c,x,y,longueur,epaisseur,t){
+    charge();
+    var pts=[],L=0;
+    for(var i=0;i<=48;i++){
+      var u=i/48,p={x:x+Math.sin(t*1.3+u*4)*longueur*.07*u,y:y+u*longueur,b:0,ln:-1};
+      if(i)L+=Math.hypot(p.x-pts[i-1].x,p.y-pts[i-1].y);
+      pts.push(p);
+    }
+    var h=pts[pts.length-1];
+    dessineVer(c,pts,h.x,h.y,L,epaisseur,Math.max(1.5,epaisseur*.27),[],t,true);
+  }
   document.addEventListener('coins:pret',function(){go();});
   document.addEventListener('ver:dialogue',function(e){dialogue=!!e.detail;if(dialogue)stopFx();else plan(premier?INITIAL:PERIODE);});
   document.addEventListener('visibilitychange',function(){if(document.hidden)stopFx();else plan(premier?INITIAL:PERIODE);});
   addEventListener('resize',function(){if(run){stopFx();plan(PERIODE);}});
-  window.Ver={go:go,stop:stop,show:function(m){on=true;fin(false,true);if(m==='suit'){passe('suit');return;}force=m||'';passe();},incarne:clicNid,actif:function(){return !!run;},phase:function(){return run?run.ph():'';},mode:function(){return run?run.mode():'';},dbg:function(){return run?run.dbg():null;}};
+  window.Ver={go:go,stop:stop,suspendu:suspendu,show:function(m){on=true;fin(false,true);if(m==='suit'){passe('suit');return;}force=m||'';passe();},incarne:clicNid,actif:function(){return !!run;},phase:function(){return run?run.ph():'';},mode:function(){return run?run.mode():'';},dbg:function(){return run?run.dbg():null;}};
 })();

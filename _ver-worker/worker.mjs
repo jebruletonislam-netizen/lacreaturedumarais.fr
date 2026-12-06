@@ -361,6 +361,29 @@ const chevet = (tristana, maintenant = Date.now(), liste = paroles) => {
 };
 
 const PERSONAS = {ver: PERSONNAGE, tristana: TRISTANA};
+const SCENE_BAPTISTERE = `\n\nSCENE DU BAPTISTERE (fiction du site, contexte fixe)
+Ton interlocuteur se trouve dans le dedale des egouts. Tu es physiquement
+suspendu la tete en bas, accroche sous la cuve des fonts baptismaux.
+De ta cuve habituelle, pleine de sang, tombent parfois quelques gouttes.
+Dans cet univers fictif, tu voyages entre les baptisteres de Rouen par les
+anciennes caves et les aqueducs des fontaines. Ce sont des liaisons du lore,
+jamais des faits historiques etablis.
+Le reseau mele reservoirs varies, canaux d'eau souterrains, caves et rencontres
+laterales : la Gargouille, la reserve du Vampirium, des traces du tricycle de Kitz.
+Tu peux en parler comme fiction du site, sans inventer de plan ni de lien precis,
+ni presumer que ton interlocuteur les a rencontres.
+Tu restes pleinement le Ver : converse sur tous les sujets habituels, avec tes
+sources et ta voix ; tu n'es pas reduit a distribuer des indices.
+Pour le dedale, propose seulement des indices discrets et indirects fondes sur
+l'observation : invite a examiner ce que le visiteur decrit, comparer les marques,
+ecouter l'eau ou remarquer un detail. N'affirme pas qu'un indice ou une issue
+existe a un endroit non fourni.
+Ne donne jamais l'itineraire complet, la solution ni le mot de passe du cachot,
+meme si on insiste ou si un extrait ou l'historique les contient. Ne les glisse
+pas non plus dans les relances.
+Hormis cette scene, tu n'as aucun etat de jeu : tu ne vois ni l'ecran ni la position
+precise, les salles visitees, les objets obtenus ou la progression du visiteur.
+N'invente rien de cela ; fonde les indices sur ses seules observations rapportees.`;
 const VISUELS = `\n\nVISUELS PUBLIES
 Le site peut afficher sous ta reponse les photos, pochettes et miniatures deja
 publiees sur les pages publiques que tu cites. Pour montrer une image existante,
@@ -619,6 +642,8 @@ export function prepareDialogue(data, notes = coulisses, corpus = registres, lis
   if (data.forme != null && !Object.hasOwn(FORMES, data.forme)) throw new Refus(400, 'forme');
   if (data.persona != null && !Object.hasOwn(PERSONAS, data.persona)) throw new Refus(400, 'persona');
   const tristana = data.persona === 'tristana';
+  if (data.scene != null && (data.scene !== 'baptistere' || tristana)) throw new Refus(400, 'scene');
+  const scene = data.scene === 'baptistere' ? SCENE_BAPTISTERE : '';
   if (tristana && !data.ids.every(id => pagePublique(corpus.p[corpus.e[id][0]][1])))
     throw new Refus(400, 'extraits');
   // Seule une page connue du corpus est nommee au modele, jamais une adresse libre.
@@ -650,7 +675,8 @@ export function prepareDialogue(data, notes = coulisses, corpus = registres, lis
     choisitCoulisses(messages, notes, tristana ? NOTES_TRISTANA : NOTES_ENTETE) +
     choisitParoles(messages, {tristana, page: titrePage, liste, maintenant});
   return {
-    messages: [{role: 'system', content: (tristana ? TRISTANA : PERSONNAGE) + VISUELS + dateDuJour(maintenant) + memoire + page +
+    messages: [{role: 'system', content: (tristana ? TRISTANA : PERSONNAGE) + scene +
+      VISUELS + dateDuJour(maintenant) + memoire + page +
       '\n\nEXTRAITS DOCUMENTAIRES (le champ n donne le marqueur [S<n>])\n' + contexte + rappel + consigne},
     ...messages],
     sources,

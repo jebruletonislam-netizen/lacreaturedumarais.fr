@@ -396,6 +396,91 @@ test('Tristana : persona du site normal, extraits et page publics seulement', ()
   assert.match(prepareDialogue({...base, persona: undefined}).messages[0].content, /Ver du bapt/);
 });
 
+test('scene du baptistere : valeurs fermees et Tristana refusees avant inference', async () => {
+  const env = environnement();
+  let appels = 0;
+  env.AI.run = env.PAR_VISITEUR.limit = env.GLOBAL.limit = () => { appels++; };
+  for (const scene of ['', 'Baptistere', 'baptistère', 'baptistere ', 'ailleurs', 'toString',
+    '__proto__', false, true, 0, 1, [], ['baptistere'], {scene: 'baptistere'}]) {
+    const r = await worker.fetch(requete({...donnees(), scene}), env);
+    assert.equal(r.status, 400);
+    assert.deepEqual(await r.json(), {error: 'scene'});
+  }
+  const r = await worker.fetch(requete({...donnees(), ids: [], persona: 'tristana', scene: 'baptistere'}), env);
+  assert.equal(r.status, 400);
+  assert.deepEqual(await r.json(), {error: 'scene'});
+  assert.equal(appels, 0);
+});
+
+test('scene du baptistere : contexte fixe, dialogue et sources conserves', () => {
+  const data = {...donnees(), page: '/mode-putride/bestiaire/ver/', forme: 'long', messages: [
+    {role: 'user', content: 'Parle-moi du costume'},
+    {role: 'assistant', content: 'Quel detail ?'},
+    {role: 'user', content: 'Et la musique ?'}
+  ]};
+  const prepare = input => prepareDialogue(input, notes, corpus, [], Date.parse('2026-12-06T12:00:00Z'));
+  const ancien = prepare(data);
+  const scene = prepare({...data, scene: 'baptistere',
+    sceneContext: 'CONTEXTE-CLIENT-INTERDIT', progression: 'PROGRESSION-CLIENT-INTERDITE'});
+  const contenu = scene.messages[0].content;
+  const contexte = contenu.match(/\n\nSCENE DU BAPTISTERE[^]*?(?=\n\nVISUELS PUBLIES)/)?.[0];
+  assert.ok(contexte);
+  assert.match(contexte, /suspendu la tete en bas[^]*sous la cuve des fonts baptismaux/);
+  assert.match(contexte, /pleine de sang[^]*quelques gouttes/);
+  assert.match(contexte, /baptisteres de Rouen[^]*anciennes caves[^]*aqueducs des fontaines/);
+  assert.match(contexte, /jamais des faits historiques/);
+  assert.match(contexte, /reservoirs[^]*canaux d'eau souterrains[^]*Gargouille[^]*reserve du Vampirium[^]*tricycle de Kitz/);
+  assert.match(contexte, /converse sur tous les sujets habituels[^]*sources/);
+  assert.match(contexte, /indices discrets et indirects[^]*observation/);
+  assert.match(contexte, /Ne donne jamais l'itineraire complet, la solution ni le mot de passe du cachot/);
+  assert.match(contexte, /ni l'ecran ni la position[^]*salles visitees[^]*progression/);
+  assert.match(contexte, /N'invente rien de cela/);
+  assert.doesNotMatch(contenu, /CONTEXTE-CLIENT-INTERDIT|PROGRESSION-CLIENT-INTERDITE/);
+  assert.equal(contenu.replace(contexte, ''), ancien.messages[0].content);
+  assert.deepEqual(scene.messages.slice(1), ancien.messages.slice(1));
+  assert.deepEqual(scene.sources, ancien.sources);
+  assert.equal(scene.jetons, ancien.jetons);
+  assert.deepEqual(prepare({...data, persona: 'ver', scene: 'baptistere'}),
+    prepare({...data, scene: 'baptistere'}));
+  assert.deepEqual(prepare(data), ancien);
+  assert.deepEqual(prepare({...data, scene: null}), ancien);
+  assert.doesNotMatch(ancien.messages[0].content, /SCENE DU BAPTISTERE/);
+  const publique = {...data, ids: [], page: undefined, persona: 'tristana'};
+  const tristana = prepare(publique);
+  assert.deepEqual(prepare({...publique, scene: null}), tristana);
+  assert.match(tristana.messages[0].content, /Tu es Tristana/);
+  assert.doesNotMatch(tristana.messages[0].content, /SCENE DU BAPTISTERE|aqueducs des fontaines|suspendu la tete en bas/);
+});
+
+test('scene du baptistere : contrat HTTP conserve avec ou sans flux', async () => {
+  for (const stream of [false, true]) {
+    const env = environnement();
+    const appels = [];
+    env.AI.run = async (model, options) => {
+      appels.push(options);
+      return stream ? sse(morceau('Je sers Kobal. [S1]'), morceau('', 'stop'))
+        : {choices: [{message: {content: 'Je sers Kobal. [S1]'}, finish_reason: 'stop'}]};
+    };
+    const data = {...donnees(), stream, forme: 'long'};
+    const ancien = await worker.fetch(requete(data), env);
+    const scene = await worker.fetch(requete({...data, scene: 'baptistere'}), env);
+    assert.equal(ancien.status, 200);
+    assert.equal(scene.status, 200);
+    assert.equal(scene.headers.get('Content-Type'), ancien.headers.get('Content-Type'));
+    assert.equal(scene.headers.get('Access-Control-Allow-Origin'), origine);
+    assert.deepEqual(stream ? await lignesDe(scene) : await scene.json(),
+      stream ? await lignesDe(ancien) : await ancien.json());
+    assert.equal(appels.length, 2);
+    assert.ok(!appels[0].messages[0].content.includes('SCENE DU BAPTISTERE'));
+    assert.ok(appels[1].messages[0].content.includes('SCENE DU BAPTISTERE'));
+    for (const options of appels) {
+      assert.equal(options.max_completion_tokens, 900);
+      assert.equal(options.stream, stream);
+      assert.equal(options.store, false);
+    }
+  }
+});
+
 test('paroles : catalogue complet, titres cites en entier, embargo et reserve', () => {
   const liste = [
     {t: 'Jubilé', a: 'Cul-Pointu', al: 'In Odium Fidei', d: '2025-12-06', x: 'La bestiole se doit de revenir'},
