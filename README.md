@@ -11,7 +11,7 @@ GitHub Pages (Jekyll). Trois couches :
 - **les cachots** (`cachot/`) : troisième couche, également en `noindex`.
 
 Le bouton « entrer dans les égouts » mène au dédale `egouts/` (`noindex`, hors sitemap),
-dessiné en canvas par `dedale.js` et `dedale.css` : I · Le château, II · Les souterrains,
+piloté par `dedale.js`, `dedale-3d.js` et `dedale.css` : I · Le château, II · Les souterrains,
 III · Les caves, IV · Les égouts, où s'ouvre la bouche du mode putride. Ces noms sont des
 repères de construction : aucun titre de niveau ni libellé « gauche / droite »
 ne s'affiche dans le décor. Les baies restent cliquables et nommées pour les
@@ -23,7 +23,16 @@ Vampirium s'ouvre depuis la chambre de partage ; le passage de Kitz depuis le re
 Les autres détours mènent sous le baptistère et au collecteur de la Seine.
 Le bouton de retour rejoint le carrefour ou la salle d'origine sans effacer la
 progression ni ouvrir le Mode Putride.
-Les pierres pleines gardent des accents néon. Le blason orné fourni par l'auteur
+Les décors sont des volumes WebGL construits dans le navigateur : voûtes, murs
+à ouvertures, galeries, escaliers, passerelles, cuve, barque et tricycle. Aucune
+image générée ne sert de fond. Une perspective propre à chaque salle remplace les
+façades schématiques ; les déplacements avancent vers le passage choisi et le
+regard suit légèrement la souris. Les zones cliquables sont projetées depuis les
+mêmes coordonnées 3D que les objets, y compris sur mobile. Le mouvement réduit
+supprime ce suivi, les oscillations de lumière et l'écoulement animé.
+Les sources lumineuses restent ponctuelles, les matériaux mats et les commandes
+discrètes. Les références culturelles se découvrent par des objets, sans pancartes
+nominatives ni lettres peintes sur le décor. Le blason orné fourni par l'auteur
 (`images/putride/blason-orne-dedale.webp`) apparaît discrètement dans les caves,
 puis davantage près des égouts ; il ne figure pas au château ni dans les souterrains.
 Les décors sont originaux : les références visuelles servent aux volumes, pas à
@@ -38,7 +47,16 @@ muette avant le clic.
 Au château, une porte mène aussi aux cachots avec le mot de passe de « Plus bas »,
 qui reste un second accès. Le chemin est vérifié par empreinte et la réponse par `PB.juste`
 (`plusbas.js`) : ne les écrire en clair ni dans `dedale.js` ni dans ce fichier. Le dessin
-réutilise `Slime.neon` de `slime.js`.
+3D repose sur Three.js, fourni localement sous licence MIT dans `egouts/vendor/` ;
+aucun CDN de rendu n'est requis. Pour reproduire ces fichiers :
+`cd _outils/dedale-assets`, `npm ci --ignore-scripts`, puis `npm run vendor`.
+La version est épinglée dans le manifeste et le verrou npm ; conserver sa licence.
+Les maçonneries sont fusionnées par salle, les ombres statiques ne sont calculées
+qu'à sa construction et les géométries/ombres précédentes sont libérées au changement
+de salle. La résolution est plafonnée à deux millions de pixels et au DPR 1,5.
+Si WebGL est indisponible ou perdu, un message explicite annonce le repli canvas,
+qui conserve le parcours et les interactions et réutilise `Slime.neon`. Le contexte
+WebGL restauré reprend la scène sans changer la progression.
 
 Le mode putride est verrouillé tant que le navigateur n'a pas atteint la bouche : chaque page
 de `mode-putride/` porte, juste après le script `CALME`, un script qui renvoie vers `/egouts/`

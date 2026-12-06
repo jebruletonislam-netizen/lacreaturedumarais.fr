@@ -1,5 +1,5 @@
 /* Le dédale des égouts : de la plaque de la surface jusqu'à la bouche d'égout du Mode Putride.
-   Quatre carrefours, en néon comme la descente aux cachots : le château gothique flamboyant, les souterrains romans,
+   Quatre carrefours en volumes, avec un repli canvas : le château gothique flamboyant, les souterrains romans,
    les caves de brique, puis les égouts, où s'ouvre la bouche. Les détours conservent le chemin principal :
    sous le baptistère, réseau de la côte Sainte-Catherine, remise, passage de Kitz et collecteur de la Seine.
    Au premier carrefour, la droite mène à la porte des cachots, fermée sans le mot de passe. Les noms des lieux restent des repères de construction.
@@ -33,7 +33,7 @@
   ];
   var TEXTES={
     impasse:'Impasse. Il faut tout reprendre depuis la plaque.',
-    bouche:'Mode Putride'
+    bouche:''
   };
   var CAVES={
     galerie:{g:'rigoles',d:'escalier',type:'aqueduc',trace:'gaalor',description:'Un aqueduc bas suit une rigole. Un passage continue au fond, un autre monte sur le côté.',
@@ -56,7 +56,7 @@
   Object.keys(CAVES).forEach(function(k){CAVES[k]=Object.assign({},NIV[2],{libre:true,dessin:souterrain,vert:.25,fond:[5,9,13],halo:[17,36,45]},CAVES[k]);});
   Object.keys(DETOURS).forEach(function(k){var d=DETOURS[k];DETOURS[k]=Object.assign({},NIV[d.niveau],{libre:true,dessin:souterrain,portes:[],fond:[7,6,13]},d);});
   var TRACES={
-    villon:{u:-1.08,v:1.56,w:.3,h:.24,marque:'VILLON',titre:'Le gobelet du gueux',texte:'Les neiges ont fondu. Au fond du gobelet, pas un sou. Le nom de Villon tient encore sur la pierre ; les noms des gens respectables se sont effacés.'},
+    villon:{u:-1.08,v:1.56,w:.3,h:.24,marque:'',titre:'Le gobelet du gueux',texte:'Les neiges ont fondu. Au fond du gobelet, pas un sou. Villon aurait pu boire ici ; les gens respectables n’y laisseraient pas traîner leur nom.'},
     huysmans:{u:0,v:1.66,w:.28,h:.2,marque:'EN ROUTE',titre:'Le livre noir',texte:'Le livre sent l’encens et le linge humide. Sur la tranche : Huysmans, En route. Entre deux pages, un signet descend beaucoup plus bas que prévu.'},
     pot:{u:0,v:1.37,w:.31,h:.25,marque:'ROUEN',titre:'Le pot de chambre',texte:'Les cent clochers tiennent dans une cuvette. Le pot de chambre de la Normandie n’a jamais eu besoin de choisir entre la gloire et la vidange.'},
     gaalor:{u:-1.08,v:1.44,w:.27,h:.19,marque:'GAALOR',titre:'La conduite ancienne',texte:'L’eau a poli le fond, pas les angles. Sur la pierre : Gaalor. Plus loin, une trace rouge quitte la rigole et grimpe au mur. Le fontainier n’avait pas prévu tous les usagers.'},
@@ -435,12 +435,16 @@
     });
   }
   function objet(nv){
-    var o=TRACES[nv.trace];if(!o||!o.marque)return;
+    var o=TRACES[nv.trace];if(!o||nv.trace==='charon'||nv.trace==='sonnette')return;
     var u=o.u,v=o.v;
-    masse([[u-o.w/2,v-o.h/2],[u-o.w/2,v+o.h/2],[u+o.w/2,v+o.h/2],[u+o.w/2,v-o.h/2]],'#2d302d');
-    trait(function(){poly([[u-o.w/2,v-o.h/2],[u-o.w/2,v+o.h/2],[u+o.w/2,v+o.h/2],[u+o.w/2,v-o.h/2]]);},nv.b,.5,.65);
-    c.save();c.fillStyle='#b9be94';c.font='500 '+Math.max(7,P.S*.043)+'px Georgia';c.textAlign='center';c.textBaseline='middle';
-    c.fillText(o.marque,X(u),Y(v),o.w*P.S*.9);c.restore();
+    c.save();c.fillStyle='#85806b';c.strokeStyle='#323f3c';c.lineWidth=2;
+    if(nv.trace==='huysmans'||nv.trace==='fontaines'||nv.trace==='billet'){
+      c.translate(X(u),Y(v));c.rotate(-.15);c.fillRect(-o.w*P.S/2,-o.h*P.S/2,o.w*P.S,o.h*P.S);
+      c.strokeRect(-o.w*P.S/2,-o.h*P.S/2,o.w*P.S,o.h*P.S);
+    }else{
+      c.beginPath();c.ellipse(X(u),Y(v),o.w*P.S*.4,o.h*P.S*.45,0,0,TAU);c.fill();c.stroke();
+    }
+    c.restore();
   }
   function souterrain(passe,nv,t){
     var type=nv.type,A=nv.a,B=nv.b;
@@ -738,10 +742,27 @@
   /* ---------- la scène ---------- */
   var etat={lieu:'carrefour',n:0,chemin:'',cave:'',detour:'',origine:'',survol:{g:0,d:0},cible:{g:0,d:0}};
   var cam={x:0,y:0,z:1,noir:1},allumage=0,occupe=true,anim=null;
+  var monde=null,mondeActif=false;
   function niveau(){return etat.lieu==='porte'?0:etat.lieu==='bouche'?4:etat.n;}
   function vue(){return etat.lieu==='caves'?CAVES[etat.cave]:etat.lieu==='detour'?DETOURS[etat.detour]:NIV[niveau()];}
+  function typeMonde(){return etat.lieu==='porte'||etat.lieu==='bouche'||etat.lieu==='impasse'?etat.lieu:vue().type||['chateau','roman','caves','egouts'][niveau()];}
+  function prepareMonde(){monde.size(W,H,dpr,ui.bas.offsetHeight);monde.set(typeMonde(),etat.lieu==='porte'?null:vue().trace);}
+  function placeMonde(){
+    ['g','d','annexe','ver','relique','bouche','lettres'].forEach(function(k){
+      var r=monde.rect(k),el=k==='lettres'?ui.lettresBox:ui[k];if(!r)return;
+      var w=r.right-r.x,h=r.bottom-r.y;
+      if(k==='relique'||k==='ver'){var dw=Math.max(0,44-w)/2,dh=Math.max(0,44-h)/2;r.x-=dw;r.right+=dw;r.y-=dh;r.bottom+=dh;}
+      boite(el,r.x,r.y,r.right,r.bottom);
+    });
+  }
   function dessine(t,dt){
     var nv=vue();
+    if(mondeActif){
+      monde.draw(t,cam,porteOuverte,occupe||interaction());placeMonde();
+      c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
+      if(cam.noir>0){c.fillStyle='rgba(4,9,13,'+clamp(cam.noir,0,1)+')';c.fillRect(0,0,W,H);}
+      return;
+    }
     LUM=(allumage<1?(Math.random()<.22?.2:smooth(allumage*1.5)):1)*(calme?1:.95+.05*Math.sin(t*31)*Math.sin(t*7))*(nv.libre||niveau()===4?1:.48);
     c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;
     c.fillStyle=rgba(nv.fond,1);c.fillRect(0,0,W,H);
@@ -799,6 +820,7 @@
   function choix(dir){
     if(occupe||interaction()||(etat.lieu!=='carrefour'&&etat.lieu!=='caves'))return;
     var d=vue().portes[dir==='g'?0:1];
+    if(mondeActif)monde.move(dir);
     avance(X(d.u),Y(d.cv),function(){
       if(etat.lieu==='caves'){etat.cave=CAVES[etat.cave][dir];return;}
       if(etat.n===0&&dir==='d'){etat.lieu='porte';return;}
@@ -832,6 +854,7 @@
   function boite(el,x0,y0,x1,y1){el.style.left=x0+'px';el.style.top=y0+'px';el.style.width=(x1-x0)+'px';el.style.height=(y1-y0)+'px';}
   function place(){
     if(!ui.g)return;
+    if(mondeActif){prepareMonde();placeMonde();return;}
     P.gy=Math.min(H*.82,H*.5+1.48*P.S,etat.lieu==='caves'||etat.lieu==='detour'?ui.bas.getBoundingClientRect().top-20:H);
     P.vy=P.gy-1.05*P.S;
     var nv=vue();
@@ -860,6 +883,7 @@
     ui.annexe.hidden=!(l==='caves'&&nv.annexe);
     if(nv.detour)ui.annexe.setAttribute('aria-label',nv.detour==='remise'?'Explorer la remise derrière le bassin':'Explorer le passage aux traces de roues');
     ui.ver.hidden=!(l==='detour'&&etat.detour==='baptistere');
+    ui.ver.disabled=ui.relique.disabled=ui.annexe.disabled=occupe;
     ui.relique.hidden=!nv.trace||l==='porte'||l==='impasse';
     if(nv.trace)ui.relique.setAttribute('aria-label','Examiner : '+TRACES[nv.trace].titre);
     ui.g.setAttribute('aria-disabled',occupe?'true':'false');ui.d.setAttribute('aria-disabled',occupe?'true':'false');
@@ -894,6 +918,7 @@
   ui.annexe.addEventListener('click',function(){
     if(occupe||interaction()||etat.lieu!=='caves')return;
     var nv=vue(),d=nv.annexe;if(!d)return;
+    if(mondeActif)monde.move('annexe');
     avance(X(d.u),Y(d.cv),function(){visite(nv.detour);});
   });
   var son=null;
@@ -951,5 +976,17 @@
   window.addEventListener('resize',function(){clearTimeout(att);att=setTimeout(cadre,60);});
   cadre();
   arrive();
+  function repli3d(e){
+    mondeActif=false;body.dataset.renderer='canvas';
+    var info=document.getElementById('dd-render-info');info.hidden=false;info.textContent='Affichage simplifié : la 3D est indisponible. Le parcours reste accessible.';
+    console.warn('Le dédale : affichage 3D indisponible.',e);place();
+  }
+  import('/dedale-3d.js?v=1').then(function(m){
+    monde=m.cree(document.getElementById('dd-world'),calme);mondeActif=true;body.dataset.renderer='webgl';place();
+  }).catch(repli3d);
+  window.addEventListener('dedale:3d-perdu',repli3d);
+  window.addEventListener('dedale:3d-retabli',function(){
+    mondeActif=true;body.dataset.renderer='webgl';document.getElementById('dd-render-info').hidden=true;place();
+  });
   requestAnimationFrame(function(n){last=n;boucle(n);});
 })();

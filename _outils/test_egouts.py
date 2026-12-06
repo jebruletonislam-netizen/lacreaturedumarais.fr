@@ -42,6 +42,7 @@ class Parcours(unittest.TestCase):
     def etat(self, page, lieu, niveau, cave="", detour=""):
         page.wait_for_function(
             """([lieu, niveau, cave, detour]) =>
+              document.body.dataset.renderer === 'webgl' &&
               document.body.dataset.lieu === lieu &&
               document.body.dataset.niveau === niveau &&
               (document.body.dataset.cave || '') === cave &&
@@ -100,7 +101,8 @@ class Parcours(unittest.TestCase):
                         for passage in page.locator(".dd-pas:visible").all():
                             box = passage.bounding_box()
                             self.assertGreaterEqual(box["y"], 0)
-                            self.assertLessEqual(box["y"] + box["height"], bas["y"])
+                            self.assertLessEqual(box["y"] + box["height"], bas["y"],
+                                                 (salle, passage.get_attribute("id"), box, bas))
                         page.locator("#dd-retour").click()
                         self.etat(page, "carrefour", 2)
                         if salle != "escalier":
@@ -251,6 +253,59 @@ class Parcours(unittest.TestCase):
             self.assertFalse(page.locator("#dd-ver").is_visible())
             self.assertFalse(page.locator("#cn-oracle").is_visible())
             self.assertEqual(erreurs, [])
+        finally:
+            context.close()
+
+    def test_perspective_interactive_et_repli_sans_webgl(self):
+        context = self.browser.new_context(viewport={"width": 1440, "height": 900})
+        try:
+            page = context.new_page()
+            page.goto(self.base + "/egouts/")
+            self.etat(page, "carrefour", 0)
+            page.mouse.move(20, 450)
+            page.wait_for_timeout(900)
+            avant = page.locator("#dd-g").bounding_box()["x"]
+            page.mouse.move(1420, 450)
+            page.wait_for_timeout(900)
+            apres = page.locator("#dd-g").bounding_box()["x"]
+            self.assertGreater(abs(apres - avant), 2)
+            self.pas(page, "g")
+            self.etat(page, "carrefour", 1)
+            page.evaluate("""() => {
+              window.testContexte = document.querySelector('#dd-world').getContext('webgl2')
+                .getExtension('WEBGL_lose_context');
+              window.testContexte.loseContext();
+            }""")
+            page.wait_for_function("document.body.dataset.renderer === 'canvas'")
+            self.assertEqual(page.locator("body").get_attribute("data-niveau"), "1")
+            self.pas(page, "g")
+            page.wait_for_function("document.body.dataset.detour === 'baptistere' && !document.body.classList.contains('dd-occupe')")
+            page.evaluate("window.testContexte.restoreContext()")
+            self.etat(page, "detour", 1, detour="baptistere")
+            page.locator("#dd-ver").click()
+            self.assertTrue(page.locator("#cn-oracle").is_visible())
+        finally:
+            context.close()
+
+        context = self.browser.new_context(reduced_motion="reduce")
+        context.add_init_script("""{
+          const getContext = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+            return type === 'webgl2' ? null : getContext.call(this, type, ...args);
+          };
+        }""")
+        try:
+            page = context.new_page()
+            page.goto(self.base + "/egouts/")
+            page.wait_for_function("document.body.dataset.renderer === 'canvas'")
+            self.assertIn("Affichage simplifié", page.locator("#dd-render-info").inner_text())
+            for niveau, direction in enumerate(("g", "d", "d", "g"), 1):
+                self.pas(page, direction)
+                page.wait_for_function(
+                    "(n) => document.body.dataset.niveau === n && !document.body.classList.contains('dd-occupe')",
+                    arg=str(niveau),
+                )
+            self.assertEqual(page.evaluate("localStorage.getItem('lcdm-egouts')"), "1")
         finally:
             context.close()
 

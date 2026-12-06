@@ -1,0 +1,10 @@
+{
+  "name": "dedale-assets",
+  "private": true,
+  "scripts": {
+    "vendor": "node vendor.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}
