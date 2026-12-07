@@ -16,7 +16,7 @@ export function cree(canvas, calme) {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0x101c24, 16, 43);
   let seed = 1, room, key = '', width = 1, height = 1, bottom = 0, base, aim, goal;
-  let points = {}, lamps = [], waters = [], drops = [], doors = [], worm = null;
+  let points = {}, lamps = [], waters = [], drops = [], doors = [], worm = null, stream = null, posters = [];
   let pointer = {x:0, y:0}, look = {x:0, y:0}, lost = false;
   let positions = [], normals = [], uvs = [], colors = [];
   const baseBox = new THREE.BoxGeometry(1, 1, 1);
@@ -61,6 +61,104 @@ export function cree(canvas, calme) {
   const verTexture = new THREE.CanvasTexture(verCanvas); verTexture.colorSpace = THREE.SRGBColorSpace;
   const verMat = new THREE.MeshBasicMaterial({map:verTexture, transparent:true, depthWrite:false});
   const blood = new THREE.MeshLambertMaterial({color:0x641e29});
+
+  // Le fluide d'égout : une lave verte calculée sur un seul plan, rigole creusée comprise.
+  // La distance aux tronçons unit le tronc et ses deux bras sans couture ni recouvrement.
+  const STREAM = 48;
+  const streamMat = new THREE.ShaderMaterial({
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
+      uTime:{value:0}, uCount:{value:0}, uLip:{value:.1}, uGlow:{value:.3},
+      uSeg:{value:Array.from({length:STREAM}, () => new THREE.Vector4())},
+      uWid:{value:Array.from({length:STREAM}, () => new THREE.Vector2())}
+    }]),
+    defines:{NSEG:STREAM},
+    fog:true, transparent:true, depthWrite:false,
+    vertexShader:`
+      #include <fog_pars_vertex>
+      varying vec2 vP;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vP = world.xz;
+        vec4 mvPosition = viewMatrix * world;
+        gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader:`
+      #include <fog_pars_fragment>
+      uniform float uTime, uLip, uGlow;
+      uniform int uCount;
+      uniform vec4 uSeg[NSEG];
+      uniform vec2 uWid[NSEG];
+      varying vec2 vP;
+      float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+      }
+      float fbm(vec2 p) {
+        float s = 0.0, a = 0.5;
+        for (int i = 0; i < 4; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + vec2(3.1, 1.7); a *= 0.5; }
+        return s;
+      }
+      float lava(vec2 p) {
+        vec2 q = vec2(fbm(p * 0.9 + vec2(0.0, uTime * 0.07)), fbm(p * 0.9 + vec2(5.2, 1.3) - vec2(0.0, uTime * 0.05)));
+        return fbm(p * 1.7 + q * 1.6);
+      }
+      void main() {
+        float d = 1e3, hw = 0.1;
+        vec2 dir = vec2(0.0);
+        for (int i = 0; i < NSEG; i++) {
+          if (i >= uCount) break;
+          vec2 a = uSeg[i].xy, ab = uSeg[i].zw - a;
+          float h = clamp(dot(vP - a, ab) / dot(ab, ab), 0.0, 1.0);
+          float r = mix(uWid[i].x, uWid[i].y, h);
+          float di = length(vP - a - ab * h) - r;
+          float m = clamp(0.5 + 0.5 * (d - di) / 0.12, 0.0, 1.0);
+          d = mix(d, di, m) - 0.12 * m * (1.0 - m);
+          hw = mix(hw, r, m);
+          dir += normalize(ab) * exp(-max(di, 0.0) * 14.0);
+        }
+        if (d > uLip + uGlow) discard;
+        dir = length(dir) > 1e-4 ? normalize(dir) : vec2(0.0, -1.0);
+        vec3 col; float alpha = 1.0;
+        if (d < 0.0) {
+          float f0 = fract(uTime * 0.22), f1 = fract(uTime * 0.22 + 0.5), w0 = 1.0 - abs(2.0 * f0 - 1.0);
+          vec2 p = vP * 2.6;
+          float n = mix(lava(p - dir * f1 * 2.4 + vec2(4.7, 2.9)), lava(p - dir * f0 * 2.4), w0);
+          float depth = clamp(-d / max(hw, 0.04), 0.0, 1.0);
+          float heat = 0.6 + 0.4 * smoothstep(0.0, 0.75, depth);
+          float crust = smoothstep(0.47, 0.68, n);
+          float veins = (1.0 - smoothstep(0.0, 0.035, abs(n - 0.49))) * (1.0 - crust * 0.6);
+          vec3 glow = vec3(0.07, 0.5, 0.11) * heat;
+          col = mix(glow, glow * 0.22 + vec3(0.008, 0.03, 0.012), crust * 0.85);
+          col += vec3(0.4, 1.2, 0.3) * veins * heat;
+          col = mix(col, vec3(0.02, 0.07, 0.03), (1.0 - smoothstep(0.0, 0.3, depth)) * 0.45);
+          col *= 0.92 + 0.08 * sin(uTime * 1.7 + vP.x * 3.0 + vP.y * 2.0);
+        } else if (d < uLip) {
+          float e = d / uLip, near = (1.0 - e) * (1.0 - e);
+          float rim = smoothstep(0.76, 0.88, e) * (1.0 - smoothstep(0.9, 0.98, e)), o = smoothstep(0.9, 1.0, e);
+          col = vec3(0.012, 0.016, 0.014) + vec3(0.07, 0.44, 0.11) * near;
+          alpha = mix(1.0, 0.62, smoothstep(0.35, 0.8, e));
+          col = mix(col, vec3(0.32, 0.35, 0.31), rim * 0.6);
+          alpha = mix(alpha, 0.22, rim);
+          col = mix(col, vec3(0.08, 0.55, 0.12), o);
+          alpha = mix(alpha, 0.16, o);
+        } else {
+          float g = 1.0 - (d - uLip) / uGlow;
+          col = vec3(0.08, 0.55, 0.12);
+          alpha = 0.16 * g * g;
+        }
+        gl_FragColor = vec4(col, alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`
+  });
+  const bubbleMat = new THREE.MeshPhongMaterial({color:0x1b4d1d, emissive:0x2fb83a, specular:0xcfffc4, shininess:80});
+  const sparkMat = new THREE.MeshBasicMaterial({color:new THREE.Color(.6, 2.1, .45)});
+  const posterMats = {};
+  const posterShadow = new THREE.MeshBasicMaterial({color:0, transparent:true, opacity:.38, depthWrite:false});
+  const placer = new THREE.Object3D();
 
   // Static masonry is merged once per room, not redrawn stone by stone every frame.
   function bake(geometry, x, y, z, color, rx = 0, ry = 0, rz = 0, scale = [1, 1, 1]) {
@@ -215,9 +313,142 @@ export function cree(canvas, calme) {
     mesh.position.set(x, y, z); if (!vertical) mesh.rotation.x = -PI / 2;
     room.add(mesh); waters.push(mesh);
   }
-  function heraldry(x, y, z, size) {
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size * 536 / 627, size), crestMat);
-    mesh.position.set(x, y, z); room.add(mesh);
+  function curve(points, steps) {
+    return new THREE.CatmullRomCurve3(points.map(([x, z]) => V(x, 0, z)), false, 'centripetal')
+      .getPoints(steps).map(p => [p.x, p.z]);
+  }
+  // Un point au hasard sur un bras, entre deux profondeurs, avec la direction du courant.
+  function along(pts, zmin, zmax) {
+    const lengths = [0];
+    for (let i = 1; i < pts.length; i++) {
+      lengths.push(lengths[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    }
+    for (let tries = 0; tries < 60; tries++) {
+      const s = random() * lengths[lengths.length - 1];
+      let i = 1; while (i < lengths.length - 1 && lengths[i] < s) i++;
+      const L = lengths[i] - lengths[i - 1] || 1, k = (s - lengths[i - 1]) / L;
+      const dx = (pts[i][0] - pts[i - 1][0]) / L, dz = (pts[i][1] - pts[i - 1][1]) / L;
+      const x = pts[i - 1][0] + dx * L * k, z = pts[i - 1][1] + dz * L * k;
+      if (z >= zmin && z <= zmax) return {x, z, dx, dz, k:(i - 1 + k) / (pts.length - 1)};
+    }
+    return null;
+  }
+  // Le tronc et ses bras : [bulles, éclats] par bras ; le bras qui rapproche de la bouche en a un tiers de plus.
+  function fluid(width, y, branches, glowAt) {
+    const hw = width / 2, seg = streamMat.uniforms.uSeg.value, wid = streamMat.uniforms.uWid.value;
+    let n = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    const bubbles = [], sparks = [];
+    for (const b of branches) {
+      const last = b.pts.length - 1;
+      b.pts.forEach(([x, z], i) => {
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+        if (i === last || n >= STREAM) return;
+        seg[n].set(x, z, b.pts[i + 1][0], b.pts[i + 1][1]);
+        wid[n].set(hw * (b.w0 + (b.w1 - b.w0) * i / last), hw * (b.w0 + (b.w1 - b.w0) * (i + 1) / last));
+        n++;
+      });
+      for (let i = 0; i < b.n[0] + b.n[1]; i++) {
+        const p = along(b.pts, -6.3, 3.5); if (!p) continue;
+        const local = hw * (b.w0 + (b.w1 - b.w0) * p.k), side = (random() * 2 - 1) * .55 * local;
+        p.x -= p.dz * side; p.z += p.dx * side; p.phase = random(); p.period = 1.5 + random() * 1.8;
+        if (i < b.n[0]) {
+          p.r = Math.min(.15, Math.max(.035, local * .24)) * (.65 + random() * .7); p.drift = local * .5;
+          bubbles.push(p);
+        } else {
+          p.s = Math.max(.011, local * .045) * (.7 + random() * .6); p.h = .1 + local * .45 * (.6 + random() * .8);
+          p.period += .4; sparks.push(p);
+        }
+      }
+    }
+    const lip = .05 + width * .1, glow = .16 + width * .22, pad = hw + lip + glow + .05;
+    streamMat.uniforms.uCount.value = n; streamMat.uniforms.uLip.value = lip; streamMat.uniforms.uGlow.value = glow;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 2 * pad, z1 - z0 + 2 * pad), streamMat);
+    plane.rotation.x = -PI / 2; plane.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); room.add(plane);
+    const domes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6, 0, PI * 2, 0, PI / 2), bubbleMat, bubbles.length);
+    const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), sparkMat, sparks.length);
+    domes.frustumCulled = beads.frustumCulled = false; room.add(domes, beads);
+    const light = new THREE.PointLight(0x5fe86c, 3 + 7 * width, 2.2 + 3 * width, 1.6);
+    light.position.set(glowAt[0], y + .6, glowAt[1]); room.add(light);
+    return {y, bubbles, sparks, domes, beads, light, intensity:light.intensity};
+  }
+  function animateStream(time) {
+    if (!stream) return;
+    streamMat.uniforms.uTime.value = time;
+    const {y, bubbles, sparks, domes, beads} = stream;
+    bubbles.forEach((b, i) => {
+      const u = (time / b.period + b.phase) % 1, grow = Math.min(1, u / .82);
+      const s = u < .82 ? b.r * Math.pow(grow * grow * (3 - 2 * grow), .6) : u < .87 ? b.r * (1 + (u - .82) * 4) : 0;
+      placer.position.set(b.x + b.dx * u * b.drift, y, b.z + b.dz * u * b.drift);
+      placer.scale.set(s, s * .72, s); placer.updateMatrix(); domes.setMatrixAt(i, placer.matrix);
+    });
+    sparks.forEach((p, i) => {
+      const u = (time / p.period + p.phase) % 1, k = u / .32;
+      const s = calme || u >= .32 ? 0 : p.s * (1 - .4 * k);
+      placer.position.set(p.x + p.dx * k * p.h * .8, y + 4 * p.h * k * (1 - k), p.z + p.dz * k * p.h * .8);
+      placer.scale.setScalar(s); placer.updateMatrix(); beads.setMatrixAt(i, placer.matrix);
+    });
+    domes.instanceMatrix.needsUpdate = beads.instanceMatrix.needsUpdate = true;
+    stream.light.intensity = stream.intensity * (calme ? 1 : .92 + .08 * Math.sin(time * 2.3) * Math.sin(time * 1.7 + 1));
+  }
+  // Une rigole par carrefour principal : elle s'élargit d'un niveau à l'autre jusqu'à la bouche.
+  function rigole(type, width, good) {
+    const plain = [9, 6], more = [12, 8];
+    if (type === 'bouche') {
+      stream = fluid(width, .03, [{pts:[[0, 14], [0, -13.4]], w0:1, w1:1, n:more}], [0, 1]);
+      return;
+    }
+    const sewer = type === 'egouts', y = sewer ? .29 : .03, fz = sewer ? -1.5 : -1;
+    const arm = (px, side) => ({
+      pts:[...curve([[0, fz], [px * .2, fz - 1.4], [px * .66, fz - 3.3], [px * .95, -5.7], [px, -6.6]], 14), [px, -13.4]],
+      w0:.85, w1:.8, n:side === good ? more : plain
+    });
+    const branches = [{pts:[[0, 14], [0, fz]], w0:1, w1:1, n:plain}, arm(sewer ? -3.1 : -2.65, 'g'), arm(sewer ? 3.2 : 2.65, 'd')];
+    if (sewer) causeway(branches, width);
+    stream = fluid(width, y, branches, [0, fz]);
+  }
+  // Aux égouts, la rigole court sur une chaussée de pierre qui traverse l'eau jusqu'au quai.
+  function causeway(branches, width) {
+    const half = width / 2 + .05 + width * .1 + .16;
+    for (const b of branches) for (let i = 0; i < b.pts.length - 1; i++) {
+      const [ax, az] = b.pts[i], [bx, bz] = b.pts[i + 1];
+      if (Math.min(az, bz) < -6.7) continue;
+      box((ax + bx) / 2, -.115, (az + bz) / 2, half * 2, .77, Math.hypot(bx - ax, bz - az), shade(0x536b6b, .06),
+        Math.atan2(bx - ax, bz - az));
+      cylinder(bx, -.115, bz, half, .77, 0x536b6b, half, 14);
+    }
+  }
+  // Les affiches tiennent par deux punaises ; le bas ondule dans les courants d'air.
+  function poster(name, ratio, x, y, z, height, ry = 0) {
+    if (!posterMats[name]) {
+      const map = new THREE.TextureLoader().load(`/images/putride/${name}.webp`, undefined, undefined,
+        e => console.error('Le dedale : affiche indisponible.', e));
+      map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+      posterMats[name] = new THREE.MeshLambertMaterial({map, color:0xb3ae9b, side:THREE.DoubleSide});
+    }
+    const w = height * ratio, geometry = new THREE.PlaneGeometry(w, height, 2, 8);
+    const mesh = new THREE.Mesh(geometry, posterMats[name]);
+    mesh.position.set(x, y, z); mesh.rotation.y = ry; mesh.receiveShadow = true; room.add(mesh);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.03, height * 1.02), posterShadow);
+    back.position.set(.025, -.035, -.012); mesh.add(back);
+    const c = Math.cos(ry), s = Math.sin(ry);
+    for (const side of [-1, 1]) {
+      const lx = side * (w / 2 - .05), px = x + lx * c, pz = z - lx * s, py = y + height / 2 - .05;
+      rod([px - s * .03, py, pz - c * .03], [px + s * .016, py, pz + c * .016], .017, 0x8f8559);
+    }
+    const p = {mesh, base:geometry.attributes.position.array.slice(), w, h:height, phase:random() * 6, f:1.2 + random() * .6};
+    posters.push(p); sway(0);
+  }
+  function sway(time) {
+    for (const p of posters) {
+      const position = p.mesh.geometry.attributes.position, a = position.array, b = p.base;
+      for (let i = 0; i < position.count; i++) {
+        const x = b[i * 3], k = (p.h / 2 - b[i * 3 + 1]) / p.h, edge = Math.abs(x) / (p.w / 2);
+        a[i * 3] = x + .01 * k * k * Math.sin(time * p.f * .7 + p.phase);
+        a[i * 3 + 2] = .045 * Math.pow(k, 1.5) * (.6 + .4 * Math.sin(time * p.f + p.phase + k * 1.6)) +
+          .018 * k * k * edge * (.5 + .5 * Math.sin(time * p.f * 1.9 + p.phase * 2 + x * 4));
+      }
+      position.needsUpdate = true; p.mesh.geometry.computeVertexNormals();
+    }
   }
   function hotspot(name, x, y, z, w, h, d = .2) { points[name] = {x, y, z, w, h, d}; }
   function passage(name, x, y, z, r = .86, spring = 1.95, rise = 1.05) {
@@ -320,14 +551,18 @@ export function cree(canvas, calme) {
     const mesh = new THREE.Mesh(geometry, stone); mesh.castShadow = mesh.receiveShadow = true;
     room.add(mesh); positions = []; normals = []; uvs = []; colors = [];
   }
-  function build(type, trace) {
+  function build(type, trace, good) {
     if (room) {
       scene.remove(room);
-      room.traverse(o => { if (o.isMesh) o.geometry.dispose(); if (o.isLight && o.shadow) o.shadow.dispose(); });
+      room.traverse(o => {
+        if (o.isMesh) o.geometry.dispose();
+        if (o.isInstancedMesh) o.dispose();
+        if (o.isLight && o.shadow) o.shadow.dispose();
+      });
       waters.forEach(o => o.material.dispose());
     }
     room = new THREE.Group(); scene.add(room);
-    points = {}; lamps = []; waters = []; drops = []; doors = []; worm = null; goal = null;
+    points = {}; lamps = []; waters = []; drops = []; doors = []; worm = null; goal = null; stream = null; posters = [];
     seed = [...type].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 17);
     const gothic = type === 'chateau' || type === 'porte';
     const sewer = type === 'egouts' || type === 'collecteur' || type === 'bouche';
@@ -372,17 +607,22 @@ export function cree(canvas, calme) {
     } else if (type === 'reservoir' || type === 'egouts') {
       w = 16; h = 12; spring = 5.3; rise = 5.4; aim.y = 3.6;
       base.set(1.15, 3.3, 9.3); aim.set(-.2, 4.1, -5);
-      portals = [passage('g', -3.1, 1.45, -6.5, .85, 2.1, 1.25), passage('d', 3.2, .32, -6.5, .95, 2, 1.1)];
       water(0, -.1, -1, 16, 23, sewer ? 0x344f2a : 0x214649);
-      box(2.6, .12, 2, 2.6, .3, 17, 0x526a6a);
-      box(-.5, 1.26, -4.8, 8, .35, 2.5, 0x536b6b);
-      stairs(2.7, .9, 2.7, -4.4, .28, 1.44, 2, 9);
-      rail([-4.4, 1.44, -3.5], [1.6, 1.44, -3.5]);
+      if (sewer) {
+        // Les deux passages s'ouvrent au ras du quai : la rigole y entre de plain-pied.
+        portals = [passage('g', -3.1, .27, -6.5, .85, 2.1, 1.25), passage('d', 3.2, .27, -6.5, .95, 2, 1.1)];
+        box(-.05, -.115, -5.48, 9.9, .77, 2.16, 0x536b6b);
+      } else {
+        portals = [passage('g', -3.1, 1.45, -6.5, .85, 2.1, 1.25), passage('d', 3.2, .32, -6.5, .95, 2, 1.1)];
+        box(2.6, .12, 2, 2.6, .3, 17, 0x526a6a);
+        box(-.5, 1.26, -4.8, 8, .35, 2.5, 0x536b6b);
+        stairs(2.7, .9, 2.7, -4.4, .28, 1.44, 2, 9);
+        rail([-4.4, 1.44, -3.5], [1.6, 1.44, -3.5]);
+      }
       for (const x of [-6.6, -.1, 6.6]) pillar(x, -5.2, 8.2, color, true);
       if (sewer) {
         water(5.7, 3.55, -5.7, 1.4, 7.2, 0x48632d, true);
         box(5.7, 7.25, -6.1, 1.95, .32, 1.2, 0x4e6153);
-        heraldry(1.25, 5.7, -6.44, 1.45);
       }
     } else if (type === 'regard') {
       w = 9; h = 14; spring = 11; rise = 3.1; aim.y = 3.35;
@@ -425,7 +665,6 @@ export function cree(canvas, calme) {
       }
       box(0, 5.42, -5.65, .7, .32, .55, 0x5e7565);
       water(0, 2.5, -5.45, .32, 5, 0x526b3a, true);
-      heraldry(-2.1, 4.9, -6.17, .6);
     } else if (type === 'remise') {
       w = 9; h = 6; spring = 2.5; rise = 3;
       base.set(-.6, 1.8, 6.5); aim.set(.1, 2.1, -3.3);
@@ -465,7 +704,7 @@ export function cree(canvas, calme) {
       torch(-2.2, 2.6, -5.3); torch(2.2, 2.6, -5.3);
     } else if (type === 'bouche') {
       w = 12; h = 8; spring = 3.2; rise = 3.8; aim.y = 2.85;
-      portals = [passage('', 0, .1, -6.5, 1.75, 1.5, 1.75)];
+      portals = [passage('', 0, 0, -6.5, 1.75, 1.5, 1.75)];
       for (const r of [1.9, 2.08]) ring(0, 2.12, -5.95, r, .095, 0x52665b);
       for (let i = 0; i < 16; i++) {
         const a = i * PI / 8;
@@ -476,7 +715,6 @@ export function cree(canvas, calme) {
       cover.rotation.y = .32; cover.position.set(3.1, 1.84, -4.9); room.add(cover);
       const badge = new THREE.Mesh(new THREE.PlaneGeometry(1.65 * 536 / 627, 1.65), crestMat);
       badge.position.z = .09; cover.add(badge);
-      water(0, .02, 1, 1.5, 17, 0x315232);
       const green = new THREE.PointLight(0x7bab51, 32, 12, 1.6);
       green.position.set(0, 1.3, -6.5); room.add(green);
       hotspot('bouche', 0, 2.12, -5.7, 3.55, 3.6);
@@ -526,7 +764,10 @@ export function cree(canvas, calme) {
       torch(-w / 2 + .7, 2.1, -4.4, 0xdcbd86, wet ? 15 : 23);
       torch(w / 2 - .7, 2.4, 1.1, 0xadc5b1, 11);
     }
-    if (type === 'caves' || type === 'partage') heraldry(1.5, 3.8, -6.44, .38);
+    const largeur = {chateau:.3, roman:.6, caves:.9, egouts:1.2, bouche:1.5}[type];
+    if (largeur) rigole(type, largeur, good);
+    if (type === 'caves') poster('affiche-theses-secte-vampirique', 640 / 889, 0, 1.95, -6.52, 1.15);
+    if (type === 'egouts') poster('affiche-tyran-satanique', 640 / 905, -1.2, 2.1, -6.52, 1.25);
     if (trace) relic(trace);
     flush();
     renderer.shadowMap.needsUpdate = true;
@@ -543,8 +784,8 @@ export function cree(canvas, calme) {
     camera.setViewOffset(w, h, 0, margin * .55, w, h);
     camera.updateProjectionMatrix();
   }
-  function set(type, trace) {
-    if (type !== key) { key = type; build(type, trace); }
+  function set(type, trace, good = '') {
+    if (type !== key) { key = type; build(type, trace, good); }
   }
   function rect(name) {
     const p = points[name]; if (!p) return null;
@@ -575,6 +816,8 @@ export function cree(canvas, calme) {
     const time = calme ? 0 : t;
     waterMap.offset.set(time * .008, time * .019);
     flowMap.offset.y = time * .23;
+    animateStream(time);
+    if (!calme) sway(time);
     for (const l of lamps) {
       const f = calme ? 1 : 1 + Math.sin(t * 7 + l.phase) * .035 + Math.sin(t * 11 + l.phase) * .025;
       l.light.intensity = l.intensity * f; l.flame.scale.y = 2 * f;

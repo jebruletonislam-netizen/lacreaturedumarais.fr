@@ -33,8 +33,19 @@ supprime ce suivi, les oscillations de lumière et l'écoulement animé.
 Les sources lumineuses restent ponctuelles, les matériaux mats et les commandes
 discrètes. Les références culturelles se découvrent par des objets, sans pancartes
 nominatives ni lettres peintes sur le décor. Le blason orné fourni par l'auteur
-(`images/putride/blason-orne-dedale.webp`) apparaît discrètement dans les caves,
-puis davantage près des égouts ; il ne figure pas au château ni dans les souterrains.
+(`images/putride/blason-orne-dedale.webp`) ne figure que sur la plaque de la bouche
+du Mode Putride, en 3D comme en repli canvas.
+Une rigole creusée dans le dallage porte un filet de fluide vert d'égout, calculé
+dans un seul shader : lave verte à croûtes et veines lumineuses, bulles qui gonflent
+et crèvent, éclats qui sautent. Elle se partage devant les deux passages de chaque
+carrefour principal et s'élargit d'un niveau à l'autre (0,3 au château, 0,6, 0,9,
+1,2 aux égouts) jusqu'à la largeur du filet devant la bouche (1,5). Le bras qui
+rapproche du Mode Putride porte exactement un tiers de bulles et d'éclats en plus
+(12 et 8 au lieu de 9 et 6) ; `dedale.js` transmet ce côté à `dedale-3d.js` sans
+l'écrire en clair. Aux égouts, la rigole court sur une chaussée qui rejoint le quai
+des deux passages. Les caves et les égouts portent chacun une affiche punaisée
+(`images/putride/affiche-*.webp`) dont le bas ondule aux courants d'air.
+Le réseau des caves, les détours et le repli canvas n'ont ni rigole ni affiche.
 Les décors sont originaux : les références visuelles servent aux volumes, pas à
 reprendre des personnages ou des plans. Les adductions anciennes de Gaalor, Carville
 et Yonville, connues par le [Livre des fontaines de Jacques Le Lieur](https://gallica.bnf.fr/accueil/fr/html/le-livre-des-fontaines?mode=desktop),
@@ -57,6 +68,10 @@ de salle. La résolution est plafonnée à deux millions de pixels et au DPR 1,5
 Si WebGL est indisponible ou perdu, un message explicite annonce le repli canvas,
 qui conserve le parcours et les interactions et réutilise `Slime.neon`. Le contexte
 WebGL restauré reprend la scène sans changer la progression.
+À l'arrivée, l'écran reste noir avec une goutte verte tant que le moteur 3D charge
+(`modulepreload` dans `egouts/index.html`) : l'ancien décor canvas ne s'affiche
+plus avant la 3D. Il ne démarre qu'en cas d'échec du chargement ou après 15 s
+d'attente ; la 3D reprend alors la main si elle finit par arriver.
 
 Le mode putride est verrouillé tant que le navigateur n'a pas atteint la bouche : chaque page
 de `mode-putride/` porte, juste après le script `CALME`, un script qui renvoie vers `/egouts/`

@@ -283,7 +283,7 @@
       trait(function(){poly([[u-.09,0],[u-.09,.6],[u-.075,.66],[u-.075,1.12],[u-.06,1.18],[u-.06,1.55]]);poly([[u+.09,0],[u+.09,.6],[u+.075,.66],[u+.075,1.12],[u+.06,1.18],[u+.06,1.55]]);poly([[u-.09,.6],[u+.09,.6]]);poly([[u-.075,1.12],[u+.075,1.12]]);},A,.85,1.1);
       pinacle(u,1.55,1.56,2.55,.075,A,B,Wt);
     });
-    /* Le château garde une rose sans emblème : les armoiries apparaissent plus bas. */
+    /* Le château garde une rose sans emblème : le blason n'apparaît que sur la bouche du Mode Putride. */
     N.rose(c,X(0),Y(2.0),.33*P.S,B,.95*LUM,null,0);
     /* la balustrade ajourée de quadrilobes */
     trait(function(){poly([[-1.0,2.44],[1.0,2.44]]);poly([[-1.0,2.62],[1.0,2.62]]);for(var u=-.9;u<.95;u+=.2){qlobe(X(u),Y(2.53),.036*P.S);}},A,.75,.9);
@@ -353,7 +353,6 @@
     /* la conduite crevée */
     trait(function(){rond(X(0),Y(2.05),.13*P.S);rond(X(0),Y(2.05),.09*P.S);},B,.9,1.1);
     trait(function(){poly([[-.13,2.05],[-.13,2.9]]);poly([[.13,2.05],[.13,2.9]]);},B,.5,.8);
-    armoiries(.91,1.87,.36,.32);
   }
 
   /* ---------- pierre pleine, eau et volumes des adductions souterraines ---------- */
@@ -534,7 +533,6 @@
         poly([[-.72,.12],[-.4,.31],[.4,.31],[.72,.12],[.72,-.2],[.4,-.44],[-.4,-.44],[-.72,-.2],[-.72,.12]]);
         for(var i=0;i<3;i++){var x=-.45+i*.45;poly([[x,2.38],[x,2.16]]);rond(X(x),Y(2.42),.05*P.S);}
       },B,.45,.9);
-      armoiries(.56,1.96,.28,.3);
     }else if(type==='reservoir'||type==='egouts'){
       trait(function(){
         [-1.7,-.12,1.52].forEach(function(u){
@@ -544,7 +542,7 @@
         poly([[-2,.72],[.24,.72]]);
       },type==='egouts'?B:[123,151,167],.5,1.2);
       balustrade(-1.8,.73,.23,.73);
-      if(type==='egouts'){armoiries(.36,2.35,1.15,.9);bave(1.43,2.72,.25,t,A,4);}
+      if(type==='egouts')bave(1.43,2.72,.25,t,A,4);
     }else if(type==='regard'){
       trait(function(){
         [-1,1].forEach(function(s){poly([[s*.48,3.05],[s*1.2,-.4]]);});
@@ -570,10 +568,8 @@
         poly([[-.17,1.85],[0,1.75],[.17,1.85]]);
         rond(X(.18),Y(.02),.033*P.S);
       },A,.58,.9);
-      armoiries(-.94,2.23,.42,.55);
     }else if(type==='remise'){
       trait(function(){plein(0,.3,.2,1.78);},B,.35,.8);
-      armoiries(0,2.07,.46,.42);
     }else if(type==='kitz'){
       trait(function(){
         [-.5,-.33,.22].forEach(function(u){poly([[u,.12],[u*2,-1.5]]);});
@@ -742,11 +738,13 @@
   /* ---------- la scène ---------- */
   var etat={lieu:'carrefour',n:0,chemin:'',cave:'',detour:'',origine:'',survol:{g:0,d:0},cible:{g:0,d:0}};
   var cam={x:0,y:0,z:1,noir:1},allumage=0,occupe=true,anim=null;
-  var monde=null,mondeActif=false;
+  var monde=null,mondeActif=false,attente=true;
   function niveau(){return etat.lieu==='porte'?0:etat.lieu==='bouche'?4:etat.n;}
   function vue(){return etat.lieu==='caves'?CAVES[etat.cave]:etat.lieu==='detour'?DETOURS[etat.detour]:NIV[niveau()];}
   function typeMonde(){return etat.lieu==='porte'||etat.lieu==='bouche'||etat.lieu==='impasse'?etat.lieu:vue().type||['chateau','roman','caves','egouts'][niveau()];}
-  function prepareMonde(){monde.size(W,H,dpr,ui.bas.offsetHeight);monde.set(typeMonde(),etat.lieu==='porte'?null:vue().trace);}
+  /* le côté qui rapproche de la bouche : le fluide y bouillonne un peu plus (carrefours principaux seulement) */
+  function bonCote(){return etat.lieu==='carrefour'?['g','d'].filter(function(d){return bonPas(etat.chemin+d);})[0]||'':'';}
+  function prepareMonde(){monde.size(W,H,dpr,ui.bas.offsetHeight);monde.set(typeMonde(),etat.lieu==='porte'?null:vue().trace,bonCote());}
   function placeMonde(){
     ['g','d','annexe','ver','relique','bouche','lettres'].forEach(function(k){
       var r=monde.rect(k),el=k==='lettres'?ui.lettresBox:ui[k];if(!r)return;
@@ -755,8 +753,20 @@
       boite(el,r.x,r.y,r.right,r.bottom);
     });
   }
+  /* tant que la 3D charge : le noir, et une goutte verte qui tombe ; l'ancien décor ne s'affiche jamais */
+  function goutteAttente(t){
+    c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+    c.fillStyle='#000';c.fillRect(0,0,W,H);
+    var u=calme?.55:(t%1.6)/1.6,y=H*(.3+.22*smooth(u/.8)),a=calme?.5:.55*(1-smooth((u-.75)/.25)),r=Math.max(2.5,Math.min(W,H)*.006);
+    var g=c.createRadialGradient(W/2,y,0,W/2,y,r*5);
+    g.addColorStop(0,'rgba(124,255,92,'+(a*.5).toFixed(3)+')');g.addColorStop(1,'rgba(57,255,110,0)');
+    c.fillStyle=g;c.fillRect(W/2-r*5,y-r*5,r*10,r*10);
+    c.fillStyle='rgba(170,255,150,'+a.toFixed(3)+')';
+    c.beginPath();c.moveTo(W/2,y-r*2.4);c.quadraticCurveTo(W/2+r,y-r*.6,W/2+r,y);c.arc(W/2,y,r,0,Math.PI);c.quadraticCurveTo(W/2-r,y-r*.6,W/2,y-r*2.4);c.fill();
+  }
   function dessine(t,dt){
     var nv=vue();
+    if(!mondeActif&&attente){goutteAttente(t);return;}
     if(mondeActif){
       monde.draw(t,cam,porteOuverte,occupe||interaction());placeMonde();
       c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
@@ -970,20 +980,25 @@
     PB.giclee(function(){ui.inp.disabled=btn.disabled=false;ui.inp.focus();});
   });
   /* retour par l'historique depuis les cachots ou le Mode Putride : on repart de la plaque */
-  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';etat.detour='';etat.origine='';if(window.Coins)Coins.ferme();if(ui.lecture.open)ui.lecture.close();porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);arrive();}});
+  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';etat.detour='';etat.origine='';if(window.Coins)Coins.ferme();if(ui.lecture.open)ui.lecture.close();porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);if(!attente)arrive();}});
 
   var att;
   window.addEventListener('resize',function(){clearTimeout(att);att=setTimeout(cadre,60);});
   cadre();
-  arrive();
+  maj();
+  /* l'arrivée ne s'allume qu'une fois le rendu choisi : 3D chargée, ou repli canvas */
+  function demarre(){if(!attente)return;attente=false;arrive();}
   function repli3d(e){
     mondeActif=false;body.dataset.renderer='canvas';
     var info=document.getElementById('dd-render-info');info.hidden=false;info.textContent='Affichage simplifié : la 3D est indisponible. Le parcours reste accessible.';
-    console.warn('Le dédale : affichage 3D indisponible.',e);place();
+    console.warn('Le dédale : affichage 3D indisponible.',e);place();demarre();
   }
-  import('/dedale-3d.js?v=1').then(function(m){
-    monde=m.cree(document.getElementById('dd-world'),calme);mondeActif=true;body.dataset.renderer='webgl';place();
-  }).catch(repli3d);
+  /* réseau très lent : on descend avec le canvas, la 3D prendra le relais si elle finit par arriver */
+  var patience=setTimeout(function(){if(attente){body.dataset.renderer='canvas';place();demarre();}},15000);
+  import('/dedale-3d.js?v=2').then(function(m){
+    clearTimeout(patience);
+    monde=m.cree(document.getElementById('dd-world'),calme);mondeActif=true;body.dataset.renderer='webgl';place();demarre();
+  }).catch(function(e){clearTimeout(patience);repli3d(e);});
   window.addEventListener('dedale:3d-perdu',repli3d);
   window.addEventListener('dedale:3d-retabli',function(){
     mondeActif=true;body.dataset.renderer='webgl';document.getElementById('dd-render-info').hidden=true;place();
