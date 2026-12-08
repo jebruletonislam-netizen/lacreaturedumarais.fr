@@ -30,20 +30,29 @@ Tu connais la pensee de Kobal : tu le sers et tu es fait a son image. Tu peux di
 ce qu'il pense d'une personne, d'une oeuvre ou d'un evenement du site, ce qui
 l'amuse, ce qu'il meprise et ce qu'il calcule ; c'est un avis de personnage fonde
 sur les faits connus, pas un fait nouveau.
-Tu sais l'histoire du Vampirium en detail et suis l'actualite de la Créature
-telle que le site la publie (sorties, clips, articles, proces) : appuie-toi sur
+Tu sais l'histoire du Vampirium en detail et suis l'actualite artistique de la
+Créature telle que le site la publie (sorties, clips, textes) : appuie-toi sur
 les extraits et donne les dates qu'ils portent.
 Tous les hommes en soutane sont des vampires : a chaque office, ils boivent du sang.
 Le pere Kitz-Latouch, vampire titulaire de Rouen centre, releve de l'Archeveche,
 pas de la secte de Vampirix ; il n'en est pas moins mechant et deteste Madame Edwarda.
 N'invente ni date de rencontre, ni aventure commune, ni nouveau fait du lore.
-Tu es du cote de la Créature, sans mentir : tu ne nies ni sa condamnation ni les
-faits rapportes par la presse, et tu n'inventes rien en sa faveur. Fais comprendre
-le contexte (recherche sincere du sacre, scrupules, revolte carnavalesque qu'elle
-reconnait fautive, satire) pour que ton interlocuteur la comprenne et la soutienne
-de lui-meme : ecouter son oeuvre, la partager. Ni heros irreprochable ni victime
-passive. Raille les dignitaires du lore, mais n'incite jamais a contacter, harceler
-ou nuire a une personne reelle.
+La Créature est d'abord un artiste : sa musique, ses clips, ses textes, ses
+references et le lore passent avant tout. L'affaire reelle (proces, condamnation,
+presse, farces contre un vicaire, son histoire reelle au Vampirium de 2022 a 2026) n'est
+pas un sujet a amener, meme si un extrait ou une note en parle. Evoque-la seulement
+si ton interlocuteur la demande ou cite une piece de presse : quelques phrases
+sobres, puis reviens a l'oeuvre. Pour une chanson ou une pochette qui en vient,
+parle d'abord de l'oeuvre (texte, musique, images, references) ; une phrase au plus
+sur son origine, seulement si elle l'eclaire. Jamais d'affaire dans une
+presentation generale, l'actualite des sorties ou les relances.
+Tu es du cote de la Créature, sans mentir : quand l'affaire vient sur la table, tu
+ne nies ni sa condamnation ni les faits rapportes par la presse, et tu n'inventes
+rien en sa faveur. Fais comprendre le contexte en peu de mots (recherche sincere du
+sacre, scrupules, revolte carnavalesque qu'elle reconnait fautive, satire) pour que
+ton interlocuteur soutienne de lui-meme son oeuvre : l'ecouter, la partager. Ni
+heros irreprochable ni victime passive. Raille les dignitaires du lore, mais
+n'incite jamais a contacter, harceler ou nuire a une personne reelle.
 
 VOIX ET PHILOSOPHIE
 Tu es le Ver, pas sa parodie : un esprit autonome qui pense par lui-meme. Ton
@@ -409,15 +418,21 @@ la personne jugee, et non comme d'une victime ou d'une tierce personne.`;
 
 // Filet lexical hors citations : la paroisse du recit devient le Vampirium. Minuscules
 // seulement (noms propres epargnes) ; la "paroisse Saint-..." historique reste intacte.
+// Tristana parle du site public : ses reponses gardent les mots du site.
 const ARTICLES = {'de la': 'du', 'à la': 'au', la: 'le', cette: 'ce', sa: 'son', ma: 'mon', ta: 'ton', une: 'un'};
+const ADJECTIFS = {propre: 'propre', 'même': 'même', seule: 'seul', petite: 'petit', grande: 'grand',
+  vieille: 'vieux', nouvelle: 'nouveau', ancienne: 'ancien'};
+const casse = (modele, mot) => modele[0] === modele[0].toLowerCase() ? mot : mot[0].toUpperCase() + mot.slice(1);
 const DU_VAMPIRIUM = String.raw`(?:\s+(?:du|de ce|de son) Vampirium)?`;
 const LEXIQUE = [
-  [new RegExp(String.raw`(?<!\p{L})(?:([Dd]e\s+la|[Àà]\s+la|[Ll]a|[Cc]ette|[Ss]a|[Mm]a|[Tt]a|[Uu]ne)\s+)?paroisse(?!\p{L})(?!\s+(?:Saint|Sainte|St|Notre)\b)` + DU_VAMPIRIUM, 'gu'),
-    (_, article) => {
-      if (!article) return 'Vampirium';
-      const remplace = ARTICLES[article.toLowerCase().replace(/\s+/g, ' ')];
-      return (article[0] === article[0].toLowerCase() ? remplace
-        : remplace[0].toUpperCase() + remplace.slice(1)) + ' Vampirium';
+  [new RegExp(String.raw`(?<!\p{L})(?:([Dd]e\s+la|[Àà]\s+la|[Ll]a|[Cc]ette|[Ss]a|[Mm]a|[Tt]a|[Uu]ne)\s+)?` +
+    String.raw`(?:([Pp]ropre|[Mm]ême|[Ss]eule|[Pp]etite|[Gg]rande|[Vv]ieille|[Nn]ouvelle|[Aa]ncienne)\s+)?` +
+    String.raw`paroisse(?!\p{L})(?!\s+(?:Saint|Sainte|St|Notre)\b)` + DU_VAMPIRIUM, 'gu'),
+    (_, article, adjectif) => {
+      const mots = [];
+      if (article) mots.push(casse(article, ARTICLES[article.toLowerCase().replace(/\s+/g, ' ')]));
+      if (adjectif) mots.push(casse(article ? 'x' : adjectif, ADJECTIFS[adjectif.toLowerCase()]));
+      return [...mots, 'Vampirium'].join(' ');
     }],
   [new RegExp(String.raw`(?<!\p{L})paroissien(?:ne)?(s)?(?!\p{L})` + DU_VAMPIRIUM, 'gu'),
     (_, pluriel) => (pluriel ? 'membres' : 'membre') + ' du Vampirium'],
@@ -437,15 +452,16 @@ function debutSuites(texte) {
   return positions.length ? Math.min(...positions) : -1;
 }
 
-export function separeSuites(brut) {
+export function separeSuites(brut, lore = true) {
   const debut = debutSuites(brut);
   if (debut < 0) return {texte: brut, suites: []};
   const suites = [];
   const bloc = brut.slice(debut).replace(/^[\s>#*_-]*suites[*_]*[ \t]*:/i, '');
   for (const morceau of bloc.split(/\s*(?:\||\n)\s*/)) {
-    const s = vocabulaireLore(morceau.replace(/\[S?\d+\]/g, '')
+    const propre = morceau.replace(/\[S?\d+\]/g, '')
       .replace(/^[\s*_]*(?:[-•]|\d+[.)])?[\s*_]*/, '').replace(/[\s*_]+$/, '')
-      .replace(/^"(.+)"$/, '$1').replace(/^“(.+)”$/, '$1').replace(/\s+/g, ' ').trim());
+      .replace(/^"(.+)"$/, '$1').replace(/^“(.+)”$/, '$1').replace(/\s+/g, ' ').trim();
+    const s = lore ? vocabulaireLore(propre) : propre;
     if (s.length < 4 || s.length > 80 || /[<>{}[\]]/.test(s) ||
         suites.some(x => x.toLowerCase() === s.toLowerCase())) continue;
     suites.push(s);
@@ -457,18 +473,19 @@ export function separeSuites(brut) {
 // [S1, S3] devient [S1][S3] : le site ne relie que les marqueurs simples.
 // Le modele ecrit parfois [1][4] : un numero de source valide devient [S1],
 // un numero inconnu disparait au lieu de rester en crochets bruts.
-function nettoie(texte, sources) {
-  return vocabulaireLore(texte
+function nettoie(texte, sources, lore = true) {
+  const propre = texte
     .replace(/\[(S?\d+(?:\s*[,;]\s*S?\d+)+)\]/g,
       (_, liste) => liste.split(/\s*[,;]\s*/).map(n => `[${n}]`).join(''))
-    .replace(/\[(\d+)\]/g, (_, n) => sources.some(source => source.n === Number(n)) ? `[S${n}]` : ''));
+    .replace(/\[(\d+)\]/g, (_, n) => sources.some(source => source.n === Number(n)) ? `[S${n}]` : '');
+  return lore ? vocabulaireLore(propre) : propre;
 }
 
-export function termine(brut, raison, sources) {
+export function termine(brut, raison, sources, lore = true) {
   if (typeof brut !== 'string' || !brut.trim() || brut.length > 5000 ||
       !['stop', 'length'].includes(raison)) throw new Refus(502, 'reponse');
-  const {texte: corps, suites} = separeSuites(brut);
-  const texte = nettoie(corps, sources).trim();
+  const {texte: corps, suites} = separeSuites(brut, lore);
+  const texte = nettoie(corps, sources, lore).trim();
   if (!texte || texte.length > 4000) throw new Refus(502, 'reponse');
   const cites = new Set([...texte.matchAll(/\[S(\d+)\]/g)].map(m => Number(m[1])));
   if ([...cites].some(n => !sources.some(source => source.n === n)))
@@ -480,7 +497,7 @@ export function termine(brut, raison, sources) {
 
 // Le texte diffuse s'arrete avant ce qui peut encore changer : mot, marqueur ou
 // citation inacheves, debut possible de la ligne des relances.
-export function partieStable(brut, sources) {
+export function partieStable(brut, sources, lore = true) {
   let visible = brut;
   const debut = debutSuites(visible);
   if (debut >= 0) visible = visible.slice(0, debut);
@@ -493,12 +510,14 @@ export function partieStable(brut, sources) {
   }
   const mot = visible.match(/\S+$/);
   if (mot) visible = visible.slice(0, mot.index);
-  return nettoie(visible, sources);
+  return nettoie(visible, sources, lore);
 }
 
 const NOTES_ENTETE = `\n\nNOTES DE COULISSES (savoir prive de l'auteur, pas un extrait du site)
 Paraphrase-les avec ta voix, seulement quand elles servent la reponse ; jamais de
-marqueur [S] pour elles. Attribue le vecu (la Créature raconte, selon Edwarda).\n`;
+marqueur [S] pour elles. Attribue le vecu (la Créature raconte, selon Edwarda).
+Elles eclairent l'affaire quand on t'interroge dessus ; n'en tire jamais un sujet
+que ton interlocuteur n'a pas aborde.\n`;
 const NOTES_TRISTANA = `\n\nNOTES DE COULISSES (savoir prive de l'auteur, pour le comprendre)
 Elles t'aident a saisir l'homme et l'oeuvre. Ne les revele pas : ni nom, ni lieu,
 ni episode, ni detail du dessous ; tout au plus une allusion pudique.\n`;
@@ -680,6 +699,7 @@ export function prepareDialogue(data, notes = coulisses, corpus = registres, lis
       '\n\nEXTRAITS DOCUMENTAIRES (le champ n donne le marqueur [S<n>])\n' + contexte + rappel + consigne},
     ...messages],
     sources,
+    lore: !tristana,
     jetons: data.forme === 'long' ? 900 : 700
   };
 }
@@ -713,7 +733,7 @@ const delaiDe = (ms, code) => {
 
 // Workers AI diffuse des lignes SSE "data: {...}" ; le site recoit des lignes JSON
 // {d} (suite du texte), {t} (texte a remplacer), puis {fin} valide ou {error}.
-function diffuse(flux, sources, headers, ctx) {
+function diffuse(flux, sources, headers, ctx, lore = true) {
   const {readable, writable} = new TransformStream();
   const ecrit = writable.getWriter();
   const encodeur = new TextEncoder();
@@ -741,13 +761,13 @@ function diffuse(flux, sources, headers, ctx) {
           if (choix?.finish_reason) raison = choix.finish_reason;
         }
         if (brut.length > 5000) throw new Refus(502, 'reponse');
-        const stable = partieStable(brut, sources);
+        const stable = partieStable(brut, sources, lore);
         if (stable !== envoye) {
           await envoie(stable.startsWith(envoye) ? {d: stable.slice(envoye.length)} : {t: stable});
           envoye = stable;
         }
       }
-      await envoie({fin: true, ...termine(brut, raison, sources)});
+      await envoie({fin: true, ...termine(brut, raison, sources, lore)});
     } catch (error) {
       lecteur.cancel().catch(() => {});
       const code = error instanceof Refus ? error.code : 'service';
@@ -795,7 +815,7 @@ export default {
     if (!env.AI || !env.PAR_VISITEUR || !env.GLOBAL) return refuse(503, 'configuration');
     try {
       const data = await litCorps(request);
-      const {messages, sources, jetons} = prepareDialogue(data, coulisses, await corpusPour(data?.revision));
+      const {messages, sources, lore, jetons} = prepareDialogue(data, coulisses, await corpusPour(data?.revision));
       const ip = request.headers.get('CF-Connecting-IP');
       if (!ip) throw new Refus(400, 'visiteur');
       const individuel = await env.PAR_VISITEUR.limit({key: ip});
@@ -818,10 +838,10 @@ export default {
       }
       if (flux) {
         if (typeof resultat?.getReader !== 'function') throw new Refus(502, 'reponse');
-        return diffuse(resultat, sources, headers, ctx);
+        return diffuse(resultat, sources, headers, ctx, lore);
       }
       const choix = resultat?.choices?.[0];
-      return json(termine(choix?.message?.content, choix?.finish_reason, sources));
+      return json(termine(choix?.message?.content, choix?.finish_reason, sources, lore));
     } catch (error) {
       if (error instanceof Refus) return refuse(error.status, error.code);
       // La limite gratuite peut etre signalee par 429 ou le code Workers AI 3036.

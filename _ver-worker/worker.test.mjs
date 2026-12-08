@@ -379,6 +379,25 @@ test('flux en lignes JSON : texte stable, relances retenues, fin validee', async
   assert.equal((await worker.fetch(requete({...donnees(), stream: true}), env)).status, 502);
 });
 
+test('lore : accord des adjectifs pour le Ver, mots du site gardes pour Tristana', async () => {
+  const env = environnement();
+  const brut = 'Un épouvantail pour sa propre paroisse, la même paroisse.\nSUITES: Et sa paroisse ? | Qui ? | Quand ?';
+  env.AI.run = async () => ({choices: [{message: {content: brut}, finish_reason: 'stop'}]});
+  const ver = await (await worker.fetch(requete(), env)).json();
+  assert.equal(ver.text, 'Un épouvantail pour son propre Vampirium, le même Vampirium.');
+  assert.equal(ver.suites[0], 'Et son Vampirium ?');
+  const publique = corpus.e.findIndex(e => corpus.p[e[0]][1] === '/discographie/');
+  const tristana = {...donnees(), ids: [publique], persona: 'tristana'};
+  const texte = await (await worker.fetch(requete(tristana), env)).json();
+  assert.equal(texte.text, 'Un épouvantail pour sa propre paroisse, la même paroisse.');
+  assert.equal(texte.suites[0], 'Et sa paroisse ?');
+  env.AI.run = async () => sse(morceau('Pour sa propre paroisse, '), morceau('voilà.'), morceau('', 'stop'));
+  const lignes = await lignesDe(await worker.fetch(requete({...tristana, stream: true}), env));
+  const fin = lignes.pop();
+  assert.ok(lignes.length && lignes.every(l => !/Vampirium/.test(l.d ?? l.t)));
+  assert.equal(fin.text, 'Pour sa propre paroisse, voilà.');
+});
+
 test('Tristana : persona du site normal, extraits et page publics seulement', () => {
   const publique = corpus.e.findIndex(e => corpus.p[e[0]][1] === '/discographie/');
   assert.ok(publique >= 0);
