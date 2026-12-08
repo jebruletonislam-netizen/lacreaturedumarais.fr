@@ -25,6 +25,16 @@ class Verrou(unittest.TestCase):
                 self.assertRegex(texte.split('</head>', 1)[0], VERROU)
 
 
+class TroisD(unittest.TestCase):
+    def test_le_paquet_three_exporte_chaque_nom_de_la_scene(self):
+        scene = (ROOT / 'dedale-3d.js').read_text(encoding='utf-8')
+        paquet = (ROOT / 'egouts' / 'vendor' / 'three.dedale.min.js').read_text(encoding='utf-8')
+        liste = paquet.rsplit('export{', 1)[1].split('}', 1)[0]
+        exportes = {nom.split(' as ')[-1].strip() for nom in liste.split(',')}
+        utilises = set(re.findall(r'\bTHREE\.([A-Za-z_$][\w$]*)', scene))
+        self.assertEqual(utilises - exportes, set(), 'Relancer npm run vendor dans _outils/dedale-assets')
+
+
 @unittest.skipUnless(os.environ.get("EGOUTS_BASE_URL"), "Serveur de prévisualisation requis")
 class Parcours(unittest.TestCase):
     @classmethod

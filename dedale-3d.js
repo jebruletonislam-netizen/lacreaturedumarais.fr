@@ -1,4 +1,4 @@
-import * as THREE from './egouts/vendor/three.module.js';
+import * as THREE from './egouts/vendor/three.dedale.min.js';
 
 const PI = Math.PI;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -67,7 +67,7 @@ export function cree(canvas, calme) {
   const STREAM = 48;
   const streamMat = new THREE.ShaderMaterial({
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
-      uTime:{value:0}, uCount:{value:0}, uLip:{value:.1}, uGlow:{value:.3},
+      uTime:{value:0}, uCount:{value:0}, uLip:{value:.1}, uGlow:{value:.3}, uSang:{value:0},
       uSeg:{value:Array.from({length:STREAM}, () => new THREE.Vector4())},
       uWid:{value:Array.from({length:STREAM}, () => new THREE.Vector2())}
     }]),
@@ -85,11 +85,13 @@ export function cree(canvas, calme) {
       }`,
     fragmentShader:`
       #include <fog_pars_fragment>
-      uniform float uTime, uLip, uGlow;
+      uniform float uTime, uLip, uGlow, uSang;
       uniform int uCount;
       uniform vec4 uSeg[NSEG];
       uniform vec2 uWid[NSEG];
       varying vec2 vP;
+      // Sous le baptistère, le vert du fluide passe au rouge du sang.
+      vec3 hue(vec3 c) { return mix(c, vec3(c.g * 1.05 + c.r * .2, c.r * .3 + c.b * .1, c.b * .45 + c.r * .1), uSang); }
       float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
       float noise(vec2 p) {
         vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
@@ -134,18 +136,19 @@ export function cree(canvas, calme) {
           col += vec3(0.4, 1.2, 0.3) * veins * heat;
           col = mix(col, vec3(0.02, 0.07, 0.03), (1.0 - smoothstep(0.0, 0.3, depth)) * 0.45);
           col *= 0.92 + 0.08 * sin(uTime * 1.7 + vP.x * 3.0 + vP.y * 2.0);
+          col = hue(col);
         } else if (d < uLip) {
           float e = d / uLip, near = (1.0 - e) * (1.0 - e);
           float rim = smoothstep(0.76, 0.88, e) * (1.0 - smoothstep(0.9, 0.98, e)), o = smoothstep(0.9, 1.0, e);
-          col = vec3(0.012, 0.016, 0.014) + vec3(0.07, 0.44, 0.11) * near;
+          col = vec3(0.012, 0.016, 0.014) + hue(vec3(0.07, 0.44, 0.11)) * near;
           alpha = mix(1.0, 0.62, smoothstep(0.35, 0.8, e));
           col = mix(col, vec3(0.32, 0.35, 0.31), rim * 0.6);
           alpha = mix(alpha, 0.22, rim);
-          col = mix(col, vec3(0.08, 0.55, 0.12), o);
+          col = mix(col, hue(vec3(0.08, 0.55, 0.12)), o);
           alpha = mix(alpha, 0.16, o);
         } else {
           float g = 1.0 - (d - uLip) / uGlow;
-          col = vec3(0.08, 0.55, 0.12);
+          col = hue(vec3(0.08, 0.55, 0.12));
           alpha = 0.16 * g * g;
         }
         gl_FragColor = vec4(col, alpha);
@@ -156,6 +159,8 @@ export function cree(canvas, calme) {
   });
   const bubbleMat = new THREE.MeshPhongMaterial({color:0x1b4d1d, emissive:0x2fb83a, specular:0xcfffc4, shininess:80});
   const sparkMat = new THREE.MeshBasicMaterial({color:new THREE.Color(.6, 2.1, .45)});
+  const bloodBubbleMat = new THREE.MeshPhongMaterial({color:0x4a1016, emissive:0x9c1c24, specular:0xffc4c4, shininess:80});
+  const bloodSparkMat = new THREE.MeshBasicMaterial({color:new THREE.Color(2.1, .35, .3)});
   const posterMats = {};
   const posterShadow = new THREE.MeshBasicMaterial({color:0, transparent:true, opacity:.38, depthWrite:false});
   const placer = new THREE.Object3D();
@@ -334,7 +339,7 @@ export function cree(canvas, calme) {
     return null;
   }
   // Le tronc et ses bras : [bulles, éclats] par bras ; le bras qui rapproche de la bouche en a un tiers de plus.
-  function fluid(width, y, branches, glowAt) {
+  function fluid(width, y, branches, glowAt, {sang = false, zone = [-6.3, 3.5]} = {}) {
     const hw = width / 2, seg = streamMat.uniforms.uSeg.value, wid = streamMat.uniforms.uWid.value;
     let n = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     const bubbles = [], sparks = [];
@@ -348,7 +353,7 @@ export function cree(canvas, calme) {
         n++;
       });
       for (let i = 0; i < b.n[0] + b.n[1]; i++) {
-        const p = along(b.pts, -6.3, 3.5); if (!p) continue;
+        const p = along(b.pts, zone[0], zone[1]); if (!p) continue;
         const local = hw * (b.w0 + (b.w1 - b.w0) * p.k), side = (random() * 2 - 1) * .55 * local;
         p.x -= p.dz * side; p.z += p.dx * side; p.phase = random(); p.period = 1.5 + random() * 1.8;
         if (i < b.n[0]) {
@@ -361,13 +366,15 @@ export function cree(canvas, calme) {
       }
     }
     const lip = .05 + width * .1, glow = .16 + width * .22, pad = hw + lip + glow + .05;
-    streamMat.uniforms.uCount.value = n; streamMat.uniforms.uLip.value = lip; streamMat.uniforms.uGlow.value = glow;
+    const u = streamMat.uniforms;
+    u.uCount.value = n; u.uLip.value = lip; u.uGlow.value = glow; u.uSang.value = sang ? 1 : 0;
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0 + 2 * pad, z1 - z0 + 2 * pad), streamMat);
     plane.rotation.x = -PI / 2; plane.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); room.add(plane);
-    const domes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6, 0, PI * 2, 0, PI / 2), bubbleMat, bubbles.length);
-    const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), sparkMat, sparks.length);
+    const domes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 6, 0, PI * 2, 0, PI / 2),
+      sang ? bloodBubbleMat : bubbleMat, bubbles.length);
+    const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), sang ? bloodSparkMat : sparkMat, sparks.length);
     domes.frustumCulled = beads.frustumCulled = false; room.add(domes, beads);
-    const light = new THREE.PointLight(0x5fe86c, 3 + 7 * width, 2.2 + 3 * width, 1.6);
+    const light = new THREE.PointLight(sang ? 0xe8464c : 0x5fe86c, 3 + 7 * width, 2.2 + 3 * width, 1.6);
     light.position.set(glowAt[0], y + .6, glowAt[1]); room.add(light);
     return {y, bubbles, sparks, domes, beads, light, intensity:light.intensity};
   }
@@ -405,6 +412,26 @@ export function cree(canvas, calme) {
     const branches = [{pts:[[0, 14], [0, fz]], w0:1, w1:1, n:plain}, arm(sewer ? -3.1 : -2.65, 'g'), arm(sewer ? 3.2 : 2.65, 'd')];
     if (sewer) causeway(branches, width);
     stream = fluid(width, y, branches, [0, fz]);
+  }
+  // Hors du chemin, un filet plus fin court d'une salle à l'autre ; sous le baptistère, il charrie le sang du Ver.
+  function filet(type) {
+    const line = (pts, n = [5, 3]) => ({pts, w0:1, w1:1, n});
+    const route = {
+      aqueduc:{width:.4, glow:[-.6, 1.4], branches:[line([[-1.3, 14], [-1.3, -13.4]]),
+        line([...curve([[-1.3, 2.6], [-.5, 1.2], [1, .2], [1.75, -.9]], 10), [1.8, -1.7]])]},
+      partage:{width:.4, glow:[0, 2.4], branches:[line([[0, 14], [0, 1]]),
+        ...[-1, 1].map(s => line([...curve([[s * .87, -1.3], [s * 2.1, -3.4], [s * 2.95, -5.5], [s * 3.1, -6.6]], 10),
+          [s * 3.1, -13.4]]))]},
+      reservoir:{width:.4, y:.28, glow:[1.5, 2.5], zone:[-6.3, 6], branches:[line([[1.5, 10.4], [1.5, -6.6]], [7, 4])]},
+      regard:{width:.4, glow:[1.2, 3.6], branches:[line([[1.2, 14], [1.2, 3.6]]),
+        line([...curve([[1.2, 3.6], [-.4, 4.1], [-2.4, 3.6], [-3.3, 2.2], [-3.3, -3]], 14), [-2.8, -6.5], [-2.8, -13.4]]),
+        line([...curve([[1.2, 3.6], [2.3, 2.6], [2.9, 1]], 8), [2.9, -6.9]])]},
+      baptistere:{width:.45, sang:true, glow:[0, -4.6], branches:[line([[0, -2.7], [0, -6.9]], [5, 4]), line([[0, -2.7], [0, 14]])]},
+      remise:{width:.3, glow:[0, -2], branches:[line([[0, 14], [0, -6.9]])]},
+      kitz:{width:.3, glow:[1.45, -3], branches:[line([[1.45, 14], [1.45, -6.9]])]},
+      porte:{width:.3, glow:[0, -3], branches:[line([[0, 14], [0, -13.4]])]}
+    }[type];
+    if (route) stream = fluid(route.width, route.y || .03, route.branches, route.glow, route);
   }
   // Aux égouts, la rigole court sur une chaussée de pierre qui traverse l'eau jusqu'au quai.
   function causeway(branches, width) {
@@ -590,7 +617,6 @@ export function cree(canvas, calme) {
       base.set(-.45, 1.55, 6.1); aim.set(-.25, 1.95, -4.5);
       portals = [passage('g', -1.75, 0, -6.5, .78, 1.65, .8), passage('d', 1.85, .9, -6.5, .7, 1.6, .7)];
       stairs(1.8, -1, 1.85, -6.1, 0, .9, 1.4, 7);
-      water(-1.3, .04, 1, .65, 19, 0x27464a);
     } else if (type === 'partage') {
       base.set(1, 2.4, 8.3); aim.set(0, 2.1, -3.8);
       portals = [passage('g', -3.1, 0, -6.5, .8, 1.9, .8), passage('d', 3.1, 0, -6.5, .8, 1.9, .8),
@@ -598,9 +624,7 @@ export function cree(canvas, calme) {
       cylinder(0, .33, -.1, 1.7, .6, 0x526a64, 1.7, 8);
       cylinder(0, .62, -.1, 1.49, .025, 0x182c29, 1.49, 8);
       water(0, .65, -.1, 2.3, 2.3, 0x294b3c);
-      for (const x of [-3.1, 0, 3.1]) {
-        rod([x, .12, -6.2], [x * .28, .12, -1.3], .13, 0x3f534e);
-      }
+      rod([0, .12, -6.2], [0, .12, -1.3], .13, 0x3f534e);
       stairs(0, -3.6, 0, -6.3, 0, .5, 1.3, 4);
       wall(3, 7, -5.3, -4.8, color, [], PI / 4);
       wall(3, 7, 5.3, -4.8, color, [], -PI / 4);
@@ -766,6 +790,7 @@ export function cree(canvas, calme) {
     }
     const largeur = {chateau:.3, roman:.6, caves:.9, egouts:1.2, bouche:1.5}[type];
     if (largeur) rigole(type, largeur, good);
+    else filet(type);
     if (type === 'caves') poster('affiche-theses-secte-vampirique', 640 / 889, 0, 1.95, -6.52, 1.15);
     if (type === 'egouts') poster('affiche-tyran-satanique', 640 / 905, -1.2, 2.1, -6.52, 1.25);
     if (trace) relic(trace);

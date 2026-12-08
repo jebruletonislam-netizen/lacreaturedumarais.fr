@@ -799,6 +799,7 @@
     if(anim){var a=anim,u=clamp((now-a.t0)/(a.D*1000),0,1);a.f(u);if(u>=1&&anim===a){anim=null;if(a.fin)a.fin();}}
     ['g','d'].forEach(function(k){etat.survol[k]+=(etat.cible[k]-etat.survol[k])*Math.min(1,dt*8);});
     dessine(T,dt);
+    ambiance();
     requestAnimationFrame(boucle);
   }
   function joue(D,f,fin){if(calme){f(1);if(fin)fin();return;}anim={t0:performance.now(),D:D,f:f,fin:fin};}
@@ -931,12 +932,85 @@
     if(mondeActif)monde.move('annexe');
     avance(X(d.u),Y(d.cv),function(){visite(nv.detour);});
   });
-  var son=null;
-  function sonnette(){
+  /* ---------- l'ambiance : gouttes et bouillonnement ----------
+     Rien ne sonne avant le premier clic du visiteur. Le bouillonnement enfle à mesure qu'on approche de la bouche ;
+     sous le baptistère, les gouttes sont du sang. Couper le son est retenu (lcdm-son) ; en mode calme, il part coupé. */
+  var son=null,amb={pret:false,muet:calme,v:-1,p:-1,goutte:0,bulle:0},btnSon=document.getElementById('dd-son');
+  try{var pref=localStorage.getItem('lcdm-son');if(pref)amb.muet=pref==='0';}catch(e){}
+  function contexte(){
     var AC=window.AudioContext||window.webkitAudioContext;
-    if(!AC){ui.erreur.textContent='La sonnette ne peut pas sonner dans ce navigateur.';return;}
+    if(AC&&!son)son=new AC();
+    return son;
+  }
+  function profondeur(){
+    var i=etat.lieu==='detour'?DETOURS[etat.detour].niveau:niveau();
+    return etat.lieu==='caves'||(etat.lieu==='detour'&&i===2)?.4:[.1,.3,.5,.75,1][i];
+  }
+  function graphe(){
+    var a=son,m=a.createGain(),d=a.createDelay(1),fb=a.createGain(),lp=a.createBiquadFilter(),wet=a.createGain();
+    m.gain.value=0;m.connect(a.destination);
+    /* l'écho de la voûte */
+    d.delayTime.value=.21;fb.gain.value=.34;lp.type='lowpass';lp.frequency.value=1900;wet.gain.value=.5;
+    d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(m);
+    /* le grondement du fluide : un bruit étouffé, plus fort en profondeur */
+    var buf=a.createBuffer(1,a.sampleRate*2,a.sampleRate),x=buf.getChannelData(0),i;
+    for(i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+    var src=a.createBufferSource(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain();
+    src.buffer=buf;src.loop=true;f1.type=f2.type='lowpass';f1.frequency.value=f2.frequency.value=300;g.gain.value=0;
+    src.connect(f1);f1.connect(f2);f2.connect(g);g.connect(m);src.start();
+    amb.m=m;amb.echo=d;amb.fond=g;amb.goutte=a.currentTime+.4;amb.bulle=a.currentTime+.9;
+  }
+  function lanceSon(){
+    if(!contexte())return;
     try{
-      if(!son)son=new AC();
+      if(!amb.pret){graphe();amb.pret=true;}
+      son.resume().catch(function(e){console.warn('Le dédale : son refusé.',e);});
+    }catch(e){console.warn('Le dédale : ambiance indisponible.',e);}
+  }
+  function plic(t,f0,f1,dur,vol){
+    var o=son.createOscillator(),g=son.createGain();
+    o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.4);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(amb.m);g.connect(amb.echo);o.start(t);o.stop(t+dur+.02);
+  }
+  function volume(){
+    var v=amb.muet||ui.media.firstChild?0:interaction()?.35:1;
+    if(v!==amb.v){amb.v=v;amb.m.gain.setTargetAtTime(v,son.currentTime,v?.6:.08);}
+  }
+  function ambiance(){
+    if(!amb.pret||son.state!=='running')return;
+    volume();
+    if(amb.muet||document.hidden)return;
+    var t=son.currentTime,p=profondeur(),sang=etat.detour==='baptistere',f;
+    if(p!==amb.p){amb.p=p;amb.fond.gain.setTargetAtTime(.02+.16*p*p,t,1.2);}
+    if(t>=amb.goutte){f=rnd(800,1500)*(sang?.75:1);plic(t+.01,f,f*rnd(1.5,2.2),.16,rnd(.025,.05));amb.goutte=t+rnd(.5,2.8)*(sang?.4:1);}
+    if(t>=amb.bulle){f=rnd(150,300)*(1.25-.4*p);plic(t+.01,f,f*rnd(1.8,2.6),rnd(.08,.2),rnd(.4,1)*(.015+.08*p));amb.bulle=t+rnd(.3,1.7)/(.4+4*p*p);}
+  }
+  function majSon(){btnSon.textContent=amb.muet?'ACTIVER LE SON':'COUPER LE SON';}
+  if(!(window.AudioContext||window.webkitAudioContext))btnSon.hidden=true;
+  majSon();
+  function premierGeste(e){
+    if(amb.pret||amb.muet||e.target.closest&&e.target.closest('#dd-son'))return;
+    if(e.type==='keydown'&&!/^(ArrowLeft|ArrowRight|Enter| )$/.test(e.key))return;
+    lanceSon();
+  }
+  document.addEventListener('click',premierGeste,true);
+  document.addEventListener('keydown',premierGeste,true);
+  btnSon.addEventListener('click',function(){
+    amb.muet=!amb.muet;majSon();
+    try{localStorage.setItem('lcdm-son',amb.muet?'0':'1');}catch(e){}
+    if(!amb.muet){lanceSon();return;}
+    if(amb.pret&&son.state==='running'){volume();setTimeout(function(){if(amb.muet)son.suspend();},300);}
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(!amb.pret)return;
+    if(document.hidden)son.suspend();else if(!amb.muet)son.resume().catch(function(){});
+  });
+  window.addEventListener('pagehide',function(){if(amb.pret)son.suspend();});
+  function sonnette(){
+    if(amb.muet)return;
+    if(!contexte()){ui.erreur.textContent='La sonnette ne peut pas sonner dans ce navigateur.';return;}
+    try{
       son.resume().catch(function(e){console.warn('Le dédale : son refusé.',e);ui.erreur.textContent='Le navigateur a refusé le son de la sonnette.';});
       [1450,2175].forEach(function(f){
         var o=son.createOscillator(),g=son.createGain(),t=son.currentTime;
@@ -980,7 +1054,7 @@
     PB.giclee(function(){ui.inp.disabled=btn.disabled=false;ui.inp.focus();});
   });
   /* retour par l'historique depuis les cachots ou le Mode Putride : on repart de la plaque */
-  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';etat.detour='';etat.origine='';if(window.Coins)Coins.ferme();if(ui.lecture.open)ui.lecture.close();porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);if(!attente)arrive();}});
+  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';etat.detour='';etat.origine='';if(window.Coins)Coins.ferme();if(ui.lecture.open)ui.lecture.close();porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);if(amb.pret&&!amb.muet&&!document.hidden)son.resume().catch(function(){});if(!attente)arrive();}});
 
   var att;
   window.addEventListener('resize',function(){clearTimeout(att);att=setTimeout(cadre,60);});
@@ -995,7 +1069,7 @@
   }
   /* réseau très lent : on descend avec le canvas, la 3D prendra le relais si elle finit par arriver */
   var patience=setTimeout(function(){if(attente){body.dataset.renderer='canvas';place();demarre();}},15000);
-  import('/dedale-3d.js?v=2').then(function(m){
+  import('/dedale-3d.js?v=3').then(function(m){
     clearTimeout(patience);
     monde=m.cree(document.getElementById('dd-world'),calme);mondeActif=true;body.dataset.renderer='webgl';place();demarre();
   }).catch(function(e){clearTimeout(patience);repli3d(e);});

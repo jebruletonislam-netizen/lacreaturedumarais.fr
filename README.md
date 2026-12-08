@@ -45,7 +45,10 @@ rapproche du Mode Putride porte exactement un tiers de bulles et d'éclats en pl
 l'écrire en clair. Aux égouts, la rigole court sur une chaussée qui rejoint le quai
 des deux passages. Les caves et les égouts portent chacun une affiche punaisée
 (`images/putride/affiche-*.webp`) dont le bas ondule aux courants d'air.
-Le réseau des caves, les détours et le repli canvas n'ont ni rigole ni affiche.
+Le réseau des caves, la remise, le passage de Kitz et la porte des cachots portent un
+filet plus fin (0,3 à 0,4), qui suit leurs passages. Sous le baptistère, il devient
+rouge et coule de la cuve : le sang du Ver. Le collecteur, déjà inondé, et le repli
+canvas n'ont pas de rigole ; les affiches restent aux caves et aux égouts.
 Les décors sont originaux : les références visuelles servent aux volumes, pas à
 reprendre des personnages ou des plans. Les adductions anciennes de Gaalor, Carville
 et Yonville, connues par le [Livre des fontaines de Jacques Le Lieur](https://gallica.bnf.fr/accueil/fr/html/le-livre-des-fontaines?mode=desktop),
@@ -55,13 +58,24 @@ Les objets à examiner évoquent Villon, Huysmans, les Conards, le pot de chambr
 la Normandie et Charon. Au collecteur, le lecteur de *Chimaera Rothomagensis*
 ne se charge qu'au clic et disparaît à la fermeture. La sonnette de Kitz reste
 muette avant le clic.
+L'ambiance sonore est synthétisée en WebAudio, sans fichier, et ne démarre qu'au
+premier clic ou à la première flèche du clavier : gouttes, grondement étouffé et
+bulles, de plus en plus denses et fortes du château (environ un son par seconde)
+à la bouche (environ cinq). Sous le baptistère, les gouttes de sang tombent plus
+souvent. « COUPER LE SON », en haut à droite, coupe l'ambiance et la sonnette ;
+le choix est retenu (`localStorage["lcdm-son"]`) et le son part coupé en mode
+calme. L'ambiance se suspend quand l'onglet est caché, baisse pendant un dialogue
+et se tait pendant le lecteur du collecteur.
 Au château, une porte mène aussi aux cachots avec le mot de passe de « Plus bas »,
 qui reste un second accès. Le chemin est vérifié par empreinte et la réponse par `PB.juste`
 (`plusbas.js`) : ne les écrire en clair ni dans `dedale.js` ni dans ce fichier. Le dessin
-3D repose sur Three.js, fourni localement sous licence MIT dans `egouts/vendor/` ;
-aucun CDN de rendu n'est requis. Pour reproduire ces fichiers :
-`cd _outils/dedale-assets`, `npm ci --ignore-scripts`, puis `npm run vendor`.
-La version est épinglée dans le manifeste et le verrou npm ; conserver sa licence.
+3D repose sur Three.js, fourni localement sous licence MIT dans
+`egouts/vendor/three.dedale.min.js` : un paquet esbuild minifié qui ne garde que les
+noms `THREE.*` employés par `dedale-3d.js` (587 Ko, 149 Ko compressés, contre 2,1 Mo
+et 420 Ko pour les deux fichiers complets). Aucun CDN de rendu n'est requis. Pour le
+reproduire : `cd _outils/dedale-assets`, `npm ci --ignore-scripts`, puis `npm run vendor`,
+à relancer après tout nouveau nom `THREE.*` dans `dedale-3d.js` (`test_egouts` le vérifie).
+Three.js et esbuild sont épinglés dans le manifeste et le verrou npm ; conserver la licence.
 Les maçonneries sont fusionnées par salle, les ombres statiques ne sont calculées
 qu'à sa construction et les géométries/ombres précédentes sont libérées au changement
 de salle. La résolution est plafonnée à deux millions de pixels et au DPR 1,5.
