@@ -258,6 +258,9 @@ reconstruit `presse/dossier-de-presse.zip` (PDF, biographie, photos, pochettes,
 aperçus) et met à jour sa taille sur la page Presse. Le PDF ne contient que des
 données du site : présentations, repères, extraits et réseaux de `presse/index.html`,
 sorties du JSON-LD des fiches, clips des pages vidéo. Mêmes données, mêmes octets.
+Le dossier et les aperçus portent le blason, jamais le logo rond : blason blanc
+(`images/cachot/blason-neon.webp`) sur fond sombre, blason rouge
+(`images/cachot/blason-rouge.webp`) sur fond clair.
 Relancer `apercus.py` puis `kit_presse.py` après une nouvelle sortie ou une retouche
 de la page Presse.
 

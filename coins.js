@@ -821,7 +821,7 @@
     yy+=24;ctx.fillStyle=T.c;ctx.globalAlpha=.9;ctx.fillRect(cx-48,yy,96,2);ctx.globalAlpha=1;
     yy+=38;ajuste(ctx,'LACREATUREDUMARAIS.FR',PB,30,lg,5);espace(ctx,'LACREATUREDUMARAIS.FR',cx,yy,5,true);
     ctx.fillStyle=T.t;ctx.globalAlpha=.55;ctx.font='15px '+PT;espace(ctx,'© PUANTEUR PUTRIDE Productions, '+romain(f.annee),cx,yy+24,2,true);ctx.globalAlpha=1;
-    if(ims.logo){ctx.globalAlpha=.85;ctx.drawImage(ims.logo,W-46-18-52,Hh-46-18-52,52,52);ctx.globalAlpha=1;}
+    if(ims.logo){var lh=64,lw=Math.round(lh*(ims.logo.naturalWidth||ims.logo.width)/(ims.logo.naturalHeight||ims.logo.height));ctx.globalAlpha=.85;ctx.drawImage(ims.logo,W-64-lw,Hh-58-lh,lw,lh);ctx.globalAlpha=1;}
     return cv;
   }
   function exporte(cv,nomF,b){
@@ -936,12 +936,12 @@
       return exporte(dessineFiche(f,{vis:r[1],cut:r[2],ic:r[3],logo:r[4].logo,qr:r[4].qr},histoire),nomFichier(f.titre,histoire),b);
     });
   }
-  /* _outils/apercus.py fabrique les og:image des sorties avec ce rendu (URL avec ?apercu) */
+  /* _outils/apercus.py fabrique les og:image des sorties avec ce rendu (URL avec ?apercu) ; le blason blanc signe la carte */
   if(/[?&]apercu\b/.test(location.search))window.LCMApercu=function(bandeau){
     var ah=D.querySelector('.ah'),f=ah&&ficheDisque(ah),T=TEINTES[couche];
     if(!f)return Promise.reject(new Error('Aucune fiche de disque ici.'));
     if(bandeau!=null)f.bandeau=bandeau;
-    return Promise.all([polices(),image(f.vis),icones(f.plats,rgb(normal?T.c2:T.c),88),normal?image('/images/cachot/logo-pp-blanc.webp'):null]).then(function(r){
+    return Promise.all([polices(),image(f.vis),icones(f.plats,rgb(normal?T.c2:T.c),88),normal?image('/images/cachot/blason-neon.webp'):null]).then(function(r){
       return dessineApercu(f,{vis:r[1],ic:r[2],logo:r[3]}).toDataURL('image/jpeg',.9);
     });
   };

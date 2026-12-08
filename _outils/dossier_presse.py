@@ -116,6 +116,15 @@ def vignette(src, dossier, cote, qualite=82):
     return sortie.as_uri()
 
 
+def blason(src, dossier):
+    """Blason en PNG transparent, rogné à son dessin (le WEBP garde des marges vides)."""
+    im = Image.open(src).convert('RGBA')
+    im = im.crop(im.getbbox())
+    sortie = dossier / (src.stem + '.png')
+    im.save(sortie, 'PNG', optimize=True)
+    return sortie.as_uri()
+
+
 def e(t):
     """Échappe et lie la ponctuation haute française au mot voisin (pas de « » orphelin)."""
     t = re.sub(r'«\s+', '«\u00a0', re.sub(r'\s+([»:;?!])', '\u00a0\\1', t))
@@ -138,7 +147,7 @@ body{margin:0;font:10pt/1.48 Georgia,"Times New Roman",serif;color:#1b1b1b;backg
 .couv h1{font-size:31pt;line-height:1.02;margin:0;color:#fff}
 .couv .alias{font-family:"Religath",Georgia,serif;font-size:18pt;color:#ff3b3b;margin:1.5mm 0 3mm}
 .couv .qui{font-size:11.5pt;color:#ddd;margin:0}
-.couv .logo{position:absolute;right:12mm;bottom:8mm;width:15mm;height:15mm;opacity:.9}
+.couv .logo{position:absolute;right:12mm;bottom:7mm;height:19mm;width:auto}
 main{padding:0 18mm}
 h2{color:#800000;font-size:16pt;margin:6mm 0 2.4mm;padding-bottom:1.1mm;border-bottom:.35mm solid #800000;break-after:avoid}
 p{margin:0 0 2.2mm;orphans:3;widows:3}
@@ -163,6 +172,9 @@ blockquote cite{font-style:normal;font-family:"Bebas Neue","Arial Narrow",Arial,
 .clips a{color:#5c5c5c;font-size:8.8pt}
 .liens a,a{color:#1b1b1b;text-decoration:none}
 .credit{margin-top:4mm;font-size:9pt;color:#444}
+.sceau{display:flex;align-items:center;justify-content:center;gap:4mm;margin-top:8mm;break-inside:avoid}
+.sceau img{height:21mm;width:auto}
+.sceau span{color:#800000;font-size:12pt}
 .saut{break-before:page}
 """
 
@@ -179,7 +191,8 @@ def page_html(tmp):
     css = CSS % {'religath': (fonts / 'RELIGATH-Demo.otf').as_uri(),
                  'ligatures': (fonts / 'RELIGATH-LIGATURES.otf').as_uri()}
     photo = vignette(RACINE / 'images' / 'creature.jpg', tmp, 900)
-    logo = (RACINE / 'images' / 'cachot' / 'logo-pp-blanc.webp').as_uri()
+    logo = blason(RACINE / 'images' / 'cachot' / 'blason-neon.webp', tmp)
+    sceau = blason(RACINE / 'images' / 'cachot' / 'blason-rouge.webp', tmp)
     rep = ''.join(f'<tr><th scope="row">{e(a)}</th><td>{e(b)}</td></tr>' for a, b in reperes(s))
     disques = []
     for d in sorties():
@@ -224,6 +237,7 @@ def page_html(tmp):
 <b>Espace presse, visuels HD et kit complet :</b> <a href="{SITE}/presse/">lacreaturedumarais.fr/presse/</a></p>
 <ul class="liens">{res}</ul>
 <p class="credit">{e(f'Visuels : tous droits réservés. Usage presse et promotion autorisé avec la mention « {CREDIT} ». Autres usages sur demande : lacreaturedumarais.fr/contact/')}</p>
+<div class="sceau"><img src="{sceau}" alt=""><span class="ui">PUANTEUR PUTRIDE Productions</span></div>
 </main></body></html>"""
 
 
