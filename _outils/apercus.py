@@ -5,14 +5,18 @@ Usage :
   python -X utf8 _outils/apercus.py [--base http://127.0.0.1:8851] [slug ...]
 
 Chaque page discographie/<slug>/index.html est rejouée dans l'accueil local, qui
-charge coins.js et les polices du site ; coins.js dessine la fiche « DISPONIBLE »
-à l'horizontale (window.LCMApercu, actif avec ?apercu). Le JPEG va dans
+charge coins.js et les polices du site ; coins.js dessine la fiche à l'horizontale
+(window.LCMApercu, actif avec ?apercu). Bandeau : le statut affiché par la fiche
+(« À VENIR »), sinon « DISPONIBLE » une fois la date de sortie passée, sinon celui
+que coins.js déduit de la date (« LE 30 NOVEMBRE »). Le JPEG va dans
 images/apercu/<slug>.jpg et le front matter reçoit og_image et og_alt.
 """
 import argparse
 import base64
+import html
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -33,7 +37,8 @@ def bloc(html, debut):
 
 def source(slug):
     p = RACINE / 'discographie' / slug / 'index.html'
-    s = p.open(encoding='utf-8', newline='').read()
+    with p.open(encoding='utf-8', newline='') as f:
+        s = f.read()
     i = s.find('<div class="ah">')
     h1 = re.search(r'<h1\b[^>]*>.*?</h1>', s, re.S)
     if i < 0 or not h1:
@@ -45,12 +50,21 @@ def source(slug):
             'titre': re.sub(r'<[^>]+>', '', h1.group(0)).strip()}
 
 
+def bandeau(src, jour=None):
+    """Statut de la fiche, « DISPONIBLE » si la sortie est passée, sinon None (choix de coins.js)."""
+    st = re.search(r'<span class="status"[^>]*>\s*([^<]+?)\s*</span>', src['ah'])
+    if st:
+        return html.unescape(st.group(1)).upper()
+    d = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d\d-\d\d)', ''.join(src['ld']))
+    return 'DISPONIBLE' if d and d.group(1) <= (jour or date.today()).isoformat() else None
+
+
 def front(texte, cle, valeur):
     ligne = f'{cle}: "{valeur}"'
     fin = texte.index('\n---', 3)
     tete, reste = texte[:fin], texte[fin:]
     if re.search(rf'^{cle}:.*$', tete, re.M):
-        tete = re.sub(rf'^{cle}:.*$', lambda _: ligne, tete, count=1, flags=re.M)
+        tete = re.sub(rf'^{cle}:[^\r\n]*', lambda _: ligne, tete, count=1, flags=re.M)
     else:
         tete += '\n' + ligne
     return tete + reste
@@ -85,13 +99,13 @@ def main():
                 bloc.hidden = true; document.body.appendChild(bloc);
                 ld.forEach(x => { const s = document.createElement('script'); s.type = 'application/ld+json'; s.textContent = x; document.head.appendChild(s); });
             }""", [slug, src['ah'], src['h1'], src['desc'], src['ld']])
-            url = page.evaluate("LCMApercu('DISPONIBLE')")
+            url = page.evaluate("b => LCMApercu(b)", bandeau(src))
             (sortie / f'{slug}.jpg').write_bytes(base64.b64decode(url.split(',', 1)[1]))
             t = front(src['texte'], 'og_image', f'{SITE}/images/apercu/{slug}.jpg')
             t = front(t, 'og_alt', f'{src["titre"]} de Cul-Pointu (La Créature du Marais) : pochette et plateformes d’écoute')
             if t != src['texte']:
                 src['chemin'].write_text(t, encoding='utf-8', newline='')
-            print('ok', slug)
+            print('ok', slug, bandeau(src) or '(bandeau de coins.js)')
             faits += 1
         nav.close()
     return 0 if faits else 1

@@ -3,24 +3,22 @@
 Usage : python -X utf8 _outils/kit_presse.py
 (après _outils/apercus.py, pour que les cartes soient à jour)
 
-Contenu : le dossier PDF, les visuels HD, la biographie courte et complète
-reprise de la page Presse, et les cartes « DISPONIBLE » de chaque sortie.
+Refait d'abord le dossier PDF (_outils/dossier_presse.py), puis l'archive : le PDF,
+les visuels HD, la biographie courte et complète reprise de la page Presse, et la
+carte de chaque sortie (« DISPONIBLE » ou « À VENIR »).
 Dates figées dans l'archive : elle ne change que si son contenu change.
 """
-import html
 import re
 import zipfile
 from pathlib import Path
+
+from dossier_presse import fabrique, presentations
 
 RACINE = Path(__file__).resolve().parent.parent
 ZIP = RACINE / 'presse' / 'dossier-de-presse.zip'
 DATE = (2026, 1, 1, 0, 0, 0)
 PRESSE = RACINE / 'presse' / 'index.html'
 CREDIT = '© PUANTEUR PUTRIDE Productions'
-
-
-def texte(fragment):
-    return html.unescape(re.sub(r'<[^>]+>', '', fragment)).strip()
 
 
 def visuels(s):
@@ -33,13 +31,10 @@ def visuels(s):
 
 
 def biographie(s):
-    courte = re.search(r'<h3>Version courte</h3>\s*<p>(.*?)</p>', s, re.S)
-    complete = re.search(r'<h3>Version complète</h3>\s*<p>(.*?)</p>', s, re.S)
-    if not courte or not complete:
-        raise SystemExit('Présentations introuvables dans presse/index.html')
+    courte, complete = presentations(s)
     return ('LA CRÉATURE DU MARAIS (CUL-POINTU) — BIOGRAPHIE\n\n'
-            f'Version courte\n\n{texte(courte.group(1))}\n\n'
-            f'Version complète\n\n{texte(complete.group(1))}\n\n'
+            f'Version courte\n\n{courte}\n\n'
+            f'Version complète\n\n{complete}\n\n'
             'Textes libres de reprise, avec la mention « La Créature du Marais · lacreaturedumarais.fr ».\n'
             'Biographie détaillée : https://lacreaturedumarais.fr/biographie/\n')
 
@@ -51,7 +46,7 @@ Contact : puanteur.putride.productions@gmail.com
 dossier-de-presse.pdf   le dossier complet
 biographie.txt          présentations courte et complète, prêtes à publier
 visuels/                photo et pochettes en haute définition
-cartes/                 visuels « DISPONIBLE » de chaque sortie (1200 × 630)
+cartes/                 carte de partage de chaque sortie (1200 × 630)
 
 Visuels : tous droits réservés. Usage presse et promotion autorisé avec la
 mention « {CREDIT} ».
@@ -66,6 +61,7 @@ def ajoute(z, nom, donnees):
 
 
 def main():
+    fabrique()
     s = PRESSE.read_bytes().decode('utf-8')
     noms = visuels(s)
     cartes = sorted((RACINE / 'images' / 'apercu').glob('*.jpg'))

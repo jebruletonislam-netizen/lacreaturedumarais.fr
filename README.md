@@ -231,13 +231,21 @@ seules les mentions légales (`#dialogue-ver`) déclarent.
 ### Aperçus de partage et kit presse
 
 Chaque page de `discographie/` a pour `og_image` une carte paysage 1200 × 630
-« DISPONIBLE » (`images/apercu/<slug>.jpg`), dessinée par le même moteur que les
-cartes (`LCMApercu`, actif seulement avec `?apercu` dans l'adresse). Serveur local
-sur le port 8851 lancé, régénérer avec `python -X utf8 _outils/apercus.py` : le
-script écrit les images et met à jour `og_image` / `og_alt`.
-`python -X utf8 _outils/kit_presse.py` reconstruit `presse/dossier-de-presse.zip`
-(PDF, biographie tirée de `presse/index.html`, photos, pochettes, aperçus).
-Relancer les deux après une nouvelle sortie.
+(`images/apercu/<slug>.jpg`), dessinée par le même moteur que les cartes
+(`LCMApercu`, actif seulement avec `?apercu` dans l'adresse). Bandeau : le statut de
+la fiche s'il existe (`<span class="status">À VENIR</span>`), sinon « DISPONIBLE »
+une fois la date de sortie passée. Serveur local sur le port 8851 lancé, régénérer
+avec `python -X utf8 _outils/apercus.py [slug]` : le script écrit les images et met à
+jour `og_image` / `og_alt`. L'adresse de l'image ne change pas : après une carte
+refaite, repasser la page dans le débogueur de partage de Facebook.
+`python -X utf8 _outils/kit_presse.py` refait d'abord le PDF
+(`_outils/dossier_presse.py` : HTML imprimé par Edge, A4, balisé, signets), puis
+reconstruit `presse/dossier-de-presse.zip` (PDF, biographie, photos, pochettes,
+aperçus) et met à jour sa taille sur la page Presse. Le PDF ne contient que des
+données du site : présentations, repères, extraits et réseaux de `presse/index.html`,
+sorties du JSON-LD des fiches, clips des pages vidéo. Mêmes données, mêmes octets.
+Relancer `apercus.py` puis `kit_presse.py` après une nouvelle sortie ou une retouche
+de la page Presse.
 
 Toutes les paroles passent par le lecteur Genius (`data-g` sur `.tp-static`, ou
 titre de `.tl details` présent dans `putride-genius.js`). L'iframe `srcdoc` n'est
