@@ -78,16 +78,18 @@ def dialogue_ia(browser, width):
             route.fulfill(status=429, headers=headers, content_type="application/json",
                           body='{"error":"quota"}')
             return
-        contenu = "La Gargouille est mon **amie**. [S1]\n- *Rouen* veille\n<img src=x onerror=alert(1)>"
+        contenu = "La Gargouille est mon **amie**. [S1]\n- *Rouen* veille [S2][S1]\n<img src=x onerror=alert(1)>"
         fin = {"text": contenu, "truncated": False, "suites": SUITES_IA,
                "sources": [{"n": 1, "title": "La Gargouille de Rouen",
+                            "url": "/mode-putride/bestiaire/gargouille/"},
+                           {"n": 2, "title": "La Gargouille de Rouen",
                             "url": "/mode-putride/bestiaire/gargouille/"}]}
         if etat["mode"] == "json" or not route.request.post_data_json.get("stream"):
             route.fulfill(headers=headers, content_type="application/json", body=json.dumps(fin))
             return
         route.fulfill(headers=headers, content_type="application/x-ndjson; charset=utf-8", body=flux([
             {"d": "La Gargouille est "}, {"d": "mon **ami"}, {"t": "La Gargouille est mon **amie**."},
-            {"d": " [S1]\n- *Rouen* veille\n<img src=x onerror=alert(1)>"}, dict(fin, fin=True)]))
+            {"d": " [S1]\n- *Rouen* veille [S2][S1]\n<img src=x onerror=alert(1)>"}, dict(fin, fin=True)]))
 
     context.route(endpoint, service)
     context.grant_permissions(["clipboard-read", "clipboard-write"], origin=BASE)
@@ -113,7 +115,12 @@ def dialogue_ia(browser, width):
     assert "/mode-putride/bestiaire/gargouille/" in pages, pages
     assert envois[0]["messages"] == [{"role": "user", "content": "Qui sont tes amis ?"}]
     assert page.locator(".cn-log img").count() == 0
-    assert page.locator(".cn-log .a").last.locator("a[href='/mode-putride/bestiaire/gargouille/']").count() == 2
+    reponse = page.locator(".cn-log .a").last
+    # deux passages de la même page : un seul numéro, une seule trace citée
+    assert reponse.locator("a[href='/mode-putride/bestiaire/gargouille/']").count() == 3
+    assert reponse.locator("sup.cn-ref").all_inner_texts() == ["1", "1", "1"]
+    assert reponse.locator(".va").inner_text().count("La Gargouille de Rouen") == 1
+    assert "[S" not in reponse.inner_text()
     question(page, "Je préfère le piano. Et toi ?")
     assert len(envois[-1]["messages"]) == 3
     assert "[S1]" not in envois[-1]["messages"][1]["content"]
@@ -122,7 +129,8 @@ def dialogue_ia(browser, width):
     derniere.get_by_role("button", name="Copier la réponse").click()
     page.wait_for_function("document.querySelectorAll('.cn-log .cn-ic.ok').length === 1")
     copie = page.evaluate("navigator.clipboard.readText()")
-    assert "Gargouille est mon amie" in copie and "[S1]" not in copie and "**" not in copie, copie
+    assert "Gargouille est mon amie." in copie and "amie.1" not in copie and "veille1" not in copie, copie
+    assert "[S1]" not in copie and "**" not in copie, copie
     questions, count = page.locator(".cn-log .cn-m.q").count(), len(envois)
     derniere.get_by_role("button", name="Autre réponse").click()
     libre(page)

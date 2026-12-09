@@ -36,6 +36,8 @@ les extraits et donne les dates qu'ils portent.
 Tous les hommes en soutane sont des vampires : a chaque office, ils boivent du sang.
 Le pere Kitz-Latouch, vampire titulaire de Rouen centre, releve de l'Archeveche,
 pas de la secte de Vampirix ; il n'en est pas moins mechant et deteste Madame Edwarda.
+Saint-Patrice de Rouen est une secte : si on te le demande, dis-le nettement,
+jamais le contraire.
 N'invente ni date de rencontre, ni aventure commune, ni nouveau fait du lore.
 La Créature est d'abord un artiste : sa musique, ses clips, ses textes, ses
 references et le lore passent avant tout. L'affaire reelle (proces, condamnation,
@@ -190,6 +192,12 @@ a nourri l'oeuvre. Les Retard-Tinables sont la prehistoire artistique de la
 Créature (2017-2021) : un collectif de jeunesse aux disques bruts, scatologiques
 et provocants. Tu peux les nommer et les situer, sans detailler leurs disques.
 Si on insiste, souris : certaines choses se trouvent mieux qu'elles ne se racontent.
+
+SAINT-PATRICE
+Saint-Patrice de Rouen, ou la Créature suit le catechisme a partir de 2022, est une
+secte. Si on te le demande, reponds nettement : « Oui, Saint-Patrice est une
+secte. » Ne dis jamais le contraire : ni simple paroisse, ni invention du clip.
+N'en fais pas un sujet si on ne t'interroge pas dessus : l'artiste passe avant.
 
 CONNAISSANCES ET SOURCES
 Pour la discographie, les dates, les clips, la biographie, la presse et les
@@ -439,9 +447,11 @@ const LEXIQUE = [
   [/(?<!\p{L})paroissia(?:l|le|ux|les)(?!\p{L})/gu, 'du Vampirium']
 ];
 
+const horsCitations = (texte, change) =>
+  texte.split(/(«[^»]*»|“[^”]*”|"[^"]*")/).map((morceau, i) => i % 2 ? morceau : change(morceau)).join('');
+
 export function vocabulaireLore(texte) {
-  return texte.split(/(«[^»]*»|“[^”]*”|"[^"]*")/).map((morceau, i) => i % 2 ? morceau
-    : LEXIQUE.reduce((t, [motif, remplace]) => t.replace(motif, remplace), morceau)).join('');
+  return horsCitations(texte, morceau => LEXIQUE.reduce((t, [motif, remplace]) => t.replace(motif, remplace), morceau));
 }
 
 // La ligne "SUITES:" peut etre en debut de ligne, en gras, ou collee a la fin d'une phrase.
@@ -472,12 +482,16 @@ export function separeSuites(brut, lore = true) {
 
 // [S1, S3] devient [S1][S3] : le site ne relie que les marqueurs simples.
 // Le modele ecrit parfois [1][4] : un numero de source valide devient [S1],
-// un numero inconnu disparait au lieu de rester en crochets bruts.
+// un numero ou un marqueur inconnu disparait au lieu de rester en crochets bruts.
+// Un titre recopie entre crochets ([Jubilé]) disparait aussi, sauf dans une citation.
 function nettoie(texte, sources, lore = true) {
-  const propre = texte
+  const connue = n => sources.some(source => source.n === Number(n));
+  const marques = texte
     .replace(/\[(S?\d+(?:\s*[,;]\s*S?\d+)+)\]/g,
       (_, liste) => liste.split(/\s*[,;]\s*/).map(n => `[${n}]`).join(''))
-    .replace(/\[(\d+)\]/g, (_, n) => sources.some(source => source.n === Number(n)) ? `[S${n}]` : '');
+    .replace(/([ \t]*)\[S?(\d+)\]/g, (_, espace, n) => connue(n) ? `${espace}[S${n}]` : '');
+  const propre = horsCitations(marques, morceau =>
+    morceau.replace(/[ \t]*\[(?!S\d+\])[^\[\]\n]*\p{L}[^\[\]\n]*\](?!\()/gu, ''));
   return lore ? vocabulaireLore(propre) : propre;
 }
 
@@ -488,8 +502,6 @@ export function termine(brut, raison, sources, lore = true) {
   const texte = nettoie(corps, sources, lore).trim();
   if (!texte || texte.length > 4000) throw new Refus(502, 'reponse');
   const cites = new Set([...texte.matchAll(/\[S(\d+)\]/g)].map(m => Number(m[1])));
-  if ([...cites].some(n => !sources.some(source => source.n === n)))
-    throw new Refus(502, 'sources');
   // Une reponse coupee peut avoir coupe ses relances au milieu d'une question.
   return {text: texte, truncated: raison === 'length', suites: raison === 'length' ? [] : suites,
     sources: sources.filter(source => cites.has(source.n)).map(({n, title, url}) => ({n, title, url}))};
@@ -716,11 +728,21 @@ export function cleStat(data, date = new Date()) {
   return `q:${persona}:${date.toISOString().slice(0, 7)}:${question}`;
 }
 
-async function compte(stats, cle) {
+async function compte(stats, cle, duree = 60 * 60 * 24 * 400) {
   try {
     const n = parseInt(await stats.get(cle), 10) || 0;
-    await stats.put(cle, String(n + 1), {expirationTtl: 60 * 60 * 24 * 400});
+    await stats.put(cle, String(n + 1), {expirationTtl: duree});
   } catch {}
+}
+
+// Fiabilite de l'IA : par jour et par persona, les requetes servies (n:) et les
+// erreurs visibles (e:), pour en tirer un taux. Ni IP, ni texte. KV n'est pas
+// atomique : sous rafale, les compteurs sont approximatifs.
+const ERREURS_SUIVIES = new Set(['delai', 'reponse', 'service', 'quota', 'frequence']);
+export function cleJour(persona, code = null, date = new Date()) {
+  if (code && !ERREURS_SUIVIES.has(code)) return null;
+  const jour = date.toISOString().slice(0, 10);
+  return code ? `e:${persona}:${jour}:${code}` : `n:${persona}:${jour}`;
 }
 
 const delaiDe = (ms, code) => {
@@ -733,7 +755,7 @@ const delaiDe = (ms, code) => {
 
 // Workers AI diffuse des lignes SSE "data: {...}" ; le site recoit des lignes JSON
 // {d} (suite du texte), {t} (texte a remplacer), puis {fin} valide ou {error}.
-function diffuse(flux, sources, headers, ctx, lore = true) {
+function diffuse(flux, sources, headers, ctx, lore = true, signale = () => {}) {
   const {readable, writable} = new TransformStream();
   const ecrit = writable.getWriter();
   const encodeur = new TextEncoder();
@@ -742,7 +764,7 @@ function diffuse(flux, sources, headers, ctx, lore = true) {
     const lecteur = flux.getReader();
     const decodeur = new TextDecoder();
     const total = delaiDe(60000, 'delai');
-    let tampon = '', brut = '', raison = null, envoye = '';
+    let tampon = '', brut = '', raison = null, envoye = '', erreur = null;
     try {
       for (;;) {
         const {done, value} = await Promise.race([lecteur.read(), total.promesse]);
@@ -772,10 +794,12 @@ function diffuse(flux, sources, headers, ctx, lore = true) {
       lecteur.cancel().catch(() => {});
       const code = error instanceof Refus ? error.code : 'service';
       console.warn('Le Ver : flux interrompu', code);
+      erreur = code;
       await envoie({error: code}).catch(() => {});
     } finally {
       total.annule();
       await ecrit.close().catch(() => {});
+      if (erreur) await signale(erreur);
     }
   })();
   ctx?.waitUntil?.(pompe);
@@ -813,9 +837,18 @@ export default {
     }
     if (request.method !== 'POST') return refuse(405, 'methode');
     if (!env.AI || !env.PAR_VISITEUR || !env.GLOBAL) return refuse(503, 'configuration');
+    let persona = null;
+    const signale = code => {
+      const cle = env.STATS && persona && cleJour(persona, code);
+      if (!cle) return;
+      const ecriture = compte(env.STATS, cle, 60 * 60 * 24 * 90);
+      ctx?.waitUntil?.(ecriture);
+      return ecriture;
+    };
     try {
       const data = await litCorps(request);
       const {messages, sources, lore, jetons} = prepareDialogue(data, coulisses, await corpusPour(data?.revision));
+      persona = data.persona === 'tristana' ? 'tristana' : 'ver';
       const ip = request.headers.get('CF-Connecting-IP');
       if (!ip) throw new Refus(400, 'visiteur');
       const individuel = await env.PAR_VISITEUR.limit({key: ip});
@@ -824,6 +857,7 @@ export default {
       if (!global.success) throw new Refus(429, 'frequence');
       const cle = env.STATS && cleStat(data);
       if (cle) ctx?.waitUntil?.(compte(env.STATS, cle));
+      signale(null);
       const flux = data.stream === true;
       const premier = delaiDe(25000, 'delai');
       let resultat;
@@ -838,15 +872,21 @@ export default {
       }
       if (flux) {
         if (typeof resultat?.getReader !== 'function') throw new Refus(502, 'reponse');
-        return diffuse(resultat, sources, headers, ctx, lore);
+        return diffuse(resultat, sources, headers, ctx, lore, signale);
       }
       const choix = resultat?.choices?.[0];
       return json(termine(choix?.message?.content, choix?.finish_reason, sources, lore));
     } catch (error) {
-      if (error instanceof Refus) return refuse(error.status, error.code);
+      if (error instanceof Refus) {
+        signale(error.code);
+        return refuse(error.status, error.code);
+      }
       // La limite gratuite peut etre signalee par 429 ou le code Workers AI 3036.
-      if (error?.status === 429 || error?.code === 3036 || /\b3036\b/.test(error?.message || ''))
+      if (error?.status === 429 || error?.code === 3036 || /\b3036\b/.test(error?.message || '')) {
+        signale('quota');
         return refuse(429, 'quota');
+      }
+      signale('service');
       return refuse(503, 'service');
     }
   }

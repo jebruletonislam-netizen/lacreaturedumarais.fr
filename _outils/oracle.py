@@ -179,10 +179,12 @@ def construit():
     transcrites = {k: v for k, v in json.loads((OUTILS / 'transcriptions.json').read_text(encoding='utf-8')).items()
                    if not k.startswith('_')}
     utilisees = set()
+    # en/ : traductions de pages françaises déjà indexées ; le Ver répond en français.
     fichiers = sorted(
         p for p in RACINE.rglob('index.html')
         if not any(x.startswith(('.', '_')) or x == 'node_modules'
                    for x in p.relative_to(RACINE).parts)
+        and p.relative_to(RACINE).parts[0] != 'en'
     )
     for f in fichiers:
         url = url_page(f)

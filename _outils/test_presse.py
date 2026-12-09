@@ -12,6 +12,8 @@ from datetime import date
 from pathlib import Path
 
 from apercus import bandeau, source
+from dossier_presse import LANGUES, extraits, presentations, reperes
+from kit_presse import visuels
 
 RACINE = Path(__file__).resolve().parent.parent
 
@@ -36,6 +38,23 @@ class Extraits(unittest.TestCase):
                 if morceau:
                     with self.subTest(source=url.group(1), extrait=morceau[:40]):
                         self.assertIn(morceau, source)
+
+
+class Anglais(unittest.TestCase):
+    """La page anglaise traduit la page française sans rien ajouter ni perdre."""
+
+    def setUp(self):
+        self.fr = LANGUES['fr']['source'].read_text(encoding='utf-8')
+        self.en = LANGUES['en']['source'].read_text(encoding='utf-8')
+
+    def test_chaque_citation_garde_son_original(self):
+        originaux = [q for q, _, _ in extraits(self.fr)]
+        self.assertEqual([vo for _, vo, _ in extraits(self.en)], originaux)
+
+    def test_memes_visuels_et_reperes(self):
+        self.assertEqual(visuels(self.en), visuels(self.fr))
+        self.assertTrue(reperes(self.en))
+        self.assertTrue(all(presentations(self.en, 'en')))
 
 
 class Bandeau(unittest.TestCase):

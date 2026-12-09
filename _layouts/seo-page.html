@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ page.lang | default: 'fr' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,8 +10,15 @@
   <link rel="preload" href="/fonts/RELIGATH-Demo.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="/egout.css?v=5">
   <link rel="canonical" href="{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}">
+  {% if page.lang == 'en' %}
+  <link rel="alternate" hreflang="fr" href="https://lacreaturedumarais.fr{{ page.alt_fr }}">
+  <link rel="alternate" hreflang="en" href="{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}">
+  <link rel="alternate" hreflang="x-default" href="https://lacreaturedumarais.fr{{ page.alt_fr }}">
+  {% else %}
   <link rel="alternate" hreflang="fr" href="{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}">
+  {% if page.alt_en %}<link rel="alternate" hreflang="en" href="https://lacreaturedumarais.fr{{ page.alt_en }}">{% endif %}
   <link rel="alternate" hreflang="x-default" href="{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}">
+  {% endif %}
   <link rel="icon" href="/images/favicon.png" type="image/png">
   <link rel="alternate" type="application/rss+xml" title="La Créature du Marais — Nouvelles" href="https://lacreaturedumarais.fr/flux.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +33,9 @@
   <meta property="og:description" content="{{ page.description | escape }}">
   <meta property="og:url" content="{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}">
   <meta property="og:site_name" content="La Créature du Marais">
-  <meta property="og:locale" content="fr_FR">
+  {% if page.lang == 'en' %}<meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="fr_FR">{% else %}<meta property="og:locale" content="fr_FR">{% if page.alt_en %}
+  <meta property="og:locale:alternate" content="en_GB">{% endif %}{% endif %}
   <meta property="og:image" content="{% if page.primary_image %}https://lacreaturedumarais.fr{{ page.primary_image }}{% elsif page.youtube_id %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% elsif page.og_image %}{{ page.og_image }}{% else %}https://lacreaturedumarais.fr/images/og-creature.jpg{% endif %}">
   <meta property="og:image:alt" content="{% if page.primary_image_alt %}{{ page.primary_image_alt | escape }}{% elsif page.youtube_id %}Miniature du clip {{ page.clip_title | escape }}{% elsif page.og_alt %}{{ page.og_alt | escape }}{% else %}La Créature du Marais, Tancrède Charon en robe noire tenant une lance, sur fond rouge{% endif %}">
   <meta name="twitter:card" content="summary_large_image">
@@ -42,7 +51,7 @@
     "url": "{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}",
     "name": {{ page.title | jsonify }},
     "description": {{ page.description | jsonify }},
-    "inLanguage": "fr-FR",
+    "inLanguage": "{% if page.lang == 'en' %}en{% else %}fr-FR{% endif %}",
     {% if page.primary_image %}
     "primaryImageOfPage": {
       "@type": "ImageObject",
@@ -101,6 +110,9 @@
     "thumbnailUrl": ["{% if page.primary_image %}https://lacreaturedumarais.fr{{ page.primary_image }}{% else %}https://img.youtube.com/vi/{{ page.youtube_id }}/maxresdefault.jpg{% endif %}"],
     {% if page.upload_date %}"uploadDate": "{{ page.upload_date }}",{% endif %}
     {% if page.duration %}"duration": "{{ page.duration }}",{% endif %}
+    {% if page.recorded_date %}"dateCreated": "{{ page.recorded_date }}",{% endif %}
+    {% if page.video_place %}"contentLocation": {{ page.video_place | jsonify }},{% endif %}
+    {% if page.video_actors %}"actor": {{ page.video_actors | jsonify }},{% endif %}
     "embedUrl": "https://www.youtube.com/embed/{{ page.youtube_id }}",
     "url": "https://lacreaturedumarais.fr{{ page.url }}",
     "inLanguage": "fr-FR",
@@ -163,7 +175,7 @@
     </div>
   </header>
   <div class="route-wrap">
-    <nav class="route-side-nav" aria-label="Navigation principale">
+    <nav class="route-side-nav" aria-label="Navigation principale"{% if page.lang == 'en' %} lang="fr"{% endif %}>
       <a href="/discographie/" aria-label="Discographie"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"></circle><circle cx="32" cy="32" r="8"></circle><circle cx="32" cy="32" r="2"></circle><path d="M14 22a20 20 0 0 1 10-9M50 42a20 20 0 0 1-10 9"></path></svg></span><span class="route-nav-text">DISCOGRAPHIE</span></a>
       <a href="/biographie/" aria-label="Biographie"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="46" rx="2" width="34" x="15" y="9"></rect><path d="M22 20h20M22 29h20M22 38h15M22 47h12"></path></svg></span><span class="route-nav-text">BIOGRAPHIE</span></a>
       <a href="/videos/" aria-label="Vidéos"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="32" rx="3" width="48" x="8" y="16"></rect><path d="M26 24l16 8-16 8z"></path></svg></span><span class="route-nav-text">VIDÉOS</span></a>
@@ -174,8 +186,9 @@
     <main class="route-main">
       <section class="route-content">
         {% if page.crumb_title %}
-        <div class="crumbs" role="navigation" aria-label="Fil d'Ariane"><a href="/">Accueil</a>{% if page.crumb_parent %} <span aria-hidden="true">›</span> <a href="{{ page.crumb_parent_url }}">{{ page.crumb_parent }}</a>{% endif %} <span aria-hidden="true">›</span> <span aria-current="page">{{ page.crumb_title }}</span></div>
-        <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://lacreaturedumarais.fr/"}{% if page.crumb_parent %},{"@type":"ListItem","position":2,"name":{{ page.crumb_parent | jsonify }},"item":"https://lacreaturedumarais.fr{{ page.crumb_parent_url }}"},{"@type":"ListItem","position":3,"name":{{ page.crumb_title | jsonify }},"item":"{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}"}{% else %},{"@type":"ListItem","position":2,"name":{{ page.crumb_title | jsonify }},"item":"{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}"}{% endif %}]}</script>
+        {% if page.lang == 'en' %}{% assign accueil = 'Home' %}{% else %}{% assign accueil = 'Accueil' %}{% endif %}
+        <div class="crumbs" role="navigation" aria-label="{% if page.lang == 'en' %}Breadcrumb{% else %}Fil d'Ariane{% endif %}"><a href="/">{{ accueil }}</a>{% if page.crumb_parent %} <span aria-hidden="true">›</span> <a href="{{ page.crumb_parent_url }}">{{ page.crumb_parent }}</a>{% endif %} <span aria-hidden="true">›</span> <span aria-current="page">{{ page.crumb_title }}</span></div>
+        <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"{{ accueil }}","item":"https://lacreaturedumarais.fr/"}{% if page.crumb_parent %},{"@type":"ListItem","position":2,"name":{{ page.crumb_parent | jsonify }},"item":"https://lacreaturedumarais.fr{{ page.crumb_parent_url }}"},{"@type":"ListItem","position":3,"name":{{ page.crumb_title | jsonify }},"item":"{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}"}{% else %},{"@type":"ListItem","position":2,"name":{{ page.crumb_title | jsonify }},"item":"{{ page.canonical_url | default: page.url | prepend: 'https://lacreaturedumarais.fr' }}"}{% endif %}]}</script>
         {% endif %}
         {{ content }}
       </section>
@@ -193,7 +206,7 @@
     </div>
     <a aria-label="Archives PUANTEUR PUTRIDE Productions" class="route-mobile-ppp" href="/#archives"><img decoding="async" loading="lazy" width="1233" height="590" src="/images/logo-ppp-entete.webp" alt="PUANTEUR PUTRIDE Productions"></a>
   </footer>
-  <footer class="route-footer">
+  <footer class="route-footer"{% if page.lang == 'en' %} lang="fr"{% endif %}>
     <img decoding="async" loading="lazy" width="1400" height="283" class="route-footer-title" src="/images/pied-titre.webp" alt="La Créature du Marais — Cul-Pointu">
     <p class="route-footer-copyright">© MMXXVI</p>
     <p class="route-footer-droits"><a href="/presse/">Presse</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/droits-d-utilisation/">Droits d’utilisation</a></p>
@@ -202,9 +215,9 @@
   </footer>
   <script src="/lightbox.js?v=5"></script>
   <script src="/navdrag.js?v=1"></script>
-  {% if page.player %}<script src="/putride-genius.js?v=3"></script><script src="/lecteur.js?v=8"></script><script src="/titres.js?v=3"></script>{% endif %}
+  {% if page.player %}<script src="/putride-genius.js?v=3"></script><script src="/lecteur.js?v=8"></script><script src="/titres.js?v=3"></script>{% elsif page.lyrics %}<script src="/putride-genius.js?v=3"></script><script src="/titres.js?v=3"></script>{% endif %}
   <script src="/slime.js?v=17"></script>
 <script src="/apercu.js?v=3" defer></script>
-<script src="/coins.js?v=48" defer></script>
+<script src="/coins.js?v=49" defer></script>
 </body>
 </html>

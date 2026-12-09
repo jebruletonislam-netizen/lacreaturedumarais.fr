@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import worker, {prepareDialogue, choisitCoulisses, choisitParoles, separeSuites, cleStat, MODELE} from './worker.mjs';
+import worker, {prepareDialogue, choisitCoulisses, choisitParoles, separeSuites, cleStat, cleJour, MODELE} from './worker.mjs';
 import corpus from '../oracle-putride.json' with {type: 'json'};
 
 const origine = 'https://lacreaturedumarais.fr';
@@ -93,12 +93,11 @@ test('limitation locale, quota gratuit et erreur fournisseur explicites', async 
   assert.deepEqual(await response.json(), {error: 'service'});
 });
 
-test('pas de succes pour une reponse vide, filtree ou une fausse citation', async () => {
+test('pas de succes pour une reponse vide ou filtree', async () => {
   const env = environnement();
   for (const [content, finish_reason, error] of [
     ['', 'stop', 'reponse'],
-    ['Refus', 'content_filter', 'reponse'],
-    ['Je cite [S9]', 'stop', 'sources']
+    ['Refus', 'content_filter', 'reponse']
   ]) {
     env.AI.run = async () => ({choices: [{message: {content}, finish_reason}]});
     const r = await worker.fetch(requete(), env);
@@ -137,6 +136,18 @@ test('numeros nus convertis en marqueurs ou retires', async () => {
   const d = await (await worker.fetch(requete({...donnees(), ids: [id, id + 1]}), env)).json();
   assert.equal(d.text, 'Tricycle [S1], farce [S2].');
   assert.deepEqual(d.sources.map(s => s.n), [1, 2]);
+});
+
+test('marqueurs inconnus et titres entre crochets retires, citations intactes', async () => {
+  const env = environnement();
+  env.AI.run = async () => ({choices: [{message: {content:
+    'Jubilé sort en 2025 [Jubilé]. Kobal [S1][S9] et [Le Ver du baptistère] veille. ' +
+    'Il chante « [Refrain] Gloire [...] » [S7], voir [la page](/x/).\n[Bio] La suite.'},
+    finish_reason: 'stop'}]});
+  const d = await (await worker.fetch(requete(), env)).json();
+  assert.equal(d.text, 'Jubilé sort en 2025. Kobal [S1] et veille. ' +
+    'Il chante « [Refrain] Gloire [...] », voir [la page](/x/).\n La suite.');
+  assert.deepEqual(d.sources.map(s => s.n), [1]);
 });
 
 test('nature des extraits : site, transcription de piece et repere culturel', () => {
@@ -373,8 +384,9 @@ test('flux en lignes JSON : texte stable, relances retenues, fin validee', async
   assert.deepEqual(fin.suites, ['Qui est Kobal ?', 'Où vit-il ?']);
   assert.deepEqual(fin.sources.map(s => s.n), [1]);
   env.AI.run = async () => sse(morceau('Je cite [S9] et '), morceau('', 'stop'));
-  assert.deepEqual((await lignesDe(await worker.fetch(requete({...donnees(), stream: true}), env))).at(-1),
-    {error: 'sources'});
+  const inconnu = (await lignesDe(await worker.fetch(requete({...donnees(), stream: true}), env))).at(-1);
+  assert.equal(inconnu.text, 'Je cite et');
+  assert.deepEqual(inconnu.sources, []);
   env.AI.run = async () => ({choices: []});
   assert.equal((await worker.fetch(requete({...donnees(), stream: true}), env)).status, 502);
 });
@@ -548,7 +560,39 @@ test('statistiques anonymes de la question d ouverture', async () => {
   const reponse = await worker.fetch(requete(), env, {waitUntil: p => attentes.push(p)});
   assert.equal(reponse.status, 200);
   await Promise.all(attentes);
-  assert.equal(ecrits.length, 1);
+  assert.equal(ecrits.length, 2);
   assert.match(ecrits[0][0], /^q:ver:\d{4}-\d{2}:qui est ton maitre \?$/);
   assert.equal(ecrits[0][1], '3');
+  assert.match(ecrits[1][0], /^n:ver:\d{4}-\d{2}-\d{2}$/);
+});
+
+test('erreurs de l IA comptees par jour, persona et code', async () => {
+  const d = new Date('2026-12-09T23:30:00Z');
+  assert.equal(cleJour('tristana', null, d), 'n:tristana:2026-12-09');
+  assert.equal(cleJour('ver', 'delai', d), 'e:ver:2026-12-09:delai');
+  assert.equal(cleJour('ver', 'messages', d), null);
+  const env = environnement();
+  const base = new Map();
+  env.STATS = {get: async k => base.get(k) ?? null, put: async (k, v) => base.set(k, v)};
+  const attentes = [];
+  const ctx = {waitUntil: p => attentes.push(p)};
+  env.AI.run = async () => {throw new Error('panne');};
+  assert.equal((await worker.fetch(requete(), env, ctx)).status, 503);
+  env.AI.run = async () => sse(morceau('Texte sans fin'));
+  const lignes = await lignesDe(await worker.fetch(requete({...donnees(), persona: 'tristana',
+    ids: [corpus.e.findIndex(e => corpus.p[e[0]][1] === '/discographie/')], stream: true}), env, ctx));
+  assert.deepEqual(lignes.at(-1), {error: 'reponse'});
+  await Promise.all(attentes);
+  const jour = new Date().toISOString().slice(0, 10);
+  assert.equal(base.get(`n:ver:${jour}`), '1');
+  assert.equal(base.get(`e:ver:${jour}:service`), '1');
+  assert.equal(base.get(`n:tristana:${jour}`), '1');
+  assert.equal(base.get(`e:tristana:${jour}:reponse`), '1');
+  assert.ok([...base.keys()].every(k => !/127|panne|Texte/.test(k)));
+});
+
+test('Tristana affirme que Saint-Patrice est une secte', () => {
+  const {messages} = prepareDialogue({consent: true, revision: corpus.revision, ids: [], persona: 'tristana',
+    messages: [{role: 'user', content: 'Saint-Patrice, c’est une secte ?'}]}, {noyau: '', sections: []}, corpus, []);
+  assert.match(messages[0].content, /« Oui, Saint-Patrice est une\s+secte\. »\s+Ne dis jamais le contraire/);
 });

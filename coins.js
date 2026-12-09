@@ -78,6 +78,8 @@
   +'.cn-m .src{display:block;margin-bottom:3px;font:400 14px/1.15 "Bebas Neue",Impact,sans-serif;letter-spacing:.09em;color:var(--c)}'
   +'.cn-m q{quotes:"« " " »"}.cn-m q::before,.cn-m q::after{color:var(--c)}'
   +'.cn-m a{color:var(--c2);text-decoration:underline;text-decoration-color:var(--c);text-underline-offset:2px}'
+  +'.cn-m .cn-ref{margin-left:1px;font-size:.68em;line-height:0;vertical-align:super;color:var(--c)}.cn-m .cn-ref a{color:inherit;text-decoration:none}'
+  +'.cn-m .cn-ref a:hover,.cn-m .cn-ref a:focus-visible{text-decoration:underline}.cn-copie .cn-ref{display:none}'
   +'.cn-m .va{display:block;margin-top:6px;font-size:.88em;opacity:.9}'
   +'.cn-m .lire{display:inline-block;margin-top:6px;font-weight:600}'
   +'.cn-visuels{max-width:94%;width:100%;margin:8px 0;box-sizing:border-box}.cn-visuels[hidden]{display:none}'
@@ -480,7 +482,9 @@
     var q=hist[i].t;annuleEdition(true);hist=hist.slice(0,i);garde();rendu();demande(q,forme);
   }
   function copie(d,b){
+    d.classList.add('cn-copie');
     var t=(d.innerText||d.textContent).replace(/[ \t]*\[S\d+\]/g,'').replace(/\n{3,}/g,'\n\n').trim();
+    d.classList.remove('cn-copie');
     function ok(){
       b.classList.add('ok');b.innerHTML=IC.ok;b.setAttribute('aria-label','Copié');b.title='Copié';
       setTimeout(function(){b.classList.remove('ok');b.innerHTML=IC.copie;b.setAttribute('aria-label','Copier la réponse');b.title='Copier la réponse';},1600);
@@ -561,7 +565,7 @@
   }
   function textePartage(h){
     var t=D.createElement('template');t.innerHTML=h;var c=t.content;
-    Array.prototype.forEach.call(c.querySelectorAll('.va,a.lire,br'),function(x){x.replaceWith(x.tagName==='BR'?'\n':'');});
+    Array.prototype.forEach.call(c.querySelectorAll('.va,a.lire,.cn-ref,br'),function(x){x.replaceWith(x.tagName==='BR'?'\n':'');});
     Array.prototype.forEach.call(c.querySelectorAll('.src,q'),function(x){x.prepend('\n');x.append('\n');});
     return c.textContent.replace(/[ \t]*\[S\d+\]/g,'').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{2,}/g,'\n').trim();
   }
@@ -1747,15 +1751,30 @@
     return messages;
   }
   function fauteIA(code){var e=new Error(code);e.code=code;return e;}
-  /* mise en forme légère : listes, **gras** et *italique* du modèle ; sans sources, les renvois restent du texte */
+  /* renvois : une page citée plusieurs fois garde un seul numéro, dans l'ordre de la première citation */
+  function renvois(t,sources){
+    var liste=[],num={};
+    (t.match(/\[S\d+\]/g)||[]).forEach(function(m){
+      var n=Number(m.slice(2,-1)),s=sources.find(function(x){return x.n===n;});
+      if(!s||num[n])return;
+      var i=liste.findIndex(function(v){return v.url===s.url||v.title===s.title;});
+      if(i<0){liste.push({url:s.url,title:s.title});i=liste.length-1;}
+      num[n]=i+1;
+    });
+    return {liste:liste,num:num};
+  }
+  /* mise en forme légère : listes, **gras** et *italique* du modèle ; un renvoi devient un petit numéro relié
+     à sa page. Sans sources (réponse en cours d'écriture), les renvois ne s'affichent pas. */
   function miseEnForme(t,sources){
+    var r=sources&&renvois(t,sources);
     return esc(t).replace(/^[-*] /gm,'• ').replace(/\*\*(?!\s)([^*\n]+?)\*\*/g,'<strong>$1</strong>')
       .replace(/(^|[\s(«'’])\*(?!\s)([^*\n]+?)\*(?=[\s).,;:!?»'’]|$)/gm,'$1<em>$2</em>')
-      .replace(/\[S(\d+)\]/g,function(m,n){
-        if(!sources)return m;
-        var s=sources.find(function(s){return s.n===Number(n);});
-        if(!s)throw fauteIA('sources');
-        return '<a href="'+esc(s.url)+'" title="'+esc(s.title)+'">'+m+'</a>';
+      .replace(/[ \t]*((?:\[S\d+\])+)/g,function(_,bloc){
+        var vus=[];
+        if(r)bloc.match(/\d+/g).forEach(function(n){var i=r.num[n];if(i&&vus.indexOf(i)<0)vus.push(i);});
+        return vus.length?'<sup class="cn-ref">'+vus.map(function(i){
+          var s=r.liste[i-1];return '<a href="'+esc(s.url)+'" title="'+esc(s.title)+'">'+i+'</a>';
+        }).join(',')+'</sup>':'';
       }).replace(/\n/g,'<br>');
   }
   /* la réponse arrive en morceaux (NDJSON) : vivant(texte) l'affiche au fil de l'eau ;
@@ -1804,8 +1823,8 @@
         typeof d.truncated!=='boolean'||!Array.isArray(d.sources)||d.sources.length>10||
         !d.sources.every(function(s){return Number.isInteger(s.n)&&s.n>=1&&s.n<=10&&typeof s.title==='string'&&
           typeof s.url==='string'&&KB.P.some(function(p){return p[1]===s.url.split('#')[0];});}))throw fauteIA('reponse');
-      var h=miseEnForme(d.text,d.sources);
-      if(d.sources.length)h+='<span class="va">Traces citées : '+d.sources.map(function(s){return '<a href="'+esc(s.url)+'">'+esc(s.title)+'</a>';}).join(' · ')+'</span>';
+      var h=miseEnForme(d.text,d.sources),cites=renvois(d.text,d.sources).liste;
+      if(cites.length)h+='<span class="va">Traces citées : '+cites.map(function(s,i){return '<a href="'+esc(s.url)+'"><sup class="cn-ref">'+(i+1)+'</sup> '+esc(s.title)+'</a>';}).join(' · ')+'</span>';
       if(d.truncated)h+='<span class="va">Réponse arrêtée à la limite de longueur. Tu peux demander de poursuivre.</span>';
       /* les relances proposées par l'IA deviennent des suggestions ; une relance mal formée est ignorée */
       var suites=(Array.isArray(d.suites)?d.suites:[]).filter(function(s){return typeof s==='string'&&s.trim()&&s.length<=80;}).slice(0,3);
@@ -1822,7 +1841,6 @@
     registres:'Les registres et l’IA ne sont plus synchronisés. Recharge la page ; si cela persiste, le service doit être mis à jour.',
     delai:'L’IA a mis trop de temps à répondre. Aucune réponse reçue ; tu peux réessayer.',
     annule:'Envoi arrêté. Une demande déjà transmise peut encore être traitée.',
-    sources:'L’IA a donné une référence invalide. Sa réponse n’est pas affichée ; réessaie.',
     reponse:'La réponse reçue de l’IA est vide ou invalide. Réessaie.',
     taille:'Cet échange dépasse la limite de taille du service. Ouvre une nouvelle conversation pour recommencer.',
     page:'Cette page n’est pas reconnue par l’IA. Recharge la page ; si cela persiste, le service doit être mis à jour.',

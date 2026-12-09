@@ -264,6 +264,15 @@ Le dossier et les aperçus portent le blason, jamais le logo rond : blason blanc
 Relancer `apercus.py` puis `kit_presse.py` après une nouvelle sortie ou une retouche
 de la page Presse.
 
+Version anglaise : `en/press/index.html` (`/en/press/`) traduit la page Presse et
+produit `presse/press-kit.pdf`, ajouté au ZIP avec `biography-en.txt`. Chaque
+extrait y garde son original sous la traduction (`<p class="vo" lang="fr">`) ;
+`_outils/test_presse.py` vérifie que ces originaux, leur ordre et les visuels
+restent ceux de la page française. Toute retouche de la page Presse se reporte
+donc sur la page anglaise. Le layout lit `lang: en` et `alt_fr` sur la page
+anglaise, `alt_en` sur la page française, pour la langue du document, les
+`hreflang` réciproques, `og:locale` et `inLanguage`. Le corpus du Ver ignore `en/`.
+
 Toutes les paroles passent par le lecteur Genius (`data-g` sur `.tp-static`, ou
 titre de `.tl details` présent dans `putride-genius.js`). L'iframe `srcdoc` n'est
 créée qu'au chargement ou au clic : aucun texte de paroles dans le HTML ni le
@@ -278,6 +287,11 @@ expirée après environ 13 mois). Lire les totaux :
 `npx wrangler kv key get "<clé>" --binding STATS --remote` dans `_ver-worker`, ou
 d'un coup, triées : `python -X utf8 _outils/faq_questions.py [AAAA-MM] [--tous]`
 (Tristana seule par défaut ; `--tous` ajoute le Ver, à ne jamais verser dans la FAQ).
+Le Worker compte aussi, par jour UTC et par persona, les requêtes servies
+(`n:<persona>:<AAAA-MM-JJ>`) et les erreurs visibles
+(`e:<persona>:<AAAA-MM-JJ>:<delai|reponse|service|quota|frequence>`), sans IP ni
+texte, expirées après 90 jours. KV n'étant pas atomique, ces totaux sont
+approchés. Taux par jour : `python -X utf8 _outils/erreurs_ia.py [jours]` (7 par défaut).
 Chaque mois, les questions récurrentes de Tristana enrichissent `faq/index.html`
 (texte visible et JSON-LD `FAQPage` identiques, rien du mode putride).
 La fréquentation des pages passe par Cloudflare Web Analytics (sans cookie) :
@@ -411,7 +425,11 @@ génératif. Une question sans trace fiable reçoit une réponse d'incertitude.
 ### Interface du dialogue
 
 - **Entrée** envoie, **Maj+Entrée** va à la ligne (champ multiligne, 2 000 caractères).
-- Chaque réponse a un bouton **Copier** (texte brut, sans les marqueurs `[S1]`).
+- Chaque réponse a un bouton **Copier** (texte brut, sans les numéros de renvoi).
+- Un renvoi `[Sn]` du modèle devient un petit numéro en exposant, relié à sa page.
+  Une page citée plusieurs fois garde un seul numéro et n'apparaît qu'une fois dans
+  « Traces citées ». Le Worker retire les renvois inconnus et les titres recopiés
+  entre crochets (`[Jubilé]`), sauf dans une citation.
 - Le crayon d'une question la remet dans le champ : à l'envoi, l'échange reprend
   depuis elle et les réponses suivantes sont remplacées (Échap ou « Annuler » pour
   renoncer). Seules les questions encore dans l'historique de 48 messages se modifient.
