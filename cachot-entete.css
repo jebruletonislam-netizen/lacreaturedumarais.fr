@@ -3,18 +3,18 @@
 
 /* ---- en-tête, ordinateur : nuit noire qui vire au pourpre, deux crosses et trois arcs en accolade de chaque côté,
    un vitrail au centre sous le blason ; trois blocs (560 × 224, 340 × 224, 560 × 224) : les % se rapportent à leur bloc ---- */
-body.cachot header.ce{position:sticky;top:0;z-index:30;display:block;box-sizing:border-box;height:14.8125rem;overflow:hidden;border:0;
+body.cachot header.ce{position:sticky;top:0;z-index:30;display:block;box-sizing:border-box;height:11.85rem;overflow:hidden;border:0;
   background:radial-gradient(ellipse 22% 95% at 50% 70%,rgba(200,0,30,.22),transparent 72%),
     radial-gradient(ellipse 60% 70% at 50% 120%,rgba(120,40,190,.35),transparent 75%),
     linear-gradient(#000 0%,#050009 30%,#160428 68%,#2b0a48 100%);
   box-shadow:0 .9rem 1.6rem rgba(0,0,0,.92),0 .2rem .5rem rgba(0,0,0,.9)}
 body.cachot header.ce::after{display:none}
 /* filet rouge sous l'en-tête : un fer rouge biseauté, rivets clairs */
-body.cachot header.ce::before{content:"";display:block;position:absolute;left:0;right:0;bottom:0;height:.8rem;z-index:5;pointer-events:none;opacity:1;filter:none;border:0;
+body.cachot header.ce::before{content:"";display:block;position:absolute;left:0;right:0;bottom:0;height:.64rem;z-index:5;pointer-events:none;opacity:1;filter:none;border:0;
   background:radial-gradient(circle at 50% 50%,#ffe0e3 0 .07rem,#ff6a78 .08rem .12rem,#5a000c .13rem .2rem,transparent .21rem) 0 0/1.6rem 100% repeat-x,
     linear-gradient(#ff8a96 0,#ff2a3c .12rem,#e3001c 45%,#a50015 80%,#4a0008 100%);
   box-shadow:0 -.1rem .5rem rgba(255,30,50,.55)}
-.ce-art{position:absolute;left:0;right:0;bottom:.8rem;height:min(14.0125rem,calc((100vw - 2rem)*.1514));max-width:124rem;margin:0 auto;padding:0 1rem;box-sizing:border-box;
+.ce-art{position:absolute;left:0;right:0;bottom:.64rem;height:min(11.21rem,calc((100vw - 2rem)*.1514));max-width:124rem;margin:0 auto;padding:0 1rem;box-sizing:border-box;
   display:flex;justify-content:space-between;align-items:stretch}
 /* les deux groupes (crosses et arcs) : un seul dessin, retourné pour la droite ; la lumière vient du vitrail */
 .ce-g{position:relative;flex:none;height:100%;aspect-ratio:560/224}
@@ -64,9 +64,10 @@ body.cachot header.ce::before{content:"";display:block;position:absolute;left:0;
 .cachot main>.grav{left:6rem;right:6rem;top:calc(var(--vh) + .7rem);font:600 1.05rem/1 "Cinzel",Georgia,serif;color:rgba(255,226,63,.5)}
 /* la barre latérale : noire, filet rouge, une colonne de fonte contre le filet */
 @media (min-width:900px){
-.cachot nav{border-right:.5rem solid var(--rouge);box-shadow:.3rem 0 1.2rem rgba(225,0,25,.35),.8rem 0 1.6rem rgba(0,0,0,.8);
-  background:url(/images/cachot/fonte-chapiteau.svg) right .25rem top/2.6rem auto no-repeat,url(/images/cachot/fonte-base.svg) right .25rem bottom/2.6rem auto no-repeat,
-    url(/images/cachot/fonte-fut.svg) right .25rem top 4rem/2.6rem 4.16rem repeat-y,radial-gradient(ellipse 120% 30% at 50% 100%,rgba(225,0,25,.22),transparent 74%),#020203}
+.cachot nav{border-right:.4rem solid var(--rouge);box-shadow:.3rem 0 1.2rem rgba(225,0,25,.35),.8rem 0 1.6rem rgba(0,0,0,.8);
+  background:url(/images/cachot/fonte-chapiteau.svg) right .2rem top/2.08rem auto no-repeat,url(/images/cachot/fonte-base.svg) right .2rem bottom/2.08rem auto no-repeat,
+    url(/images/cachot/fonte-fut.svg) right .2rem top 3.2rem/2.08rem 3.328rem repeat-y,radial-gradient(ellipse 120% 30% at 50% 100%,rgba(225,0,25,.22),transparent 74%),#020203}
+.cachot nav>*{zoom:.8}
 }
 .pl-t,.pl-t2{font:700 2.35rem/1.05 var(--goth);letter-spacing:.02em;color:var(--jaune);text-shadow:0 .12rem 0 #000,0 0 .9rem rgba(255,204,0,.35)}
 /* titres : le grand sur un bloc rouge, en lettres noires ; les autres en jaune, soulignés de rouge */
