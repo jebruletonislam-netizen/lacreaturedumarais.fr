@@ -19,7 +19,7 @@ lecteurs d'écran ; les flèches du clavier fonctionnent hors dialogue.
 Le détour du carrefour des caves ouvre le réseau de la côte Sainte-Catherine : galerie
 voûtée basse, chambre de partage polygonale, haut réservoir à passerelle et puits
 de regard à escalier : quatre volumes distincts reliés en boucle. La remise du
-Vampirium s'ouvre depuis la chambre de partage ; le passage de Kitz depuis le regard.
+Vampirium s'ouvre depuis la chambre de partage ; le passage du père Kitz-Latouch depuis le regard.
 Les autres détours mènent sous le baptistère et au collecteur de la Seine.
 Le bouton de retour rejoint le carrefour ou la salle d'origine sans effacer la
 progression ni ouvrir le Mode Putride.
@@ -45,7 +45,7 @@ rapproche du Mode Putride porte exactement un tiers de bulles et d'éclats en pl
 l'écrire en clair. Aux égouts, la rigole court sur une chaussée qui rejoint le quai
 des deux passages. Les caves et les égouts portent chacun une affiche punaisée
 (`images/putride/affiche-*.webp`) dont le bas ondule aux courants d'air.
-Le réseau des caves, la remise, le passage de Kitz et la porte des cachots portent un
+Le réseau des caves, la remise, le passage du père Kitz-Latouch et la porte des cachots portent un
 filet plus fin (0,3 à 0,4), qui suit leurs passages. Sous le baptistère, il devient
 rouge et coule de la cuve : le sang du Ver. Le collecteur, déjà inondé, et le repli
 canvas n'ont pas de rigole ; les affiches restent aux caves et aux égouts.
@@ -56,7 +56,7 @@ inspirent les architectures ; leur jonction avec les caves, égouts et baptistè
 appartient à la fiction du site, pas à une reconstitution topographique.
 Les objets à examiner évoquent Villon, Huysmans, les Conards, le pot de chambre de
 la Normandie et Charon. Au collecteur, le lecteur de *Chimaera Rothomagensis*
-ne se charge qu'au clic et disparaît à la fermeture. La sonnette de Kitz reste
+ne se charge qu'au clic et disparaît à la fermeture. La sonnette du père Kitz-Latouch reste
 muette avant le clic.
 L'ambiance sonore est synthétisée en WebAudio, sans fichier, et ne démarre qu'au
 premier clic ou à la première flèche du clavier : gouttes, grondement étouffé et
@@ -269,7 +269,12 @@ produit `presse/press-kit.pdf`, ajouté au ZIP avec `biography-en.txt`. Chaque
 extrait y garde son original sous la traduction (`<p class="vo" lang="fr">`) ;
 `_outils/test_presse.py` vérifie que ces originaux, leur ordre et les visuels
 restent ceux de la page française. Toute retouche de la page Presse se reporte
-donc sur la page anglaise. Le layout lit `lang: en` et `alt_fr` sur la page
+donc sur la page anglaise. La section « Music videos » de la page anglaise
+(`<section class="clip-en" data-clip="/video/clip-…/">`) traduit la description de
+chaque clip (`.clip-description` de la page vidéo) ; le PDF anglais la reprend sous
+chaque clip, et `test_presse.py` vérifie qu'aucun clip n'y manque. Un nouveau clip ou
+une description retouchée se reporte donc aussi dans cette section, avec un
+vocabulaire neutre pour le costume (« de la Seconde Guerre mondiale »). Le layout lit `lang: en` et `alt_fr` sur la page
 anglaise, `alt_en` sur la page française, pour la langue du document, les
 `hreflang` réciproques, `og:locale` et `inLanguage`. Le corpus du Ver ignore `en/`.
 
@@ -552,6 +557,9 @@ pages. Pour revenir au dialogue local uniquement, vider `url` dans `ver-ia.json`
 Le Ver reconnaît un personnage par le titre de sa fiche et par le champ « Surnom »
 (variantes séparées par `·` ou `/`). Un surnom ne s'y reconnaît qu'à l'identique ;
 seuls les surnoms d'un seul mot valent le titre de la fiche dans la recherche.
+Le vampire de Rouen centre s'appelle Épouvantus Diallo (surnoms : père Kitz-Latouch,
+père qui se la touche) ; « Kitz » seul est un raccourci privé, interdit dans les
+textes que les IA lisent ou écrivent (consigne du Ver dans `worker.mjs`).
 
 `npm test` et `npm run check` dans `_ver-worker` ne prouvent pas une vraie inférence :
 tester aussi le service déployé et le consentement dans le navigateur. Le endpoint

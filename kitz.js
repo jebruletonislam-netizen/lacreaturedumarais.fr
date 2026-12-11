@@ -1,4 +1,4 @@
-/* Le père Kitz-Latouch (surnommé Épouvantus Diallo), vampire titulaire de Rouen centre (Archevêché) et supérieur d'Éphébus, surgit vampiriquement dans son tricycle,
+/* Épouvantus Diallo, dit le père Kitz-Latouch, vampire titulaire de Rouen centre (Archevêché) et supérieur d'Éphébus, surgit vampiriquement dans son tricycle,
    suivi de ses enfants de chœur (des bonhommes bâtons). Son ombre traverse le bas de l'écran, pédale, bénit l'air d'un air suffisant, sonne, et disparaît.
    Il passe sur sa fiche, celle d'Éphébus, Rouen, les saints de Rouen et la page du Vampirium ; sur la page d'In Odium Fidei, il se montre quand on ouvre « Misérables »
    (le clip, c'est le tournage qu'il a perturbé). Chargé à la demande par putride.js ; ne fait rien si l'on a demandé moins d'animations. */

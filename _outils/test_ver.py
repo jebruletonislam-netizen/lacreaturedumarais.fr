@@ -178,6 +178,10 @@ def dialogue_ia(browser, width):
     question(page, "Que penserait Kobal du père Kitz-Latouch ?")
     pages = {corpus["p"][corpus["e"][i][0]][1] for i in envois[-1]["ids"]}
     assert {"/mode-putride/bestiaire/ver/", "/mode-putride/bestiaire/pere-kitz-latouch/"} <= pages, pages
+    for surnom in ("Épouvantus Diallo", "le père qui se la touche"):
+        question(page, f"Que penserait Kobal de {surnom} ?")
+        pages = {corpus["p"][corpus["e"][i][0]][1] for i in envois[-1]["ids"]}
+        assert "/mode-putride/bestiaire/pere-kitz-latouch/" in pages, (surnom, pages)
     for query, slug, expressions in [
         ("Quelles expressions de Quermite parlent du jean bleu et du prisonnier ?",
          "herve-martin", ("foto ti jeans bleu", "ti jean au casso", "la robe roje")),

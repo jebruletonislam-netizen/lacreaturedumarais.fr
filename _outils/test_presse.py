@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 
 from apercus import bandeau, source
-from dossier_presse import LANGUES, extraits, presentations, reperes
+from dossier_presse import LANGUES, clips, descriptions_clips, extraits, presentations, reperes
 from kit_presse import visuels
 
 RACINE = Path(__file__).resolve().parent.parent
@@ -55,6 +55,14 @@ class Anglais(unittest.TestCase):
         self.assertEqual(visuels(self.en), visuels(self.fr))
         self.assertTrue(reperes(self.en))
         self.assertTrue(all(presentations(self.en, 'en')))
+
+    def test_chaque_clip_a_sa_description_anglaise(self):
+        textes = descriptions_clips(self.en)
+        self.assertEqual(sorted(textes), sorted(c['permalink'] for c in clips()))
+        for permalink, paragraphes in textes.items():
+            with self.subTest(clip=permalink):
+                self.assertTrue(paragraphes)
+        self.assertNotIn('nazi', self.en.lower())
 
 
 class Bandeau(unittest.TestCase):

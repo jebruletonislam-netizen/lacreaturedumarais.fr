@@ -460,7 +460,7 @@ test('scene du baptistere : contexte fixe, dialogue et sources conserves', () =>
   assert.match(contexte, /pleine de sang[^]*quelques gouttes/);
   assert.match(contexte, /baptisteres de Rouen[^]*anciennes caves[^]*aqueducs des fontaines/);
   assert.match(contexte, /jamais des faits historiques/);
-  assert.match(contexte, /reservoirs[^]*canaux d'eau souterrains[^]*Gargouille[^]*reserve du Vampirium[^]*tricycle de Kitz/);
+  assert.match(contexte, /reservoirs[^]*canaux d'eau souterrains[^]*Gargouille[^]*reserve du Vampirium[^]*tricycle du pere Kitz-Latouch/);
   assert.match(contexte, /converse sur tous les sujets habituels[^]*sources/);
   assert.match(contexte, /indices discrets et indirects[^]*observation/);
   assert.match(contexte, /Ne donne jamais l'itineraire complet, la solution ni le mot de passe du cachot/);
@@ -595,4 +595,11 @@ test('Tristana affirme que Saint-Patrice est une secte', () => {
   const {messages} = prepareDialogue({consent: true, revision: corpus.revision, ids: [], persona: 'tristana',
     messages: [{role: 'user', content: 'Saint-Patrice, c’est une secte ?'}]}, {noyau: '', sections: []}, corpus, []);
   assert.match(messages[0].content, /« Oui, Saint-Patrice est une\s+secte\. »\s+Ne dis jamais le contraire/);
+});
+
+test('Le Ver nomme Epouvantus Diallo et n\'emploie jamais Kitz seul', () => {
+  const {messages} = prepareDialogue({consent: true, revision: corpus.revision, ids: [], persona: 'ver',
+    messages: [{role: 'user', content: 'Qui est le vampire au tricycle ?'}]}, {noyau: '', sections: []}, corpus, []);
+  assert.match(messages[0].content, /s'appelle Epouvantus Diallo[^]*le pere qui se la touche/);
+  assert.match(messages[0].content, /jamais « Kitz » tout seul/);
 });

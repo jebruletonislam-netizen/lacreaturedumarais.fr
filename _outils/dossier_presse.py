@@ -5,8 +5,8 @@ Usage : python -X utf8 _outils/dossier_presse.py
 
 Tout vient du site : présentations, repères, extraits et réseaux de la page Presse
 (presse/index.html en français, en/press/index.html en anglais), sorties des fiches
-discographie (JSON-LD), clips des pages vidéo. Le PDF ne peut donc pas diverger du
-site. Mise en page HTML imprimée par Edge (Playwright) : A4, texte sélectionnable,
+discographie (JSON-LD), clips des pages vidéo, et pour le PDF anglais les descriptions
+des clips traduites sur la page anglaise. Le PDF ne peut donc pas diverger du site. Mise en page HTML imprimée par Edge (Playwright) : A4, texte sélectionnable,
 PDF balisé avec signets, polices du site.
 """
 import html
@@ -101,6 +101,14 @@ def extraits(s):
 def reseaux(s, lg='fr'):
     ul = re.search(rf'<h2 id="{LANGUES[lg]["reseaux"]}">.*?<ul class="route-links">(.*?)</ul>', s, re.S)
     return [(texte(t), h) for h, t in re.findall(r'<a href="([^"]+)"[^>]*>(.*?)</a>', ul.group(1) if ul else '')]
+
+
+def descriptions_clips(s):
+    """{permalink du clip: paragraphes} de la section « Music videos » de la page anglaise."""
+    r = {}
+    for permalink, corps in re.findall(r'<section class="clip-en" data-clip="([^"]+)">(.*?)</section>', s, re.S):
+        r[permalink] = [texte(p) for p in re.findall(r'<p>(.*?)</p>', corps, re.S)]
+    return r
 
 
 def sorties():
@@ -212,6 +220,9 @@ blockquote cite{font-style:normal;font-family:"Bebas Neue","Arial Narrow",Arial,
 .liens li{break-inside:avoid;margin:0 0 1.2mm;font-size:9.6pt}
 .clips li{margin-bottom:2.2mm}
 .clips a{color:#5c5c5c;font-size:8.8pt}
+.detail{columns:1}
+.detail li{margin-bottom:4mm}
+.detail p{font-size:9.2pt;margin:1.4mm 0 0}
 .liens a,a{color:#1b1b1b;text-decoration:none}
 .credit{margin-top:4mm;font-size:9pt;color:#444}
 .sceau{display:flex;align-items:center;justify-content:center;gap:4mm;margin-top:8mm;break-inside:avoid}
@@ -256,8 +267,10 @@ def page_html(tmp, lg='fr'):
                   + (f'<p class="vo" lang="fr">{e(vo)}</p>' if vo else '')
                   + f'<cite>{e(c)}</cite></blockquote>' for q, vo, c in extraits(s))
     res = ''.join(f'<li><a href="{e(h)}">{e(n)}</a></li>' for n, h in reseaux(s, lg))
+    textes = descriptions_clips(s) if lg == 'en' else {}
     vid = ''.join(f'<li><b>{e(c["clip_title"])}</b> · {e(date_fr(c["upload_date"], lg))}<br>'
-                  f'<a href="{SITE}{c["permalink"]}">lacreaturedumarais.fr{e(c["permalink"])}</a></li>' for c in clips())
+                  f'<a href="{SITE}{c["permalink"]}">lacreaturedumarais.fr{e(c["permalink"])}</a>'
+                  + ''.join(f'<p>{e(p)}</p>' for p in textes.get(c['permalink'], [])) + '</li>' for c in clips())
     return f"""<!doctype html><html lang="{lg}"><head><meta charset="utf-8">
 <title>{e(t['titre'])}</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=block" rel="stylesheet">
@@ -279,7 +292,7 @@ def page_html(tmp, lg='fr'):
 <h2>{e(t['h_cit'])}</h2>
 {cit}
 <h2>{e(t['h_clips'])}</h2>
-<ul class="liens clips">{vid}</ul>
+<ul class="liens clips{' detail' if textes else ''}">{vid}</ul>
 <section class="fin"><h2>{e(t['h_contact'])}</h2>
 <p><b>{e(t['presse'])}</b> <a href="mailto:{CONTACT}">{CONTACT}</a><br>
 <b>{e(t['kit'])}</b> <a href="{SITE}{t['espace']}">lacreaturedumarais.fr{t['espace']}</a></p>
