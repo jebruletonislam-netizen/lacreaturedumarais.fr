@@ -419,7 +419,10 @@ compagnons. Les paragraphes sont indexés séparément : garder les expressions
 caractéristiques et leur contexte dans le même paragraphe pour qu'ils soient
 transmis ensemble. Les coupures de presse numérisées sont transcrites à la main dans
 `_outils/transcriptions.json` (clé = adresse de l'image liée par la page) ; une
-transcription orpheline fait échouer la génération. `_outils/reperes.json` ajoute
+transcription orpheline fait échouer la génération. Comme les titres, légendes et
+textes alternatifs des Dossiers compromettants, elles nomment le costume « de la
+Seconde Guerre mondiale », jamais par le nom du régime ; l'ancienne adresse
+`deguise-en-nazi/` redirige vers `costume-historique/`. `_outils/reperes.json` ajoute
 des repères de culture générale sur les références que le site cite, rattachés à
 la page qui les cite : ce ne sont pas des affirmations du site et aucune page n'est
 modifiée. L'audio et les films ne sont pas transcrits : le Ver renvoie aux pièces
