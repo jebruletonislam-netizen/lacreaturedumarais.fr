@@ -218,7 +218,7 @@
   /* le rythme dépend de la page : sur sa fiche il se montre souvent, ailleurs plus rarement */
   function reglage(){
     var p=location.pathname;
-    if(/\/pere-kitz-latouch\/?$/.test(p))return {debut:1800,pause:[7000,12000],max:10,det:false};
+    if(/\/epouvantus-diallo\/?$/.test(p))return {debut:1800,pause:[7000,12000],max:10,det:false};
     if(/\/in-odium-fidei\/?$/.test(p))return {debut:1300,pause:[9000,16000],max:6,det:true};
     return {debut:5000,pause:[12000,20000],max:6,det:false};
   }

@@ -1,7 +1,7 @@
 """Tests du dialogue, du cycle réel et du portrait sur un serveur de prévisualisation.
 
 python _outils/test_ver.py http://127.0.0.1:8851
-Ajouter --ia pour ne vérifier que le transport IA simulé, --fenetre pour la fenêtre seule.
+Ajouter --ia pour ne vérifier que le transport IA simulé (et le défilement pendant l'écriture), --fenetre pour la fenêtre seule.
 Ajouter --images pour les visuels publics dans les deux dialogues.
 Les captures vont dans VER_CAPTURES (dossier temporaire par défaut).
 Nécessite Playwright Python et Microsoft Edge.
@@ -10,6 +10,9 @@ import os
 import sys
 import json
 import tempfile
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from playwright.sync_api import sync_playwright
 
@@ -177,11 +180,11 @@ def dialogue_ia(browser, width):
     assert [corpus["p"][corpus["e"][i][0]][1] for i in ids[:3]] == ["/nouvelles/"] * 3, ids
     question(page, "Que penserait Kobal du père Kitz-Latouch ?")
     pages = {corpus["p"][corpus["e"][i][0]][1] for i in envois[-1]["ids"]}
-    assert {"/mode-putride/bestiaire/ver/", "/mode-putride/bestiaire/pere-kitz-latouch/"} <= pages, pages
+    assert {"/mode-putride/bestiaire/ver/", "/mode-putride/bestiaire/epouvantus-diallo/"} <= pages, pages
     for surnom in ("Épouvantus Diallo", "le père qui se la touche"):
         question(page, f"Que penserait Kobal de {surnom} ?")
         pages = {corpus["p"][corpus["e"][i][0]][1] for i in envois[-1]["ids"]}
-        assert "/mode-putride/bestiaire/pere-kitz-latouch/" in pages, (surnom, pages)
+        assert "/mode-putride/bestiaire/epouvantus-diallo/" in pages, (surnom, pages)
     for query, slug, expressions in [
         ("Quelles expressions de Quermite parlent du jean bleu et du prisonnier ?",
          "herve-martin", ("foto ti jeans bleu", "ti jean au casso", "la robe roje")),
@@ -450,6 +453,82 @@ def fenetre(browser, width):
     print(f"Fenêtre, puces, résumé de page et passage surligné {width}px OK", flush=True)
 
 
+class FluxLent(BaseHTTPRequestHandler):
+    """Réponse IA écrite morceau par morceau, au rythme d'un vrai modèle."""
+    def log_message(self, *args):
+        pass
+
+    def entetes(self):
+        self.send_header("Access-Control-Allow-Origin", BASE)
+        self.send_header("Access-Control-Allow-Methods", "POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.entetes()
+        self.end_headers()
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.send_response(200)
+        self.entetes()
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.end_headers()
+        texte = ""
+        for i in range(45):
+            bout = f"La Gargouille veille sur Rouen, ligne {i}.\n\n"
+            texte += bout
+            self.wfile.write(flux([{"d": bout}]).encode())
+            self.wfile.flush()
+            time.sleep(0.1)
+        self.wfile.write(flux([{"text": texte, "truncated": False, "suites": [], "sources": [], "fin": True}]).encode())
+
+
+def defilement(browser, width):
+    """Pendant que la réponse s'écrit, un geste doux vers le haut n'est pas annulé par le suivi du bas."""
+    serveur = ThreadingHTTPServer(("127.0.0.1", 0), FluxLent)
+    threading.Thread(target=serveur.serve_forever, daemon=True).start()
+    lent = f"http://127.0.0.1:{serveur.server_port}/chat"
+    endpoint = "https://ver-tests.workers.dev/chat"
+    # un geste tactile de synthèse ne fait défiler aucun bloc dans Edge piloté : la molette douce suffit
+    context = browser.new_context(viewport={"width": width, "height": 844})
+    # le service doit être en https ; le navigateur de test le détourne vers le flux lent local
+    context.add_init_script("(() => { const f = window.fetch; window.fetch = function (u, o) {"
+                            f"return f.call(this, String(u) === '{endpoint}' ? '{lent}' : u, o); }}; }})()")
+    context.route("**/ver-ia.json*", lambda route: route.fulfill(
+        content_type="application/json", body=json.dumps({"url": endpoint})))
+    page = context.new_page()
+    page.goto(BASE + "/mode-putride/bestiaire/ver/")
+    page.locator(".cn-or").click()
+    question(page, "Tu es ami avec la Gargouille ?")
+    page.get_by_role("button", name="ACTIVER L’IA").click()
+    page.locator("#cn-q").fill("Raconte la Gargouille")
+    page.locator(".cn-f button[type=submit]").click()
+    log = page.locator(".cn-log")
+    position = lambda: log.evaluate("l => [l.scrollTop, l.scrollHeight - l.clientHeight]")
+    page.wait_for_function("(() => { const l = document.querySelector('.cn-log');"
+                           "return l.querySelector('.cn-live') && l.scrollHeight - l.clientHeight > 400; })()")
+    boite = log.bounding_box()
+    geste = {"x": boite["x"] + boite["width"] / 2, "y": boite["y"] + boite["height"] / 2,
+             "yDistance": 120, "speed": 800, "gestureSourceType": "mouse"}
+    context.new_cdp_session(page).send("Input.synthesizeScrollGesture", geste)
+    page.wait_for_timeout(300)
+    assert page.locator(".cn-log .cn-live").count() == 1, "le flux doit encore s'écrire pendant le geste"
+    haut, bas = position()
+    assert bas - haut > 60, (haut, bas)
+    page.wait_for_timeout(1200)
+    assert position()[0] == haut, (position(), haut)
+    assert page.locator(".cn-bas").is_visible()
+    libre(page)
+    assert position()[0] == haut, (position(), haut)
+    page.locator(".cn-bas").click()
+    page.wait_for_function("(() => { const l = document.querySelector('.cn-log');"
+                           "return l.scrollHeight - l.scrollTop - l.clientHeight < 4; })()")
+    context.close()
+    serveur.shutdown()
+    print(f"Défilement libre pendant l’écriture de l’IA {width}px OK", flush=True)
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="msedge", args=["--mute-audio"])
     nouveau_contexte = browser.new_context
@@ -471,10 +550,12 @@ with sync_playwright() as p:
         for width in (1366, 390):
             dialogue_ia(browser, width)
             tristana(browser, width)
+            defilement(browser, width)
         browser.close()
         sys.exit(0)
     for width in (1366, 390):
         fenetre(browser, width)
+        defilement(browser, width)
     if "--fenetre" in sys.argv:
         browser.close()
         sys.exit(0)

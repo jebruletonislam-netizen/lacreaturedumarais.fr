@@ -86,7 +86,7 @@
   +'.cn-visuels-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cn-visuels figure{min-width:0;margin:0;padding:7px;border:1px solid var(--l);border-radius:8px;background:#000}'
   +'.cn-visuels img{display:block;width:100%;height:140px;object-fit:contain}.cn-visuels a{color:var(--c);text-underline-offset:2px}.cn-visuels figcaption{font-size:12px;line-height:1.35;margin-top:6px}'
   +'.cn-visuels small{display:block;margin-top:5px;font-size:10px}.cn-visuels-erreur{font-size:12px;color:var(--c2)}'
-  +'.cn-live::after{content:"▍";margin-left:2px;color:var(--c);animation:cn-dot 1s infinite}'
+  +'.cn-live{pointer-events:none}.cn-live::after{content:"▍";margin-left:2px;color:var(--c);animation:cn-dot 1s infinite}'
   /* trois suggestions au plus, toujours lisibles en entier : elles passent à la ligne au lieu de défiler */
   +'.cn-sug{display:flex;flex-wrap:wrap;gap:5px 6px;padding:2px 12px 8px}.cn-sug:empty{display:none}'
   +'.cn-sug button{flex:0 1 auto;max-width:100%;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font:inherit;font-size:12.5px;line-height:1.25;padding:4px 10px;border-radius:13px;border:1px solid var(--l);background:rgba(0,0,0,.35);color:var(--t);cursor:pointer}'
@@ -261,7 +261,7 @@
   grandB.addEventListener('click',function(){
     var g=!pan.classList.contains('cn-grand');majGrand(g);
     try{localStorage.setItem('lcdm-ver-grand',g?'1':'0');}catch(_){}
-    if(colle)bas();
+    suit();
   });
 
   var IC={
@@ -304,10 +304,25 @@
     b.addEventListener('click',function(e){e.stopPropagation();fn(b);});
     return b;
   }
-  /* le défilement suit la réponse, sauf si on est remonté relire plus haut */
-  var colle=true;
+  /* le défilement suit la réponse, sauf si on est remonté relire plus haut.
+     Le geste compte dès son début : sinon l'écriture ramène en bas avant que le défilement doux n'ait bougé. */
+  var colle=true,tient=false,haut=0,doigt=null;
   function majBas(){basB.hidden=colle||log.scrollHeight<=log.clientHeight+4;}
-  log.addEventListener('scroll',function(){colle=log.scrollHeight-log.scrollTop-log.clientHeight<48;majBas();},{passive:true});
+  function lache(){if(colle&&log.scrollTop>0){colle=false;majBas();}}
+  function relache(){tient=false;doigt=null;}
+  log.addEventListener('scroll',function(){
+    var t=log.scrollTop,d=log.scrollHeight-t-log.clientHeight;
+    if(t<haut-1&&d>2)colle=false;else if(d<48&&!tient)colle=true;
+    haut=t;majBas();
+  },{passive:true});
+  log.addEventListener('wheel',function(e){if(e.deltaY<0)lache();},{passive:true});
+  log.addEventListener('touchstart',function(e){tient=true;doigt=e.touches[0].clientY;},{passive:true});
+  log.addEventListener('touchmove',function(e){if(doigt!==null&&e.touches[0].clientY>doigt+4)lache();},{passive:true});
+  log.addEventListener('touchend',relache,{passive:true});log.addEventListener('touchcancel',relache,{passive:true});
+  log.addEventListener('pointerdown',function(e){if(e.target===log)tient=true;});
+  addEventListener('pointerup',function(){if(doigt===null)tient=false;});
+  log.addEventListener('keydown',function(e){if(/^(PageUp|ArrowUp|Home)$/.test(e.key))lache();});
+  function suit(){if(colle&&!tient)bas();else majBas();}
   basB.addEventListener('click',function(){bas();try{inp.focus({preventScroll:true});}catch(_){}});
   function garde(){hist=hist.slice(-48);try{sessionStorage.setItem(SS+'-'+couche,JSON.stringify(hist));}catch(_){}}
   function bas(){log.scrollTop=log.scrollHeight;colle=true;majBas();}
@@ -331,8 +346,8 @@
     log.appendChild(w);
     if(!m.ac&&!m.err&&m.sources&&m.sources.length)illustre(w,m);
     var corps=m.h;
-    if(!anim||calme){d.innerHTML=corps;bas();return;}
-    bas();
+    if(!anim||calme){d.innerHTML=corps;suit();return;}
+    suit();
     /* l'écriture à la main : le texte de la citation apparaît lettre à lettre, les liens à la fin */
     var tmp=D.createElement('div');tmp.innerHTML=corps;
     var noeuds=[],tw=D.createTreeWalker(tmp,NodeFilter.SHOW_TEXT,null),n;
@@ -343,7 +358,7 @@
     (function tape(){
       var r=pas;
       while(r>0&&i<noeuds.length){var x=noeuds[i],reste=x[1].length-x[0].nodeValue.length,p=Math.min(r,reste);x[0].nodeValue=x[1].slice(0,x[0].nodeValue.length+p);r-=p;if(x[0].nodeValue.length>=x[1].length)i++;}
-      if(colle)bas();if(i<noeuds.length&&++k<400)setTimeout(tape,16);else noeuds.forEach(function(x){x[0].nodeValue=x[1];});
+      suit();if(i<noeuds.length&&++k<400)setTimeout(tape,16);else noeuds.forEach(function(x){x[0].nodeValue=x[1];});
     })();
   }
   function ajoute(m,anim){hist.push(m);garde();bulle(m,anim);if(m.r==='a')suggestions();}
@@ -438,7 +453,7 @@
         var figure=D.createElement('figure'),lien=D.createElement('a'),img=D.createElement('img'),legende=D.createElement('figcaption'),source=D.createElement('a');
         lien.href=i.src;lien.target='_blank';lien.rel='noopener';lien.setAttribute('aria-label','Ouvrir l’image : '+i.legende);
         img.alt=i.legende;img.loading='lazy';img.decoding='async';
-        img.addEventListener('load',function(){if(colle)bas();});
+        img.addEventListener('load',suit);
         img.addEventListener('error',function(){
           console.error('Le Ver : image indisponible.',i.miniature);img.remove();
           lien.textContent='Image indisponible — ouvrir l’original';
@@ -449,7 +464,7 @@
       });
       var credit=D.createElement('small'),droits=D.createElement('a');
       droits.href='/droits-d-utilisation/';droits.textContent='© PUANTEUR PUTRIDE Productions';credit.appendChild(droits);bloc.appendChild(credit);
-      bloc.hidden=false;if(colle)bas();else majBas();
+      bloc.hidden=false;suit();
     }).catch(function(e){
       console.error('Le Ver : visuels indisponibles.',e);
       if(w.isConnected){bloc.hidden=false;bloc.classList.add('cn-visuels-erreur');bloc.textContent='Les visuels sont momentanément indisponibles. Les pages citées restent accessibles.';}
@@ -1867,10 +1882,11 @@
     ajoute({r:'q',t:q,ai:distant},false);
     var att=D.createElement('div'),vu=false;att.className='cn-m a cn-dots';att.setAttribute('aria-label',(normal?'Tristana ':'Le Ver ')+(distant?'prépare sa réponse avec l’IA':'consulte les registres'));att.innerHTML='<i></i><i></i><i></i>';log.appendChild(att);bas();
     /* la réponse de l'IA s'écrit à mesure ; la région annoncée attend la version finale */
+    /* la bulle provisoire est réécrite à chaque morceau : le doigt doit se poser sur le fil, pas sur elle */
     function vivant(t){
       if(!vu){vu=true;att.className='cn-m a cn-live';att.removeAttribute('aria-label');att.setAttribute('aria-hidden','true');}
       att.innerHTML=miseEnForme(t);
-      if(colle)bas();else majBas();
+      suit();
     }
     var t0=performance.now();
     (reliques||social?Promise.resolve(null):charge()).then(function(kb){

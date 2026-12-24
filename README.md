@@ -419,10 +419,9 @@ compagnons. Les paragraphes sont indexés séparément : garder les expressions
 caractéristiques et leur contexte dans le même paragraphe pour qu'ils soient
 transmis ensemble. Les coupures de presse numérisées sont transcrites à la main dans
 `_outils/transcriptions.json` (clé = adresse de l'image liée par la page) ; une
-transcription orpheline fait échouer la génération. Comme les titres, légendes et
-textes alternatifs des Dossiers compromettants, elles nomment le costume « de la
-Seconde Guerre mondiale », jamais par le nom du régime ; l'ancienne adresse
-`deguise-en-nazi/` redirige vers `costume-historique/`. `_outils/reperes.json` ajoute
+transcription orpheline fait échouer la génération. Dans le Mode Putride, les
+Dossiers compromettants gardent leur vocabulaire d'origine ; l'adresse
+`costume-historique/` redirige vers `deguise-en-nazi/`. `_outils/reperes.json` ajoute
 des repères de culture générale sur les références que le site cite, rattachés à
 la page qui les cite : ce ne sont pas des affirmations du site et aucune page n'est
 modifiée. L'audio et les films ne sont pas transcrits : le Ver renvoie aux pièces
@@ -562,7 +561,9 @@ Le Ver reconnaît un personnage par le titre de sa fiche et par le champ « Surn
 seuls les surnoms d'un seul mot valent le titre de la fiche dans la recherche.
 Le vampire de Rouen centre s'appelle Épouvantus Diallo (surnoms : père Kitz-Latouch,
 père qui se la touche) ; « Kitz » seul est un raccourci privé, interdit dans les
-textes que les IA lisent ou écrivent (consigne du Ver dans `worker.mjs`).
+textes que les IA lisent ou écrivent (consigne du Ver dans `worker.mjs`). Sa fiche
+vit à `/mode-putride/bestiaire/epouvantus-diallo/` ; l'ancienne adresse
+`pere-kitz-latouch/` redirige vers elle.
 
 `npm test` et `npm run check` dans `_ver-worker` ne prouvent pas une vraie inférence :
 tester aussi le service déployé et le consentement dans le navigateur. Le endpoint
@@ -586,8 +587,10 @@ Tests ciblés : `python -m unittest discover -s _outils -p test_oracle.py`, puis
 `python _outils/test_ver.py http://127.0.0.1:8851` avec Playwright Python et Edge.
 Le second test mesure le cycle en temps réel et vérifie le dialogue et les gestes,
 ainsi que la copie, la modification, la relance, les formes, le flux NDJSON et
-l'arrêt avec une IA simulée (`--ia` pour ne lancer que cette partie). `--fenetre`
-ne vérifie que les relances, le résumé, l'agrandissement et le passage surligné.
+l'arrêt avec une IA simulée (`--ia` pour ne lancer que cette partie), ainsi qu'un
+flux lent servi en local pour prouver qu'on peut remonter lire pendant que la réponse
+s'écrit. `--fenetre` ne vérifie que les relances, le résumé, l'agrandissement, le
+passage surligné et ce défilement.
 Les captures vont dans `VER_CAPTURES` (sinon le dossier temporaire).
 
 ## Citations des compagnons

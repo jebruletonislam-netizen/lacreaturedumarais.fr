@@ -987,7 +987,7 @@ window.addEventListener("hashchange",go);go();
 function ytFacade(id,label){var w=document.createElement("div");w.className="vid";w.innerHTML='<button class="yt" type="button" data-yt="'+id+'" data-title="'+label+'" aria-label="Lire la vidéo : '+label+'"><img alt="" loading="lazy" width="1280" height="720" src="https://img.youtube.com/vi/'+id+'/maxresdefault.jpg" onerror="this.onerror=null;this.src=\'https://img.youtube.com/vi/'+id+'/hqdefault.jpg\'"><span class="yt-p" aria-hidden="true"></span></button>';return w}
 function lyricsFrame(g,t,tp){var id=g.id,f=document.createElement("iframe");
 f.title="Paroles de "+t;f.className="lyf";f.setAttribute("loading","lazy");
-f.srcdoc="<!doctype html><html><head><meta charset='utf-8'><base target='_blank'><style>html,body{margin:0;padding:0;background:#fff;color:#000;color-scheme:light}body{padding:.5rem;font:16px/1.4 Arial,sans-serif}</style></head><body><div id='rg_embed_link_"+id+"' class='rg_embed_link' data-song-id='"+id+"'><a href='"+g.url+"'>Paroles de “"+t.replace(/&/g,"&amp;")+"” — Cul-Pointu</a></div><script crossorigin src='https://genius.com/songs/"+id+"/embed.js'><\/script></body></html>";
+f.srcdoc="<!doctype html><html><head><meta charset='utf-8'><base target='_blank'><style>html,body{margin:0;padding:0;background:#fff;color:#000;color-scheme:light}body{padding:.5rem;font:16px/1.4 Arial,sans-serif}.rg_embed_link a{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:calc(100vh - 1rem);padding:.8rem 1rem;border:2px solid #000;border-radius:4px;color:#000;text-align:center;font-weight:700;text-decoration:none}.rg_embed_link a:hover,.rg_embed_link a:focus-visible{background:#000;color:#fff}</style></head><body><div id='rg_embed_link_"+id+"' class='rg_embed_link' data-song-id='"+id+"'><a href='"+g.url+"'>Paroles de “"+t.replace(/&/g,"&amp;")+"” — Cul-Pointu · lire sur Genius ↗</a></div><script crossorigin src='https://genius.com/songs/"+id+"/embed.js'><\/script></body></html>";
 function fit(){try{var h=f.contentDocument.documentElement.scrollHeight;if(h>40)f.style.height=h+"px"}catch(e){}}
 f.addEventListener("load",function(){fit();var n=0,iv=setInterval(function(){fit();if(++n>40)clearInterval(iv)},500);
 try{if(window.ResizeObserver)new ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){}});
@@ -1445,6 +1445,6 @@ else fail("Échec de l’envoi"+(m?" ("+m+")":"")+".")}})
 </script>
 <script src="slime.js?v=17"></script>
 <script src="apercu.js?v=3" defer></script>
-<script src="/coins.js?v=49" defer></script>
+<script src="/coins.js?v=50" defer></script>
 </body>
 </html>
