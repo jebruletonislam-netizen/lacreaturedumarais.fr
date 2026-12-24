@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/seo-pages.css?v=8">
   <link rel="stylesheet" href="/charte.css?v=1">
+  <link rel="stylesheet" href="/recherche.css?v=1">
   {% if page.albums_css %}<link rel="stylesheet" href="/albums.css?v=1">{% endif %}
   <meta property="og:type" content="{% if page.youtube_id %}video.other{% elsif page.og_type %}{{ page.og_type }}{% else %}website{% endif %}">
   <meta property="og:title" content="{{ page.title | escape }}">
@@ -215,6 +216,7 @@
   </footer>
   <script src="/lightbox.js?v=5"></script>
   <script src="/navdrag.js?v=1"></script>
+  <script src="/recherche.js?v=1" defer></script>
   {% if page.player %}<script src="/putride-genius.js?v=3"></script><script src="/lecteur.js?v=8"></script><script src="/titres.js?v=4"></script>{% elsif page.lyrics %}<script src="/putride-genius.js?v=3"></script><script src="/titres.js?v=4"></script>{% endif %}
   <script src="/slime.js?v=17"></script>
 <script src="/apercu.js?v=3" defer></script>

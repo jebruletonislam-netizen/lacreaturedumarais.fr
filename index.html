@@ -374,7 +374,7 @@ nav a:hover .nav-txt{color:#fc0;text-shadow:0 0 .2rem #000}
   .cre .ci{width:100%;height:100%;aspect-ratio:auto}
   .cre .ci picture,.cre .ci img{width:100%;height:100%;object-fit:cover;object-position:left center}
   .wrap{display:flex;flex-direction:column}
-  nav{position:sticky;top:var(--mobile-header-height);z-index:20;align-self:auto;min-height:0;order:0;display:flex;flex-wrap:nowrap;justify-content:space-around;align-items:center;width:100%;height:4.2rem;border:0;border-bottom:.25rem solid var(--r);background:#000}
+  nav{position:sticky;top:var(--mobile-header-height);z-index:20;align-self:auto;min-height:0;order:0;display:flex;flex-wrap:nowrap;justify-content:space-around;align-items:center;width:100%;height:4.2rem;border:0;border-bottom:.25rem solid var(--r);background:#000;overflow:visible}
   nav a{flex:1 1 20%;height:4.2rem;padding:0;border:0!important}
   nav span.nav-icon{font-size:1rem;line-height:1}
   .nav-icon svg{width:2.15rem;height:2.15rem;stroke-width:2.2}
@@ -541,7 +541,7 @@ a.nw:hover{outline:.25rem solid var(--r)}
 .sf{border-top-width:.25rem;padding:1.4rem 1rem 1.8rem}
 .sf p{font-size:1.1rem}.sf .n{font-size:1.9rem}
 nav a{flex:1 1 0}
-.sbtn{order:9;display:flex;flex:1 1 0;height:4.2rem;align-items:center;justify-content:center;background:transparent;border:0;color:var(--r);cursor:pointer;padding:0}
+.sbtn{order:9;display:flex;flex:1 1 0;min-width:44px;height:4.2rem;align-items:center;justify-content:center;background:transparent;border:0;color:var(--r);cursor:pointer;padding:0}
 .sbtn svg{width:2.15rem;height:2.15rem;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
 .sbtn[aria-expanded="true"]{color:#fff}
 .msp:not([hidden]){display:block;position:absolute;left:0;right:0;top:100%;background:#000;border-bottom:.25rem solid var(--r);padding:.6rem .9rem .7rem}
@@ -549,6 +549,7 @@ nav a{flex:1 1 0}
 .msp .sform svg{width:1.5rem;height:1.5rem}
 .msp .sr{position:static;max-height:55vh;border:.15rem solid var(--r);border-top:0}
 .msp .sr:not(.on){display:none}
+.msp .sr a{height:auto;min-height:44px;overflow-wrap:anywhere}
 .sr a,.sr .sn{font-size:1.15rem}.sr small{font-size:.85rem}
 }
 .ph{margin:0;border:0;background:transparent}
@@ -1095,51 +1096,16 @@ y.parentNode.replaceChild(f,y);return}
 var p=ev.target.closest&&ev.target.closest(".play-track");
 if(p&&window.LCMPlayer){var sec=p.closest(".pg"),im=sec&&sec.querySelector(".ah img");
 LCMPlayer.play({section:p.dataset.sec,index:+p.dataset.i,apple:p.dataset.apple||undefined,title:p.dataset.t,art:im&&im.getAttribute("src")})}});
-function norm(s){return s.toLowerCase().replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[’‘]/g,"'").normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-var IX=[],routeBySection={biographie:"/biographie/",discographie:"/discographie/",clips:"/videos/",contact:"/contact/"};
-IX.push({t:"Kit presse",k:"Presse",h:"/presse/",n:norm("Kit presse — dossier de presse, photo HD, visuels"),s:0});
-P.forEach(function(s){var t=s.getAttribute("data-title");if(!t)return;
-var kd=s.id.indexOf("album-")===0?"Discographie":s.id.indexOf("clip-")===0?"Vidéos":s.id.indexOf("archive-")===0?"Archives":"";
-var h=routeBySection[s.id]||"#"+s.id;
-IX.push({t:t,k:kd,h:h,n:norm(t),s:0});
-[].slice.call(s.querySelectorAll(".tl details")).forEach(function(d){var tt=d.getAttribute("data-t");if(norm(tt)===norm(t))return;IX.push({t:tt,k:"Titre · "+t,h:"#"+s.id,n:norm(tt),s:1,tr:tt})});
-var parts=[];[].slice.call(s.querySelectorAll("p,li")).forEach(function(p){if(p.closest(".mf")||p.querySelector(".back"))return;var x=p.textContent.replace(/\s+/g," ").trim();if(x.length>24)parts.push({x:x,n:norm(x)})});
-IX.push({t:t,k:kd,h:h,s:2,parts:parts})});
-function search(q){var nq=norm(q).trim();if(nq.length<2)return[];var w=nq.split(/\s+/);
-function all(n){return w.every(function(x){return n.indexOf(x)>-1})}
-var R=[],has={};
-IX.forEach(function(e,i){if(e.s<2&&all(e.n)){if(e.s===0)has[e.h]=1;R.push({t:e.t,k:e.k,h:e.h,tr:e.tr,sc:e.s*2+(e.n.indexOf(w[0])===0?0:1),i:i})}});
-IX.forEach(function(e,i){if(e.s!==2||has[e.h])return;
-for(var j=0;j<e.parts.length;j++){var p=e.parts[j];if(all(p.n)){var ix=Math.max(0,p.n.indexOf(w[0])),a=Math.max(0,ix-30);
-R.push({t:e.t,k:e.k,h:e.h,sn:(a?"… ":"")+p.x.substr(a,90)+(a+90<p.x.length?" …":""),sc:6,i:i});break}}});
-R.sort(function(a,b){return a.sc-b.sc||a.i-b.i});return R.slice(0,8)}
-function render(out,R,show){out.textContent="";
-if(!show){out.classList.remove("on");return}
-if(!R.length){var d=document.createElement("div");d.className="sn";d.textContent="Aucun résultat";out.appendChild(d)}
-R.forEach(function(r){var a=document.createElement("a");a.href=r.h;a._r=r;var b=document.createElement("b");b.textContent=r.t;a.appendChild(b);
-var sub=r.sn?(r.k?r.k+" — ":"")+r.sn:r.k;if(sub){var s=document.createElement("small");s.textContent=sub;a.appendChild(s)}out.appendChild(a)});
-out.classList.add("on")}
-function bind(inp,out,done){var form=inp.form;
-function shut(){out.classList.remove("on");out.textContent="";inp.value=""}
-function upd(){var v=inp.value.trim();render(out,search(v),v.length>1)}
-inp.addEventListener("input",upd);inp.addEventListener("focus",upd);
-form.addEventListener("submit",function(e){e.preventDefault();var a=out.querySelector("a");if(a)a.click()});
-function nav(e,as,i){if(e.key==="ArrowDown"&&as.length){e.preventDefault();as[Math.min(as.length-1,i+1)].focus()}
-else if(e.key==="ArrowUp"){e.preventDefault();if(i<=0)inp.focus();else as[i-1].focus()}
-else if(e.key==="Escape"){shut();inp.focus()}}
-inp.addEventListener("keydown",function(e){nav(e,[].slice.call(out.querySelectorAll("a")),-1)});
-out.addEventListener("keydown",function(e){var as=[].slice.call(out.querySelectorAll("a"));nav(e,as,as.indexOf(document.activeElement))});
-out.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||!a._r)return;e.preventDefault();var r=a._r;if(r.h.charAt(0)!=="#"){shut();done();location.href=r.h;return}OPEN=r.tr||null;
-if(location.hash===r.h||(!location.hash&&r.h==="#accueil"))go();else location.hash=r.h;shut();done()});
-document.addEventListener("click",function(e){if(!form.parentNode.contains(e.target))out.classList.remove("on")})}
-var q1=document.getElementById("q1"),q2=document.getElementById("q2"),sb=document.querySelector(".sbtn"),mp=document.getElementById("msearch");
-function closeM(){mp.setAttribute("hidden","");sb.setAttribute("aria-expanded","false")}
-if(q1)bind(q1,document.getElementById("r1"),function(){q1.blur()});
-if(q2&&sb&&mp){bind(q2,document.getElementById("r2"),closeM);
-sb.addEventListener("click",function(){if(mp.hasAttribute("hidden")){mp.removeAttribute("hidden");sb.setAttribute("aria-expanded","true");q2.focus()}else closeM()});
-mp.addEventListener("keydown",function(e){if(e.key==="Escape"){closeM();sb.focus()}})}
+document.querySelectorAll(".sr").forEach(function(out){
+  out.addEventListener("click",function(e){
+    var a=e.target.closest('a[href^="#"]');if(!a)return;
+    e.preventDefault();OPEN=a.dataset.t||null;
+    if(location.hash===a.hash||(!location.hash&&a.hash==="#accueil"))go();else location.hash=a.hash;
+  });
+});
 })();
 </script>
+<script src="/recherche.js?v=1" defer></script>
 <footer aria-label="Réseaux sociaux et PUANTEUR PUTRIDE Productions" class="mobile-footer"><div class="pf mobile-socials"><a aria-label="Deezer" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-deezer.webp"/></a><a aria-label="Apple Musique" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-apple-music.webp"/></a><a aria-label="Spotify" href="https://open.spotify.com/artist/6TyTUlT9oP50a9Wdi4qc7J" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-spotify.webp"/></a><a aria-label="Instagram" href="https://www.instagram.com/lacreaturedumarais/" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-instagram.webp"/></a><a aria-label="YouTube" href="https://www.youtube.com/@LaCreatureduMarais" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-youtube.webp"/></a><a aria-label="X" href="https://x.com/TancredeCharon" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-x.webp"/></a><a aria-label="TikTok" href="https://www.tiktok.com/@lacreaturedumarais" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" alt="" src="images/icone-tiktok.webp"/></a></div><a aria-label="Archives PUANTEUR PUTRIDE Productions" class="mobile-ppp" href="#archives"><img decoding="async" loading="lazy" width="1233" height="590" alt="PUANTEUR PUTRIDE Productions" class="lg" src="images/logo-ppp-entete.webp"/></a></footer>
 <footer class="sf">
 <img decoding="async" loading="lazy" width="1400" height="283" alt="La Créature du Marais — Cul-Pointu" class="sf-t" src="images/pied-titre.webp"/>

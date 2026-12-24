@@ -1,0 +1,29 @@
+@media (min-width:900px){
+  .route-side-nav .sbtn,.route-side-nav .msp{display:none}
+}
+@media (max-width:899px){
+  .route-side-nav{overflow:visible;--loupe:var(--route-red)}
+  .route-side-nav>a,.route-side-nav .sbtn{flex:1 1 0}
+  .pl-mob{--loupe:var(--or)}
+  .pl-mob .sbtn{flex:0 0 2.9rem}
+  nav .sbtn,nav .sform button{display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--loupe);cursor:pointer;padding:0}
+  nav .sbtn{order:9;height:4.2rem;min-width:44px}
+  nav .sbtn[aria-expanded="true"]{color:#fff}
+  nav .sbtn svg,nav .sform svg{width:2.15rem;height:2.15rem;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
+  nav .msp:not([hidden]){display:block;position:absolute;left:0;right:0;top:100%;background:#000;color:#fff;border-bottom:.25rem solid var(--loupe);padding:.6rem .9rem .7rem}
+  nav .sform{display:flex;border:.2rem solid var(--loupe)}
+  nav .msp .sform input{flex:1;min-width:0;background:#000;color:#fff;border:0;border-radius:0;padding:.5rem .6rem .3rem;font:400 1.4rem/1.1 var(--f-ui);appearance:none}
+  nav .sform input::placeholder{color:var(--loupe)}
+  nav .sform button{width:3.1rem;border-left:.2rem solid var(--loupe)}
+  nav .sform svg{width:1.5rem;height:1.5rem}
+  nav .msp .sr{display:none;position:static;max-height:min(55vh,100dvh - 14rem);overflow:auto;overscroll-behavior:contain;border:.15rem solid var(--loupe);border-top:0}
+  nav .msp .sr.on{display:block}
+  nav .sr a,nav .sr .sn{display:block;min-height:44px;height:auto;padding:.5rem .8rem!important;color:#fff;border-bottom:1px solid #333;text-decoration:none;overflow-wrap:anywhere;font:400 1.15rem/1.1 var(--f-ui)}
+  nav .sr b{display:block;font-weight:400}
+  nav .sr small{display:block;background:none;color:inherit;outline:0;padding:0;font:400 1rem/1.15 var(--f-ui);opacity:.8;margin-top:.15rem}
+  nav .sr a:hover,nav .sr a:focus-visible{background:var(--loupe);color:#000}
+}
+@media (max-width:425px){
+  .pl-mob .pl-mini{display:none}
+  .pl-mob .pl-cur{gap:.3rem;padding-inline:.5rem}
+}

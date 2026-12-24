@@ -120,6 +120,11 @@ et `seo-pages.css`, sans taille spéciale pour la dernière rubrique. Sur écran
 la navigation reste défilable. Tester ses extraits HTML/CSS avec
 `python -X utf8 -m unittest discover -s _outils -p test_navigation.py`
 (Playwright Python et Edge), puis contrôler les pages complètes.
+Sur mobile, la loupe du bandeau ouvre la recherche sous les rubriques.
+`recherche.js` indexe les sections de l’accueil pour le mode normal et les seuls
+lieux du plan pour les cachots. Le Mode Putride garde son propre index dans
+`putride.js`. Le dédale n’a pas de barre de rubriques.
+
 Le logo des archives putrides conserve son blason central ; son lettrage et sa
 couronne utilisent le vert `#39ff6e` avec un fin contour violet `#9608f8`,
 conformément à `charte.css`. Le logo du mode normal reste indépendant.

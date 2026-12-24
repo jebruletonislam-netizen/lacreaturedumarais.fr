@@ -1,4 +1,4 @@
-"""Rendu des rubriques de navigation communes au mode normal."""
+"""Rendu des rubriques et recherche mobile par couche."""
 import re
 import unittest
 from pathlib import Path
@@ -29,7 +29,7 @@ class Navigation(unittest.TestCase):
         styles = (
             '\n'.join(re.findall(r'<style\b[^>]*>(.*?)</style>', texte, re.S))
             if accueil else
-            '\n'.join((ROOT / nom).read_text(encoding='utf-8') for nom in ('style.css', 'seo-pages.css'))
+            '\n'.join((ROOT / nom).read_text(encoding='utf-8') for nom in ('style.css', 'seo-pages.css', 'recherche.css'))
         )
         styles += (ROOT / 'charte.css').read_text(encoding='utf-8')
         page = self.browser.new_page(viewport={'width': largeur, 'height': hauteur})
@@ -51,6 +51,8 @@ class Navigation(unittest.TestCase):
             wait_until='networkidle',
         )
         page.evaluate('document.fonts.ready')
+        if not accueil:
+            page.add_script_tag(path=str(ROOT / 'recherche.js'))
         return page
 
     def verifier_rubriques(self, page):
@@ -84,6 +86,7 @@ class Navigation(unittest.TestCase):
                     page = self.page(accueil, largeur, hauteur)
                     try:
                         self.verifier_rubriques(page)
+                        self.assertFalse(page.locator('nav .sbtn').is_visible())
                         contact = page.locator('nav > a[href="/contact/"]')
                         contact.scroll_into_view_if_needed()
                         self.assertTrue(contact.is_visible())
@@ -98,8 +101,60 @@ class Navigation(unittest.TestCase):
                     page = self.page(accueil, largeur, hauteur)
                     try:
                         self.verifier_rubriques(page)
+                        self.assertGreaterEqual(page.locator('nav .sbtn').bounding_box()['width'], 44)
                     finally:
                         page.close()
+
+    def test_recherche_tactile(self):
+        def servir(route):
+            url = urlsplit(route.request.url)
+            if url.netloc != 'lacreaturedumarais.fr':
+                return route.abort()
+            if url.path == '/nouvelles/':
+                modele = (ROOT / '_layouts' / 'seo-page.html').read_text(encoding='utf-8')
+                return route.fulfill(content_type='text/html', body=modele.replace('{{ content }}', ''))
+            chemin = ROOT / url.path.lstrip('/')
+            if chemin.is_dir():
+                chemin /= 'index.html'
+            if chemin.is_file() and route.request.resource_type in ('document', 'stylesheet', 'script', 'fetch'):
+                return route.fulfill(path=str(chemin))
+            route.abort()
+
+        for chemin, mots, cible in (
+            ('/', 'scatholique', '/nouvelles/scatholique-rendez-vous-le-6-janvier/'),
+            ('/nouvelles/', 'sot valet coeur', '/discographie/confiteor/#titre-31'),
+            ('/cachot/', 'chapelle', '/cachot/chapelle/'),
+        ):
+            with self.subTest(chemin=chemin):
+                page = self.browser.new_page(viewport={'width': 320, 'height': 640},
+                                             is_mobile=True, has_touch=True, reduced_motion='reduce')
+                page.route('**/*', servir)
+                page.add_init_script("sessionStorage.setItem('lcm-plusbas','o'+Date.now())")
+                page.set_default_timeout(5000)
+                try:
+                    page.goto(SITE + chemin, wait_until='domcontentloaded')
+                    bouton = page.locator('nav .sbtn')
+                    bouton.tap()
+                    champ = page.locator('#msearch input')
+                    self.assertTrue(champ.evaluate('e => e === document.activeElement'))
+                    self.assertGreaterEqual(champ.bounding_box()['y'], page.locator('nav').evaluate(
+                        'e => e.getBoundingClientRect().bottom'))
+                    champ.fill(mots)
+                    liens = page.locator('#msearch a')
+                    liens.first.wait_for()
+                    self.assertEqual(liens.first.get_attribute('href'), cible)
+                    for url in liens.evaluate_all('liens => liens.map(a => a.pathname)'):
+                        self.assertEqual(url.startswith('/cachot/'), chemin == '/cachot/')
+                        self.assertFalse(url.startswith(('/mode-putride/', '/egouts/')))
+                    self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), 320)
+                    champ.press('Escape')
+                    self.assertEqual(bouton.get_attribute('aria-expanded'), 'false')
+                    bouton.tap()
+                    champ.fill(mots)
+                    liens.first.tap()
+                    page.wait_for_url(SITE + cible, wait_until='commit')
+                finally:
+                    page.close()
 
 
 if __name__ == '__main__':
