@@ -657,6 +657,13 @@ ne sont pas des pages à forcer dans l'index.
 
 ## Sorties programmées
 
+Sur `sortie-scatholique`, la galerie est réservée à la nouvelle du 6 janvier
+2027 à 18 h (Paris), pas à l’annonce. Dans l’en-tête de la future nouvelle,
+indiquer `gallery: scatholique` et `clip_title: Scatholique`, puis placer
+`{% include clip-gallery.html %}` sous « Photos de tournage ». Pour ajouter des
+photos, poursuivre la numérotation dans `_data/clip_galleries.yml` sans `caption`
+et déposer les trois formats (`.png`, `.webp`, `.th.webp`) dans `images/`.
+
 Un nouveau single reprend la présentation habituelle des titres : même gabarit
 discographique, lecteur Genius, bouton clip, page vidéo et liens entre ces pages.
 Son statut de nouveauté se signale dans les actualités et la promotion, pas par une

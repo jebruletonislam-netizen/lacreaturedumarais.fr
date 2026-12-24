@@ -1,15 +1,16 @@
+{% assign description_photo = "Photo du tournage du clip « " | append: page.clip_title | append: " » de Cul-Pointu (La Créature du Marais)" %}
 <div class="tour-gallery">
   {% for photo in site.data.clip_galleries[page.gallery] %}
   {% assign base = photo.file | split: '.' | first %}
   <figure class="ph">
-    <a href="/images/{{ base | append: '.webp' | uri_escape }}" target="_blank" rel="noopener" aria-label="Ouvrir la photo : {{ photo.caption | escape }}">
+    <a href="/images/{{ base | append: '.webp' | uri_escape }}" target="_blank" rel="noopener" aria-label="Ouvrir la photo{% if photo.caption %} : {{ photo.caption | escape }}{% else %} de tournage {{ forloop.index }} sur {{ forloop.length }}{% endif %}">
       <picture>
         <source type="image/webp" srcset="/images/{{ base | append: '.th.webp' | uri_escape }}">
-        <img src="/images/{{ photo.file | uri_escape }}" alt="Photo du tournage du clip « {{ page.clip_title | escape }} » de Cul-Pointu (La Créature du Marais) : {{ photo.caption | escape }}" loading="lazy" decoding="async">
+        <img src="/images/{{ photo.file | uri_escape }}" alt="{{ description_photo | escape }}{% if photo.caption %} : {{ photo.caption | escape }}{% endif %}"{% if photo.width and photo.height %} width="{{ photo.width }}" height="{{ photo.height }}"{% endif %} loading="lazy" decoding="async">
       </picture>
     </a>
-    <figcaption>{{ photo.caption | escape }}</figcaption>
+    {% if photo.caption %}<figcaption>{{ photo.caption | escape }}</figcaption>{% endif %}
   </figure>
   {% endfor %}
 </div>
-<script type="application/ld+json">[{% for photo in site.data.clip_galleries[page.gallery] %}{% assign base = photo.file | split: '.' | first %}{% unless forloop.first %},{% endunless %}{"@context":"https://schema.org","@type":"ImageObject","contentUrl":"https://lacreaturedumarais.fr/images/{{ base | append: '.webp' | uri_escape }}","thumbnailUrl":"https://lacreaturedumarais.fr/images/{{ base | append: '.th.webp' | uri_escape }}","caption":{{ "Photo du tournage du clip « " | append: page.clip_title | append: " » de Cul-Pointu (La Créature du Marais) : " | append: photo.caption | jsonify }},"creditText":"PUANTEUR PUTRIDE Productions","copyrightNotice":"© PUANTEUR PUTRIDE Productions","license":"https://lacreaturedumarais.fr/droits-d-utilisation/","acquireLicensePage":"https://lacreaturedumarais.fr/contact/"}{% endfor %}]</script>
+<script type="application/ld+json">[{% for photo in site.data.clip_galleries[page.gallery] %}{% assign base = photo.file | split: '.' | first %}{% unless forloop.first %},{% endunless %}{"@context":"https://schema.org","@type":"ImageObject","contentUrl":"https://lacreaturedumarais.fr/images/{{ base | append: '.webp' | uri_escape }}","thumbnailUrl":"https://lacreaturedumarais.fr/images/{{ base | append: '.th.webp' | uri_escape }}","caption":{% if photo.caption %}{{ description_photo | append: " : " | append: photo.caption | jsonify }}{% else %}{{ description_photo | jsonify }}{% endif %},"creditText":"PUANTEUR PUTRIDE Productions","copyrightNotice":"© PUANTEUR PUTRIDE Productions","license":"https://lacreaturedumarais.fr/droits-d-utilisation/","acquireLicensePage":"https://lacreaturedumarais.fr/contact/"}{% endfor %}]</script>
