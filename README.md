@@ -664,6 +664,14 @@ indiquer `gallery: scatholique` et `clip_title: Scatholique`, puis placer
 photos, poursuivre la numérotation dans `_data/clip_galleries.yml` sans `caption`
 et déposer les trois formats (`.png`, `.webp`, `.th.webp`) dans `images/`.
 
+Le clip sera publié sur https://youtu.be/G2_LxYg9ugc (identifiant
+`G2_LxYg9ugc`), encore privé le 25 décembre 2026. Il remplace `riifgy4VB2A` dans
+les équivalents Scatholique des onze fichiers qui citent le clip de Monsieur
+Clergé, dont `youtube_id` de `video/clip-scatholique/`. Ne pas le publier avant
+la sortie. Une fois la vidéo publique, vérifier
+`https://img.youtube.com/vi/G2_LxYg9ugc/maxresdefault.jpg` : la page vidéo
+l’utilise pour Open Graph et le JSON-LD.
+
 Un nouveau single reprend la présentation habituelle des titres : même gabarit
 discographique, lecteur Genius, bouton clip, page vidéo et liens entre ces pages.
 Son statut de nouveauté se signale dans les actualités et la promotion, pas par une
