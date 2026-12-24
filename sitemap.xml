@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url><loc>https://lacreaturedumarais.fr/</loc><lastmod>2026-12-04</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/</loc><lastmod>2026-12-24</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/accueil-demonia.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/accueil-jb.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-miserables.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/odium-fidei.jpg</image:loc></image:image>
@@ -72,7 +73,10 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-miserables.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/nouvelles/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/nouvelles/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/nouvelles/scatholique-rendez-vous-le-6-janvier/</loc><lastmod>2026-12-24</lastmod>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.webp</image:loc></image:image>
+  </url>
   <url><loc>https://lacreaturedumarais.fr/nouvelles/monsieur-clerge-troisieme-single-d-in-odium-fidei/</loc><lastmod>2026-11-30</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/SECTIONS/actu/clerge-monsieur.webp</image:loc></image:image>

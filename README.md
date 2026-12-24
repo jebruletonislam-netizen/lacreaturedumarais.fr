@@ -318,8 +318,12 @@ répond avec le premier article de `/nouvelles/`.
 
 ### Compte à rebours, infolettre et flux RSS
 
-`_includes/compte-a-rebours.html` (Nouvelles et Discographie) affiche le compte à
-rebours et le teaser Instagram jusqu'à la sortie ; le retirer sur la branche de sortie.
+Pour « Scatholique », `_includes/compte-a-rebours.html` affiche le décompte et le
+teaser Instagram dans les Nouvelles et l’annonce. L’accueil reprend la première
+actualité de `#news-list` ; « Dernier méfait » garde « Monsieur Clergé » jusqu’au
+6 janvier 2027 à 18 h (Paris), puis affiche `#mefait-scatholique` selon l’horloge
+du navigateur. À la publication du clip, remplacer ce relais par le bloc définitif
+avec les liens directs, retirer le décompte et actualiser la carte « À VENIR ».
 `flux.xml` (RSS 2.0, annoncé dans `<head>`) est généré par Jekyll : chaque article
 public de `nouvelles/` porte `flux_date: "AAAA-MM-JJTHH:MM:SS+01:00"` dans son front
 matter et entre seul dans le flux, du plus récent au plus ancien (pas de `flux_date`

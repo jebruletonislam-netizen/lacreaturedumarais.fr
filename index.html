@@ -654,6 +654,8 @@ body[data-via-ust] #archive-objets .back{display:none}
 .na::after,.hn::after{content:"";display:block;clear:both}
 .na .clip-description p{max-width:none}
 .hn .sub{margin:.2rem 0 .8rem}
+.na .news-cover,.hn .news-cover{float:right;width:min(35%,18rem);margin:.2rem 0 1rem 1.4rem}
+.news-cover img{display:block;width:100%;height:auto;border:.2rem solid #000}
 @media (max-width:899px){.na>.vid,.hn>.vid{float:none;width:100%;margin:0 0 1rem}}
 /* vidéos : Misérables en tête, espace doublé et trait rouge de la largeur des cartes */
 .cc.cc-first{border-bottom:.6rem solid var(--r);padding-bottom:3.7rem;margin-bottom:.9rem}
@@ -698,12 +700,32 @@ body[data-via-ust] #archive-objets .back{display:none}
 <figure class="ib"><img decoding="async" width="900" height="401" alt="Jb en casque et cotte de mailles, tenant une flasque dans une ruelle" loading="lazy" src="images/accueil-jb.webp"/></figure>
 <p>Influencé par Baudelaire, Rabelais, Villon, Huysmans, Verlaine ou Céline, Tancrède mêle romantisme noir, catholicisme mystique, poésie médiévale et culture internet dans une écriture où le sublime côtoie constamment l’ordurier. Son œuvre explore la culpabilité, la solitude, l’amour obsessionnel, le péché, la honte et le besoin impossible de rédemption. Les figures féminines y apparaissent comme des muses idéalisées puis détruites par le désir, tandis que la religion devient à la fois refuge, obsession et combat intérieur. Derrière la provocation, l’humour noir et l’outrance volontaire se dessine surtout le portrait d’une bête hantée par la peur de la damnation, la nostalgie d’un absolu inaccessible et le sentiment de se repentir trop tard dans un monde vidé d’espoir.</p>
 <div class="clr"></div>
-<div class="blk"><h2>DERNIER MÉFAIT</h2>
+<div class="blk" id="dernier-mefait"><h2>DERNIER MÉFAIT</h2>
 <div class="dm-wrap"><a class="dm" href="/discographie/monsieur-clerge/"><b>MONSIEUR CLERGÉ</b><span class="dt">30/11/2026</span><img decoding="async" width="768" height="768" alt="Pochette du single Monsieur Clergé de Cul-Pointu (La Créature du Marais), 2026" loading="lazy" src="images/pochette-monsieur-clerge.webp"/></a><div class="dm-copy"><h3>TROISIÈME SINGLE DU PROCHAIN ALBUM DE LA CRÉATURE</h3><div class="bio"><p>Avec <i>Monsieur Clergé</i>, La Créature du Marais livre une <strong>charge carnavalesque contre les hypocrisies du milieu clérical</strong>, ses réflexes de caste et ses prétentions morales. Entre confession grotesque, règlement de comptes théologique et opéra scatologique, le morceau raconte la transformation d’un fidèle rejeté en épouvantail de sa propre paroisse.</p>
 <p>Le grotesque devient alors une arme de retournement. <strong>Au bouc émissaire répond le bouc véritable ; à la soutane, le clystère ; à l’exclusion, l’insolence.</strong> Mais derrière l’obscénité demeure une opposition profondément spirituelle : celle d’un Dieu de vie et de lumière face à une religion réduite à la peur, au ressentiment et au contrôle des consciences.</p>
 <p>« Je révère Dieu autant que vous, mais il semble que ce ne soit pas le même. » <strong>Monsieur le Clergé, à nous deux.</strong></p><p><a class="btn" href="/discographie/monsieur-clerge/">LA CHANSON, LE CLIP ET LES PAROLES →</a></p></div></div></div>
 <p class="ec">ÉCOUTER</p>
 <p><a class="btn" href="https://open.spotify.com/search/Monsieur%20Clerg%C3%A9%20Cul-Pointu/albums" rel="noopener" target="_blank">SPOTIFY</a><a class="btn" href="https://youtu.be/riifgy4VB2A" rel="noopener" target="_blank">YOUTUBE</a><a class="btn" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank">DEEZER</a><a class="btn" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank">APPLE MUSIQUE</a><a class="btn" href="https://cul-pointu.bandcamp.com/" rel="noopener" target="_blank">BANDCAMP</a></p></div>
+<template id="mefait-scatholique" data-sortie="2027-01-06T18:00:00+01:00">
+<h2>DERNIER MÉFAIT</h2>
+<div class="dm-wrap"><a class="dm" href="/nouvelles/scatholique-rendez-vous-le-6-janvier/"><b>SCATHOLIQUE</b><span class="dt">06/01/2027</span><img decoding="async" width="768" height="768" alt="" loading="lazy" src="images/pochette-scatholique.webp"/></a><div class="dm-copy"><h3>SINGLE ET CLIP · IN ODIUM FIDEI</h3><div class="bio">
+<p>Après « Monsieur Clergé », La Créature du Marais remet ça. Soutanes, sermons et belles manières finissent au caniveau. Pas de pardon ni de réconciliation : une vengeance carnavalesque, obscène et bien crade.</p>
+<p><strong>La messe marron des caniveaux.</strong></p>
+<p><a class="btn" href="/nouvelles/scatholique-rendez-vous-le-6-janvier/">LIRE L’ANNONCE →</a></p></div></div></div>
+<p class="ec">ÉCOUTER</p>
+<p><a class="btn" href="https://open.spotify.com/search/Scatholique%20Cul-Pointu/albums" rel="noopener" target="_blank">SPOTIFY</a><a class="btn" href="https://www.youtube.com/@LaCreatureduMarais/videos" rel="noopener" target="_blank">YOUTUBE</a><a class="btn" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank">DEEZER</a><a class="btn" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank">APPLE MUSIQUE</a><a class="btn" href="https://cul-pointu.bandcamp.com/" rel="noopener" target="_blank">BANDCAMP</a></p>
+</template>
+<script>
+(function(){
+  var prochain=document.getElementById('mefait-scatholique'),sortie=Date.parse(prochain.dataset.sortie);
+  function actualiser(){
+    var reste=sortie-Date.now();
+    if(reste>0){setTimeout(actualiser,Math.min(reste,2147483647));return;}
+    document.getElementById('dernier-mefait').replaceChildren(prochain.content);
+  }
+  actualiser();
+})();
+</script>
 <div class="blk"><h2>NOUVELLES</h2>
 <div id="home-news-copy"></div>
 <p><a class="btn" href="/nouvelles/">VOIR LA SUITE →</a></p></div>
@@ -873,6 +895,13 @@ body[data-via-ust] #archive-objets .back{display:none}
 <!-- Pour publier une nouvelle : copiez un bloc <article class="na" data-date="AAAA-MM-JJ">…</article> dans #news-list.
      Les articles sont classés automatiquement par date : le plus récent passe devant. -->
 <div id="news-list">
+<article class="na" data-date="2026-12-24" id="news-scatholique-annonce" data-article="/nouvelles/scatholique-rendez-vous-le-6-janvier/">
+<a class="news-cover" href="/nouvelles/scatholique-rendez-vous-le-6-janvier/" aria-hidden="true" tabindex="-1"><img decoding="async" alt="" loading="lazy" width="768" height="768" src="images/pochette-scatholique.webp"></a>
+<p class="sub">Scatholique et son clip sortent le 6 janvier</p>
+<p class="meta">24/12/2026</p>
+<p class="desc" data-news-copy>La rentrée liturgique aura lieu le 6 janvier 2027 à 18 h, avec la sortie de « Scatholique » et de son clip. Après « Monsieur Clergé », voici la messe marron des caniveaux.</p>
+<p><a class="btn" href="/nouvelles/scatholique-rendez-vous-le-6-janvier/">LIRE L’ANNONCE →</a><a class="btn" href="https://www.instagram.com/reel/DhVsJ2GhJu9/" rel="noopener" target="_blank">PREMIER TEASER →</a></p>
+</article>
 <article class="na" data-date="2026-11-30" id="news-monsieur-clerge" data-article="/nouvelles/monsieur-clerge-troisieme-single-d-in-odium-fidei/">
 <div class="vid"><button class="yt" type="button" data-yt="riifgy4VB2A" data-title="Monsieur Clergé (clip officiel)" aria-label="Lire la vidéo : Monsieur Clergé (clip officiel)"><img decoding="async" alt="" loading="lazy" width="1280" height="720" src="https://img.youtube.com/vi/riifgy4VB2A/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://img.youtube.com/vi/riifgy4VB2A/hqdefault.jpg'"><span class="yt-p" aria-hidden="true"></span></button></div>
 <p class="sub">Monsieur Clergé : troisième single d’In Odium Fidei</p>
@@ -1396,7 +1425,7 @@ else fail("Échec de l’envoi"+(m?" ("+m+")":"")+".")}})
   var homeNews=document.getElementById('home-news-copy'),latestNews=nl&&nl.querySelector('.na:not(.jb)');
   if(homeNews&&latestNews){
     var hn=document.createElement('div');hn.className='hn';
-    var hv=latestNews.querySelector('.vid');if(hv)hn.appendChild(hv.cloneNode(true));
+    var hv=latestNews.querySelector('.vid,.news-cover');if(hv)hn.appendChild(hv.cloneNode(true));
     ['.sub','.meta','[data-news-copy]'].forEach(function(selector){
       var part=latestNews.querySelector(selector);
       if(part)hn.appendChild(part.cloneNode(true));
@@ -1445,6 +1474,6 @@ else fail("Échec de l’envoi"+(m?" ("+m+")":"")+".")}})
 </script>
 <script src="slime.js?v=17"></script>
 <script src="apercu.js?v=3" defer></script>
-<script src="/coins.js?v=50" defer></script>
+<script src="/coins.js?v=51" defer></script>
 </body>
 </html>

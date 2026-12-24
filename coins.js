@@ -273,7 +273,7 @@
     story:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/><circle cx="12" cy="10" r="2.6" stroke-dasharray="2.4 1.6"/></svg>'
   };
   /* quand Tristana parle des sorties, l'infolettre est proposée sous sa réponse, une fois par conversation */
-  var RE_SORTIE=/\b(sortie|sortir|single|album|clip|infolettre|newsletter|abonn|prochain|bient[oô]t|monsieur clerg|in odium fidei|pr[eé]venu)/i;
+  var RE_SORTIE=/\b(sortie|sortir|single|album|clip|infolettre|newsletter|abonn|prochain|bient[oô]t|monsieur clerg|scatholique|in odium fidei|pr[eé]venu)/i;
   function infolettreUtile(w){
     if(log.querySelector('.cn-nl'))return false;
     var i=hist.indexOf(w._m),q=i>0&&hist[i-1].r==='q'?hist[i-1].t:'';
@@ -1054,7 +1054,11 @@
     choix.forEach(function(q){var b=D.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',function(){demande(q);});sug.appendChild(b);});
   }
   /* sorties annoncées : des amorces propres à leurs pages, et avant la date, une invitation sur le site normal */
-  var SORTIES=[{page:/monsieur-clerge/,date:Date.parse('2026-11-30T17:30:00Z'),libelle:'LE 30 NOVEMBRE · 18 H 30',
+  var SORTIES=[{page:/scatholique/,date:Date.parse('2027-01-06T17:00:00Z'),libelle:'LE 6 JANVIER · 18 H',
+    avant:['Quand sort Scatholique ?'],
+    page_normal:['Que raconte Scatholique ?','Quel lien avec Monsieur Clergé ?'],
+    page_autre:['Que raconte Scatholique ?']},
+    {page:/monsieur-clerge/,date:Date.parse('2026-11-30T17:30:00Z'),libelle:'LE 30 NOVEMBRE · 18 H 30',
     avant:['Que se passe-t-il le 30 novembre ?'],
     page_normal:['Qui est Monsieur Clergé ?','Où écouter Monsieur Clergé ?','Que raconte le clip ?'],
     page_autre:['Qui est Monsieur Clergé ?','Monsieur Clergé, c’est qui au Vampirium ?']}];
@@ -1286,7 +1290,7 @@
     if(KB)return Promise.resolve(KB);
     if(attente)return attente;
     var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},12000);
-    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=37',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
+    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=38',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
       if(!d||!Array.isArray(d.p)||!Array.isArray(d.e)||!d.e.length||
         !d.p.every(function(p){return Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string'&&/^\/(?!\/)/.test(p[1]);})||
         !d.e.every(function(e){return Array.isArray(e)&&Number.isInteger(e[0])&&d.p[e[0]]&&typeof e[1]==='string'&&typeof e[2]==='string'&&typeof e[3]==='string';}))throw new Error('Registres invalides');
