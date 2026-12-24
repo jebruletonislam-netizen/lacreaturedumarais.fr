@@ -93,3 +93,24 @@ chute:
     caption: Chapelle Vauquelin
   - file: tournage-chute-cote-1.jpg
     caption: Préparation à la chute de la côte
+
+clerge:
+  - {file: clerge-monsieur.jpg, width: 1365, height: 613, caption: "Monsieur Clergé"}
+  - {file: clerge-theses.jpg, width: 1365, height: 768, caption: "Les thèses clouées"}
+  - {file: clerge-baptistere.jpg, width: 1022, height: 768, caption: "Le baptistère"}
+  - {file: clerge-fonts1.jpg, width: 1363, height: 768, caption: "Fonts baptismaux · 1"}
+  - {file: clerge-fonts2.jpg, width: 1364, height: 768, caption: "Fonts baptismaux · 2"}
+  - {file: clerge-ephebus-hitler.jpg, width: 1365, height: 612, caption: "Éphébus Hitler"}
+  - {file: clerge-colombages.jpg, width: 1365, height: 612, caption: "Colombages"}
+  - {file: clerge-rosace.jpg, width: 1365, height: 612, caption: "Rosace"}
+  - {file: clerge-accent.jpg, width: 1365, height: 612, caption: "L’accent d’ici"}
+  - {file: clerge-ver.jpg, width: 1365, height: 612, caption: "Y a le Ver qui danse !"}
+  - {file: clerge-clysteres.jpg, width: 1365, height: 768, caption: "Prenez garde à mes clystères"}
+  - {file: clerge-rumeurs.jpg, width: 1365, height: 612, caption: "Face au prêtre repu de rumeurs"}
+  - {file: clerge-ordination.jpg, width: 1365, height: 612, caption: "Prêtre pour l’éternité"}
+  - {file: clerge-saints.jpg, width: 1365, height: 768, caption: "Le tableau des saints"}
+  - {file: clerge-cendre.jpg, width: 1365, height: 612, caption: "Et je vis dans ta cendre !"}
+  - {file: clerge-dictionnaire.jpg, width: 1365, height: 612, caption: "Dictionnaire infernal"}
+  - {file: clerge-anneau.jpg, width: 1365, height: 612, caption: "L’anneau"}
+  - {file: clerge-ciel.jpg, width: 1365, height: 768, caption: "Vers le ciel"}
+  - {file: clerge-mains.jpg, width: 1365, height: 612, caption: "Mains dans l’ombre"}
