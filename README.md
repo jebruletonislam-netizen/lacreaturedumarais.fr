@@ -54,10 +54,27 @@ reprendre des personnages ou des plans. Les adductions anciennes de Gaalor, Carv
 et Yonville, connues par le [Livre des fontaines de Jacques Le Lieur](https://gallica.bnf.fr/accueil/fr/html/le-livre-des-fontaines?mode=desktop),
 inspirent les architectures ; leur jonction avec les caves, égouts et baptistères
 appartient à la fiction du site, pas à une reconstitution topographique.
-Les objets à examiner évoquent Villon, Huysmans, les Conards, le pot de chambre de
+Les objets à examiner évoquent Villon, les Conards, le pot de chambre de
 la Normandie et Charon. Au collecteur, le lecteur de *Chimaera Rothomagensis*
 ne se charge qu'au clic et disparaît à la fermeture. La sonnette du père Kitz-Latouch reste
 muette avant le clic.
+Aux souterrains, *La Normandie romanesque et merveilleuse* d'Amélie Bosquet (1845)
+s'ouvre dans une liseuse : `livre.js` et `livre.css` ne se chargent qu'au premier clic
+sur le livre. Les 546 pages (`egouts/normandie-romanesque/NNN.webp`) viennent de la
+numérisation Google de l'exemplaire de la BCU Lausanne, sans ses 5 premières et
+4 dernières pages. `livre.json` porte les numéros imprimés, le sommaire et le feuillet
+manquant (pages 367-368), signalé sous la page ; `texte.json` porte l'OCR qui sert à la
+recherche et au surlignage. La liseuse offre un sommaire à gauche (tiroir sous 860 px),
+la recherche, « Aller » à un numéro imprimé (romains minuscules pour la préface,
+majuscules pour l'introduction), la double page quand la place le permet, le zoom
+(boutons, `+`/`-`, double-clic), les signets, les fonds papier, nuit et blanc, le plein
+écran, les flèches, Page préc./suiv., Début/Fin et le glissement tactile. La page,
+les signets et le fond sont retenus (`lcdm-livre-page`, `lcdm-livre-signets`,
+`lcdm-livre-theme`). Le bouton retour du téléphone referme le livre sans quitter le
+dédale ; un glissement qui bute sur un bord ne déclenche pas le retour du navigateur.
+Pour régénérer les pages : `pip install pymupdf pillow`, puis
+`python -X utf8 _outils/livre_normandie.py "<pdf>"` ; `--ocr` régénère aussi
+`texte.json` (OCR Windows en français, Windows uniquement).
 L'ambiance sonore est synthétisée en WebAudio, sans fichier, et ne démarre qu'au
 premier clic ou à la première flèche du clavier : gouttes, grondement étouffé et
 bulles, de plus en plus denses et fortes du château (environ un son par seconde)
@@ -97,7 +114,9 @@ Les tests Playwright qui ouvrent le mode putride posent `lcdm-egouts` dans leur 
 que chaque page putride porte ce script.
 Avec `EGOUTS_BASE_URL` défini sur l'adresse du serveur de prévisualisation, la même
 commande lance aussi les tests Playwright/Edge du réseau de caves, de son retour,
-des autres embranchements et du parcours principal, sur bureau et mobile.
+des autres embranchements, de la liseuse et du parcours principal, sur bureau et mobile.
+Sans serveur, elle vérifie que les pages, les numéros, le sommaire, l'OCR et les
+feuillets manquants de la liseuse concordent.
 Sous le baptistère, `ver.js` dessine le Ver suspendu avec le corps et le visage déjà
 utilisés ailleurs. Le bouton posé sur lui ouvre `coins.js`, sans bouton flottant
 ailleurs dans le dédale. Son historique est séparé (`lcdm-oracle-baptistere-putride`) ;

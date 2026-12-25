@@ -519,7 +519,7 @@ export function cree(canvas, calme) {
       if (kind === 'billet') { x = -1.8; y = .9; z = -.5; }
       for (const offset of [-.57, .57]) box(x + offset, y / 2 - .06, z, .17, y - .12, .52, shade(0x56666a));
       box(x, y - .09, z, 1.55, .13, .72, 0x708084);
-      if (kind === 'huysmans' || kind === 'fontaines') book(x, y, z, kind === 'fontaines');
+      if (kind === 'bosquet' || kind === 'fontaines') book(x, y, z, kind === 'fontaines');
       else if (kind === 'billet') {
         box(x, y + .01, z, .38, .012, .47, 0xb5a682, -.2);
         box(x + .1, y + .02, z + .12, .085, .017, .12, 0x612b33, -.2);
