@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path
 
 ARTISTES = {2370139: 'Cul-Pointu'}
-EMBARGO = {'Monsieur Clergé': '2026-11-30T17:30:00Z', 'Scatholique': '2027-01-06T17:00:00Z'}
+EMBARGO = {'Monsieur Clergé': '2026-11-30T17:30:00Z', 'Scatholique': '2027-01-05T23:00:00Z'}
 # Genius ignore certaines dates ; l'annee publiee sur le site fait foi.
 ANNEES = {'Mauvaises Nouvelles des Enfers': '2020'}
 SORTIE = Path(__file__).resolve().parent.parent / '_ver-worker' / 'paroles.json'

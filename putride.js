@@ -1,6 +1,6 @@
 (function(){
   /* Pages d'album : lecture et paroles */
-  var CLIPS={'Scatholique':'G2_LxYg9ugc','Monsieur Clergé':'riifgy4VB2A','Chimaera Rothomagensis':'A_SfjREwRWI','La côte Sainte-Catherine':'bThq8uPYgFA','La Chute':'34-C5ls5eWM','Dis, ferme un instant les yeux':'65E0wA7msv4','Jubilé':'btnbqG0_kc0','Misérables':'7K6sEj3D5BQ'};
+  var CLIPS={'Monsieur Clergé':'riifgy4VB2A','Chimaera Rothomagensis':'A_SfjREwRWI','La côte Sainte-Catherine':'bThq8uPYgFA','La Chute':'34-C5ls5eWM','Dis, ferme un instant les yeux':'65E0wA7msv4','Jubilé':'btnbqG0_kc0','Misérables':'7K6sEj3D5BQ'};
   function cfg(s,i,t){
     var o={index:i,title:t||s.dataset.title,artist:s.dataset.artist,art:s.dataset.art};
     if(s.dataset.sc)o.sc=s.dataset.sc;else o.section=s.dataset.sec;

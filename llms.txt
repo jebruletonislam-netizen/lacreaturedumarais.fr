@@ -10,7 +10,7 @@ Site officiel : https://lacreaturedumarais.fr/
 - [Biographie](https://lacreaturedumarais.fr/biographie/) : parcours artistique, des Machines Infernales à Monsieur Clergé
 - [Discographie](https://lacreaturedumarais.fr/discographie/) : albums et singles
 - [Nouvelles](https://lacreaturedumarais.fr/nouvelles/) : sorties, clips, tournages
-- [Sortie de Scatholique](https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/) : quatrième single d’In Odium Fidei, clip et photos de tournage
+- [Sortie de Scatholique](https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/) : quatrième single d’In Odium Fidei
 - [Vidéos](https://lacreaturedumarais.fr/videos/) : clips officiels
 - [FAQ](https://lacreaturedumarais.fr/faq/) : qui est Cul-Pointu, par quel album commencer, où écouter
 - [Presse](https://lacreaturedumarais.fr/presse/) : dossier de presse (PDF), visuels HD, extraits à citer
@@ -25,7 +25,7 @@ Site officiel : https://lacreaturedumarais.fr/
 - Cul-Pointu : le nom d'artiste sous lequel les disques sont publiés
 
 ## Sorties
-- [Scatholique](https://lacreaturedumarais.fr/discographie/scatholique/) : single (6 janvier 2027), quatrième extrait d'In Odium Fidei, suite de Monsieur Clergé, avec son [clip](https://lacreaturedumarais.fr/video/clip-scatholique/)
+- [Scatholique](https://lacreaturedumarais.fr/discographie/scatholique/) : single (6 janvier 2027), quatrième extrait d'In Odium Fidei, suite de Monsieur Clergé
 - [Monsieur Clergé](https://lacreaturedumarais.fr/discographie/monsieur-clerge/) : single (30 novembre 2026), troisième extrait d'In Odium Fidei
 - [Misérables](https://lacreaturedumarais.fr/discographie/miserables/) : single (31 octobre 2026), second extrait d'In Odium Fidei, avec son [clip](https://lacreaturedumarais.fr/video/clip-miserables/)
 - [Jubilé](https://lacreaturedumarais.fr/discographie/jubile/) : single (6 décembre 2025), premier extrait d'In Odium Fidei
@@ -34,13 +34,12 @@ Site officiel : https://lacreaturedumarais.fr/
 - [Chyren](https://lacreaturedumarais.fr/discographie/chyren/) : album, 1er novembre 2023, 26 titres
 - [Omerta434](https://lacreaturedumarais.fr/discographie/omerta434/) : album, 10 juin 2022, 17 titres
 - [Les Machines Infernales](https://lacreaturedumarais.fr/discographie/les-machines-infernales/) : album, 25 mai 2021, 20 titres
-- Clips : Scatholique, Monsieur Clergé, Misérables, Chimaera Rothomagensis, La côte Sainte-Catherine, La Chute, Dis, ferme un instant les yeux
+- Clips : Monsieur Clergé, Misérables, Chimaera Rothomagensis, La côte Sainte-Catherine, La Chute, Dis, ferme un instant les yeux
 
 ## Photos et visuels
 - [Portrait officiel de Tancrède Charon, alias Cul-Pointu et La Créature du Marais](https://lacreaturedumarais.fr/images/creature.webp) : robe noire et lance, image HD ; [page source](https://lacreaturedumarais.fr/la-creature-du-marais/)
 - [Miniature de Chimaera Rothomagensis](https://lacreaturedumarais.fr/images/miniature-chimaera-rothomagensis.jpg) : la Créature frappe aux portes de Saint-Patrice, à Rouen, une torche à la main ; [récit et contexte](https://lacreaturedumarais.fr/video/clip-chimaera/)
 - Pochettes : en tête de chaque page album ou single de la [Discographie](https://lacreaturedumarais.fr/discographie/), en haute définition sur la page [Presse](https://lacreaturedumarais.fr/presse/)
-- [Scatholique : article et photos de tournage](https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/) : quatrième single d’In Odium Fidei (6 janvier 2027) ; [page du clip](https://lacreaturedumarais.fr/video/clip-scatholique/) avec sa [miniature](https://lacreaturedumarais.fr/images/miniature-scatholique.jpg)
 - [Monsieur Clergé : clip et photos](https://lacreaturedumarais.fr/video/clip-monsieur-clerge/) : clip du troisième single d’In Odium Fidei (30 novembre 2026)
 - Photos du tournage de Misérables (Rouen) : [Il y a des choses qui puent à Rouen](https://lacreaturedumarais.fr/nouvelles/il-y-a-des-choses-qui-puent-a-rouen/) et [page du clip](https://lacreaturedumarais.fr/video/clip-miserables/)
 - Photos du tournage des autres clips : [Chimaera Rothomagensis](https://lacreaturedumarais.fr/video/clip-chimaera/), [La côte Sainte-Catherine](https://lacreaturedumarais.fr/video/clip-cote-sainte-catherine/), [La Chute](https://lacreaturedumarais.fr/video/clip-la-chute/), [Dis, ferme un instant les yeux](https://lacreaturedumarais.fr/video/clip-dis-ferme-un-instant-les-yeux/)
