@@ -121,7 +121,7 @@ class Navigation(unittest.TestCase):
             route.abort()
 
         for chemin, mots, cible in (
-            ('/', 'scatholique', '/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/'),
+            ('/', 'scatholique', '/nouvelles/scatholique-le-clip-est-sorti/'),
             ('/nouvelles/', 'sot valet coeur', '/discographie/confiteor/#titre-31'),
             ('/cachot/', 'chapelle', '/cachot/chapelle/'),
         ):

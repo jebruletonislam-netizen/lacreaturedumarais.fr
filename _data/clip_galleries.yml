@@ -114,3 +114,31 @@ clerge:
   - {file: clerge-anneau.jpg, width: 1365, height: 612, caption: "L’anneau"}
   - {file: clerge-ciel.jpg, width: 1365, height: 768, caption: "Vers le ciel"}
   - {file: clerge-mains.jpg, width: 1365, height: 612, caption: "Mains dans l’ombre"}
+
+scatholique:
+  - {file: scatholique-01.png, width: 1365, height: 768}
+  - {file: scatholique-02.png, width: 1365, height: 768}
+  - {file: scatholique-03.png, width: 1365, height: 768}
+  - {file: scatholique-04.png, width: 1365, height: 768}
+  - {file: scatholique-05.png, width: 1365, height: 768}
+  - {file: scatholique-06.png, width: 1365, height: 768}
+  - {file: scatholique-07.png, width: 1365, height: 768}
+  - {file: scatholique-08.png, width: 1365, height: 768}
+  - {file: scatholique-09.png, width: 1365, height: 768}
+  - {file: scatholique-10.png, width: 1365, height: 768}
+  - {file: scatholique-11.png, width: 1365, height: 768}
+  - {file: scatholique-12.png, width: 1365, height: 768}
+  - {file: scatholique-13.png, width: 1365, height: 768}
+  - {file: scatholique-14.png, width: 1365, height: 768}
+  - {file: scatholique-15.png, width: 1365, height: 768}
+  - {file: scatholique-16.png, width: 1365, height: 768}
+  - {file: scatholique-17.png, width: 1365, height: 768}
+  - {file: scatholique-18.png, width: 1365, height: 768}
+  - {file: scatholique-19.png, width: 1365, height: 768}
+  - {file: scatholique-20.png, width: 1365, height: 768}
+  - {file: scatholique-21.png, width: 1365, height: 768}
+  - {file: scatholique-22.png, width: 1365, height: 768}
+  - {file: scatholique-23.png, width: 1365, height: 768}
+  - {file: scatholique-24.png, width: 1365, height: 768}
+  - {file: scatholique-25.png, width: 1365, height: 768}
+  - {file: scatholique-26.png, width: 1365, height: 768}

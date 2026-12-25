@@ -321,16 +321,15 @@ quand même son article dans Nouvelles (accueil compris), régénérer les corpu
 mettre au passé l'actualité des notes de coulisses. Sans IA, « Quoi de neuf ? »
 répond avec le premier article de `/nouvelles/`.
 
-### Compte à rebours, infolettre et flux RSS
+### Clip de sortie, infolettre et flux RSS
 
-« Scatholique » est sorti le 6 janvier 2027 à minuit (Paris). Dans les Nouvelles,
-l’annonce et l’article de sortie, `_includes/compte-a-rebours.html` affiche le
-décompte du clip (18 h 30) et le teaser Instagram. Chaque paragraphe `data-fin` est
-une échéance : le décompte vise la prochaine et disparaît après la dernière.
-L’accueil reprend la première actualité de `#news-list`, et « Dernier méfait »
-montre le bloc statique de « Scatholique ». L’étape du clip (voir « Sorties
-programmées ») retire le décompte et place le clip en tête des Nouvelles avec
-`_includes/clip-sortie.html`.
+`_includes/clip-sortie.html` place le dernier clip publié (« Scatholique », sorti le
+6 janvier 2027 à 18 h 30, Paris) en tête des Nouvelles. L’accueil reprend la première
+actualité de `#news-list`, et « Dernier méfait » montre le bloc statique de
+« Scatholique ». Pour annoncer la sortie suivante, reprendre le décompte de
+l’ancien `_includes/compte-a-rebours.html` (historique Git) : chaque paragraphe
+`data-fin` est une échéance, le décompte vise la prochaine et disparaît après la
+dernière. Le retirer à la publication du clip.
 `flux.xml` (RSS 2.0, annoncé dans `<head>`) est généré par Jekyll : chaque article
 public de `nouvelles/` porte `flux_date: "AAAA-MM-JJTHH:MM:SS+01:00"` dans son front
 matter et entre seul dans le flux, du plus récent au plus ancien (pas de `flux_date`
@@ -659,29 +658,28 @@ ne sont pas des pages à forcer dans l'index.
 
 ## Sorties programmées
 
-La galerie de « Scatholique » arrive avec l’étape du clip, le 6 janvier 2027 à
-18 h 30 (branche `clip-scatholique`), dans l’article du clip
-(`nouvelles/scatholique-le-clip-est-sorti/`) : ni l’annonce, ni l’article du single,
-ni la page du clip ne la reprennent. Son en-tête indique `gallery: scatholique` et
-`clip_title: Scatholique`, et `{% include clip-gallery.html %}` suit « Photos de
-tournage ». Pour ajouter des photos, poursuivre sur cette branche la numérotation
-dans `_data/clip_galleries.yml`, sans `caption`, et déposer les trois formats
-(`.png`, `.webp`, `.th.webp`) dans `images/`.
+La galerie de « Scatholique » est réservée à l’article du clip, publié le 6 janvier
+2027 à 18 h 30 (`nouvelles/scatholique-le-clip-est-sorti/`) : ni l’annonce, ni
+l’article du single, ni la page du clip ne la reprennent. Son en-tête indique
+`gallery: scatholique` et `clip_title: Scatholique`, et `{% include clip-gallery.html %}`
+suit « Photos de tournage ». Pour ajouter des photos, poursuivre la numérotation dans
+`_data/clip_galleries.yml` sans `caption` et déposer les trois formats (`.png`,
+`.webp`, `.th.webp`) dans `images/`.
 
 L’identifiant YouTube du clip est le `youtube_id` de `video/clip-scatholique/`
 (branche `clip-scatholique`). Une fois la vidéo publique, vérifier son
 `maxresdefault.jpg` sur `img.youtube.com` : les boutons de lecture l’affichent en
 aperçu.
 
-La miniature du clip, `images/miniature-scatholique.jpg` (1365 × 768, bandes
-noires d’origine conservées, sans recadrage), arrive aussi avec l’étape du clip.
-Comme pour Chimaera, la page vidéo la déclare en `primary_image` (avec
-`primary_image_alt`) pour Open Graph et le JSON-LD, et `sitemap.xml` la reprend en
-`video:thumbnail_loc` et `image:loc`. Les paroles Genius (identifiant 14888486) sont
-inscrites dès le single dans `G` (`index.html`) et `LCM_G` (`putride-genius.js`) ;
-le clip n’entre dans `CLIPS` (`putride.js`) qu’à 18 h 30. Un `data-g="Scatholique"`
-ou un `data-t="Scatholique"` suffit à les afficher. `_outils/paroles.py` garde le
-titre sous embargo jusqu’au 6 janvier 2027 à minuit (Paris).
+La miniature du clip est `images/miniature-scatholique.jpg` (1365 × 768, bandes
+noires d’origine conservées, sans recadrage). Comme pour Chimaera, la page vidéo
+la déclare en `primary_image` (avec `primary_image_alt`) pour Open Graph et le
+JSON-LD, et `sitemap.xml` la reprend en `video:thumbnail_loc` et `image:loc`.
+Les paroles Genius (identifiant 14888486) sont inscrites dans `G` (`index.html`)
+et `LCM_G` (`putride-genius.js`), le clip dans `CLIPS` (`putride.js`) : un
+`data-g="Scatholique"` ou un `data-t="Scatholique"` suffit à les afficher.
+`_outils/paroles.py` garde le titre sous embargo jusqu’au 6 janvier 2027 à minuit
+(Paris).
 
 Un nouveau single reprend la présentation habituelle des titres : même gabarit
 discographique, lecteur Genius, bouton clip, page vidéo et liens entre ces pages.
