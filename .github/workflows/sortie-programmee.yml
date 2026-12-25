@@ -1,0 +1,227 @@
+name: Sortie programmée — Scatholique
+
+# Fusionne la branche de sortie dans main le 6 janvier 2027 à 18 h (Paris, 17 h UTC).
+# Les crons GitHub de ce dépôt partent avec 6 à 16 h de retard (mesuré en
+# novembre-décembre 2026) : ils sont semés toutes les 30 minutes pendant les
+# 23 heures précédentes. Le premier qui arrive moins de 5 h avant l'heure attend,
+# prépare la fusion 5 minutes avant et la pousse à l'heure exacte. Les suivants
+# trouvent la sortie en ligne et s'arrêtent ; si aucun n'arrive à temps, le premier
+# arrivé après l'heure publie aussitôt.
+# Chaque push sur main ou sur la branche vérifie la fusion sans rien publier.
+
+on:
+  schedule:
+    - cron: "7,37 18-23 5 1 *"
+    - cron: "7,37 0-16 6 1 *"
+  push:
+    branches: [main, sortie-scatholique]
+  workflow_dispatch:
+    inputs:
+      verification:
+        description: "Vérifier la fusion et reconstruire main sans publier la sortie"
+        type: boolean
+        default: true
+
+permissions:
+  actions: read
+  contents: write
+  pages: write
+
+concurrency:
+  group: sortie-programmee-${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.verification)) && 'publication' || 'verification' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+env:
+  BRANCHE: sortie-scatholique
+  CIBLE: "2027-01-06T17:00:00Z"
+  LIMITE: "6 janvier 2027 à 18 h (Paris)"
+  PAGE: https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    # Attente (5 h au plus) + préparation + build Pages, sous la limite de 6 h d'un job.
+    timeout-minutes: 345
+    steps:
+      - name: Contrôler la date et le mode
+        id: mode
+        env:
+          EVENT: ${{ github.event_name }}
+          VERIFICATION: ${{ github.event_name == 'workflow_dispatch' && inputs.verification }}
+        run: |
+          cible=$(date -u -d "$CIBLE" +%s)
+          maintenant=$(date -u +%s)
+          if [ "$EVENT" = "push" ] || [ "$VERIFICATION" = "true" ]; then
+            echo "valeur=verification" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Publier depuis main."; exit 1
+          fi
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$maintenant" -gt $((cible + 2 * 86400)) ]; then
+              echo "::notice::Sortie passée : déclenchement ignoré."
+              echo "valeur=ignore" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            if [ "$maintenant" -lt $((cible - 5 * 3600)) ]; then
+              echo "::notice::Trop tôt pour attendre ici : un déclenchement suivant prendra le relais."
+              echo "valeur=ignore" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          elif [ "$maintenant" -lt "$cible" ]; then
+            echo "::error::Publication interdite avant le $LIMITE."; exit 1
+          fi
+          depart=$((cible - 300))
+          if [ "$maintenant" -lt "$depart" ]; then
+            echo "Préparation à $(date -u -d "@$depart" '+%F %T') UTC."
+            sleep $((depart - maintenant))
+          fi
+          echo "valeur=publication" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.mode.outputs.valeur != 'ignore'
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Vérifier si la sortie est déjà dans main
+        if: steps.mode.outputs.valeur != 'ignore'
+        id: etat
+        env:
+          MODE: ${{ steps.mode.outputs.valeur }}
+        run: |
+          en_ligne() {
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "$PAGE?controle=$(date +%s)")" = "200" ]
+          }
+          if ! git fetch origin "$BRANCHE"; then
+            if [ "$MODE" = "verification" ] || en_ligne; then
+              echo "::notice::Branche $BRANCHE absente : rien à fusionner."
+              echo "deja=oui" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "::error::Branche $BRANCHE introuvable."; exit 1
+          fi
+          if git merge-base --is-ancestor "origin/$BRANCHE" HEAD; then
+            if [ "$MODE" = "verification" ] || en_ligne; then
+              echo "::notice::La sortie est déjà dans main."
+              echo "deja=oui" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Préparer la fusion sans la publier
+        if: steps.mode.outputs.valeur != 'ignore' && steps.etat.outputs.deja != 'oui'
+        id: fusion
+        run: |
+          echo "main=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-edit "origin/$BRANCHE"; then
+            echo "::error::Conflit entre main et $BRANCHE : fusionner main dans la branche, puis pousser."
+            exit 1
+          fi
+          {
+            echo "sortie=$(git rev-parse HEAD)"
+            echo "branche=$(git rev-parse "origin/$BRANCHE")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Tester et construire le candidat
+        if: steps.mode.outputs.valeur != 'ignore' && steps.etat.outputs.deja != 'oui'
+        run: |
+          python3 -m unittest discover -s _outils -p 'test_*seo.py'
+          python3 -m unittest discover -s _outils -p test_oracle.py
+          docker run \
+            -v ${{ github.workspace }}:/srv/jekyll -v ${{ github.workspace }}/_site:/srv/jekyll/_site \
+            jekyll/builder:latest /bin/bash -c "chmod -R 777 /srv/jekyll && jekyll build --future"
+
+      - name: Vérifier les pages rendues
+        if: steps.mode.outputs.valeur != 'ignore' && steps.etat.outputs.deja != 'oui'
+        env:
+          MODE: ${{ steps.mode.outputs.valeur }}
+        run: |
+          page="_site/${PAGE#https://lacreaturedumarais.fr/}index.html"
+          if [ ! -f "$page" ]; then
+            echo "::error::$page manque au rendu fusionné."; exit 1
+          fi
+          if [ "$MODE" = "verification" ]; then
+            python3 _outils/controle_seo.py _site --as-of "${CIBLE%%T*}"
+          else
+            python3 _outils/controle_seo.py _site
+          fi
+          {
+            echo "Mode : $MODE"
+            echo "Main : ${{ steps.fusion.outputs.main }}"
+            echo "Candidat : ${{ steps.fusion.outputs.sortie }}"
+            echo "Branche : ${{ steps.fusion.outputs.branche }}"
+            echo "Run : https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > _site/verification-sortie.txt
+
+      - name: Conserver le rendu vérifié
+        if: steps.mode.outputs.valeur != 'ignore' && steps.etat.outputs.deja != 'oui'
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-${{ env.BRANCHE }}
+          retention-days: ${{ github.event_name == 'push' && 7 || 30 }}
+          path: |
+            _site/**/*.html
+            _site/sitemap.xml
+            _site/robots.txt
+            _site/flux.xml
+            _site/images/scatholique-*.webp
+            _site/images/miniature-scatholique.jpg
+            _site/verification-sortie.txt
+
+      - name: Publier la fusion à l'heure exacte
+        if: steps.mode.outputs.valeur == 'publication' && steps.etat.outputs.deja != 'oui'
+        id: publication
+        run: |
+          cible=$(date -u -d "$CIBLE" +%s)
+          maintenant=$(date -u +%s)
+          if [ "$maintenant" -lt "$cible" ]; then
+            sleep $((cible - maintenant))
+          fi
+          for _ in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            # main a avancé pendant la préparation : reprendre ses nouveaux commits.
+            git fetch origin main
+            if ! git merge --no-edit origin/main; then
+              echo "::error::main a changé et entre en conflit avec la sortie."; exit 1
+            fi
+          done
+          echo "::error::Impossible de pousser la sortie dans main."; exit 1
+
+      # Un push fait avec GITHUB_TOKEN ne déclenche pas de build Pages :
+      # on le demande explicitement, même si une tentative précédente a déjà fusionné.
+      # Une vérification lancée à la main reconstruit seulement main (sans la sortie).
+      - name: Demander le build GitHub Pages
+        if: >-
+          steps.etat.outputs.deja != 'oui' && (steps.mode.outputs.valeur == 'publication'
+          || (steps.mode.outputs.valeur == 'verification' && github.event_name == 'workflow_dispatch'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.mode.outputs.valeur == 'verification' && steps.fusion.outputs.main || steps.publication.outputs.sha }}
+        run: |
+          api="repos/${{ github.repository }}"
+          precedent=$(gh api "$api/actions/runs?head_sha=$SHA&per_page=10" \
+            --jq '[.workflow_runs[] | select(.path == "dynamic/pages/pages-build-deployment") | .id] | max // 0')
+          gh api -X POST "$api/pages/builds"
+          run=""
+          for _ in $(seq 1 40); do
+            sleep 30
+            if [ -z "$run" ]; then
+              run=$(gh api "$api/actions/runs?head_sha=$SHA&per_page=10" \
+                --jq ".workflow_runs | map(select(.path == \"dynamic/pages/pages-build-deployment\" and .head_sha == \"$SHA\" and .id > $precedent)) | sort_by(.id) | last | .id // empty")
+              [ -z "$run" ] && continue
+            fi
+            # /pages/builds/latest peut décrire un ancien build annulé du même SHA.
+            # Suivre le nouveau workflow, qui inclut le déploiement, et pas ce statut.
+            etat=$(gh api "$api/actions/runs/$run" --jq '.status + " " + (.conclusion // "")')
+            echo "Pages $run : $etat"
+            if [ "$etat" = "completed success" ]; then
+              echo "Pages : $SHA déployé avec GITHUB_TOKEN. https://github.com/${{ github.repository }}/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$etat" == completed* ]]; then
+              echo "::error::Le workflow Pages $run a échoué : $etat"; exit 1
+            fi
+          done
+          echo "::error::Le build Pages attendu n'a pas terminé dans le délai."
+          exit 1
