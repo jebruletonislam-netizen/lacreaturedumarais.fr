@@ -686,46 +686,56 @@ présentation particulière dans la discographie. Les liens et lecteurs restent 
 la branche datée jusqu'à leur publication.
 
 Une sortie datée se prépare sur une branche dédiée (par exemple
-`sortie-monsieur-clerge`) : pages, galeries, sitemap (avec `lastmod` à la date de
-sortie) et `llms.txt`. Le workflow `.github/workflows/sortie-monsieur-clerge.yml`
-prépare la fusion, construit le site et vérifie son SEO avant de pousser dans
-`main`. Deux étapes sont prévues, y compris lors d'un lancement manuel :
+`sortie-scatholique`) : pages, galeries, sitemap (avec `lastmod` à la date de
+sortie) et `llms.txt`. Le workflow `.github/workflows/sortie-programmee.yml`
+fusionne cette branche dans `main` à l'heure prévue, après avoir testé, construit
+et contrôlé le site. Sortie programmée : « Scatholique » (branche
+`sortie-scatholique`), le **6 janvier 2027 à 18 h (Paris, 17 h UTC)**. La branche
+doit être poussée sur GitHub : son contenu y est donc visible avant la date, car
+le dépôt est public. Pour la sortie suivante, remplacer dans le workflow les
+variables `BRANCHE`, `CIBLE`, `LIMITE` et `PAGE`, les crons, la branche suivie par
+`push`, le nom et les photos de l'artefact.
 
-- **Annonce** : branche `annonce-monsieur-clerge`, publiée par anticipation le
-  **22 novembre 2026** sur demande ; horaire prévu initialement : 23 novembre à
-  15 h (Paris, 14 h UTC). Pochette et texte court seulement, sans paroles ni galerie.
-- **Sortie** : branche `sortie-monsieur-clerge`, le **30 novembre 2026 à 18 h 30
-  (Paris, 17 h 30 UTC)**. Clip, paroles Genius, description complète et photos.
+Les crons GitHub de ce dépôt partent avec 6 à 16 h de retard (mesures de novembre
+et décembre 2026). Celui de « Monsieur Clergé », prévu le 30 novembre à 17 h UTC,
+est parti le lendemain à 7 h 30 : la sortie avait dû être lancée à la main. Le
+workflow sème donc un déclenchement toutes les 30 minutes pendant les 23 heures
+qui précèdent la sortie :
 
-La sortie reste interdite avant son heure cible. Sur demande expresse, l'annonce
-peut être publiée plus tôt depuis Actions avec `publication_anticipee = true` ;
-cette option est refusée pour la sortie. Les crons démarrent trente minutes en
-avance et attendent ; chaque étape dispose d'un second passage vingt minutes après
-l'heure cible. GitHub peut retarder les tâches et le build Pages prend du temps :
-ces horaires ne garantissent pas une visibilité à la seconde près.
+- un déclenchement arrivé plus de 5 h avant l'heure s'arrête aussitôt, car un job
+  GitHub dure au plus 6 h ;
+- le premier arrivé moins de 5 h avant attend, prépare la fusion 5 minutes avant
+  l'heure, la pousse dans `main` à l'heure exacte, puis demande le build Pages ;
+- les suivants attendent leur tour, et GitHub annule ceux qui s'accumulent : des
+  runs « Cancelled » sont donc normaux. Ceux qui s'exécutent après la publication
+  trouvent la page de sortie en ligne et s'arrêtent ;
+- si aucun déclenchement n'arrive à temps, le premier arrivé après l'heure publie
+  aussitôt. Deux jours après la sortie, les crons (annuels) sont ignorés.
 
-Depuis Actions, choisir **etape = annonce** ou **etape = sortie** sur `main`, avec **verification = true**
-(valeur par défaut) pour répéter la fusion et le build **sans pousser la sortie**.
-Le contrôle SEO emploie explicitement `--as-of` avec la date de l'étape pour cette simulation ;
-sans cette option, il continue à refuser les dates futures. Le rendu HTML, les
-photos et les SHA contrôlés sont conservés dans l'artefact
-`verification-annonce-monsieur-clerge` ou `verification-sortie-monsieur-clerge` pendant 30 jours.
+Chaque push sur `main` ou sur la branche de sortie lance une vérification : fusion,
+tests, build Jekyll et contrôle SEO avec `--as-of` à la date de sortie, sans rien
+publier. Un échec signale le plus souvent un conflit : fusionner `main` dans la
+branche, résoudre, puis pousser les deux avant la date. Le rendu HTML, les photos
+et les SHA contrôlés sont conservés dans l'artefact `verification-sortie-scatholique`
+(7 jours après un push, 30 jours après un lancement manuel). Une fois la branche
+fusionnée ou supprimée, ces vérifications s'arrêtent d'elles-mêmes.
 
-Les deux modes demandent ensuite un vrai build de **main** par l'API Pages avec
-`GITHUB_TOKEN` et le droit `pages: write`, puis suivent le **nouveau** workflow
-`pages build and deployment` jusqu'à son succès, pour le SHA attendu
-(`actions: read`). Le statut de `/pages/builds/latest` n'est pas utilisé : il peut
-rester sur un ancien build annulé du même SHA. Aucun secret `PAGES_TOKEN` n'est
-nécessaire. La vérification reconstruit uniquement le site déjà public.
-La publication peut être relancée avec **verification = false** après l'heure
-prévue : même si la branche est déjà fusionnée, la demande Pages est réessayée.
-Une branche introuvable, un conflit, un refus API ou un build échoué fait échouer
-le workflow au lieu de signaler un faux succès.
+Depuis Actions, « Sortie programmée — Scatholique » avec **verification = true**
+(valeur par défaut) répète la vérification et reconstruit aussi `main` en ligne
+pour tester l'accès à Pages. Avec **verification = false**, le workflow publie,
+mais seulement après l'heure prévue : cela sert à relancer une publication ou un
+build Pages en échec, même si la branche est déjà fusionnée.
 
-- Si `main` avance avant la date, relancer la vérification ; en cas de conflit,
-  fusionner `main` dans la branche de sortie et résoudre le conflit avant la date.
-- Intégrer aussi la branche d'annonce dans la branche de sortie : le 30, la brève
-  du 23 reste dans les archives, mais son encart promotionnel disparaît de l'accueil.
-- La branche ne régénère pas `oracle-putride.json` : le corpus se régénère sur
-  `main` après la sortie. Régénérer alors les corpus, incrémenter les versions
-  concernées et synchroniser ; le Worker relit la révision publiée.
+La publication demande un vrai build de **main** par l'API Pages avec `GITHUB_TOKEN`
+et le droit `pages: write` (un push fait avec `GITHUB_TOKEN` ne déclenche pas Pages),
+puis suit le **nouveau** workflow `pages build and deployment` jusqu'à son succès,
+pour le SHA attendu (`actions: read`). Le statut de `/pages/builds/latest` n'est pas
+utilisé : il peut rester sur un ancien build annulé du même SHA. Aucun secret
+`PAGES_TOKEN` n'est nécessaire. Une branche introuvable, un conflit, un refus API ou
+un build échoué fait échouer le workflow au lieu de signaler un faux succès. Pour
+« Monsieur Clergé », fusion, tests et build ont pris 34 secondes, puis Pages
+95 secondes.
+
+La branche ne régénère pas `oracle-putride.json` : le corpus se régénère sur `main`
+après la sortie. Régénérer alors les corpus, incrémenter les versions concernées et
+synchroniser ; le Worker relit la révision publiée.
