@@ -57,7 +57,7 @@
   Object.keys(DETOURS).forEach(function(k){var d=DETOURS[k];DETOURS[k]=Object.assign({},NIV[d.niveau],{libre:true,dessin:souterrain,portes:[],fond:[7,6,13]},d);});
   var TRACES={
     villon:{u:-1.08,v:1.56,w:.3,h:.24,marque:'',titre:'Le gobelet du gueux',texte:'Les neiges ont fondu. Au fond du gobelet, pas un sou. Villon aurait pu boire ici ; les gens respectables n’y laisseraient pas traîner leur nom.'},
-    huysmans:{u:0,v:1.66,w:.28,h:.2,marque:'EN ROUTE',titre:'Le livre noir',texte:'Le livre sent l’encens et le linge humide. Sur la tranche : Huysmans, En route. Entre deux pages, un signet descend beaucoup plus bas que prévu.'},
+    bosquet:{u:0,v:1.66,w:.28,h:.2,marque:'',titre:'La Normandie romanesque et merveilleuse',texte:'Un gros volume de 1845, gonflé par l’humidité. Amélie Bosquet y a rassemblé les fées, les lutins, les loups-garous et les revenants de la province.',livre:true},
     pot:{u:0,v:1.37,w:.31,h:.25,marque:'ROUEN',titre:'Le pot de chambre',texte:'Les cent clochers tiennent dans une cuvette. Le pot de chambre de la Normandie n’a jamais eu besoin de choisir entre la gloire et la vidange.'},
     gaalor:{u:-1.08,v:1.44,w:.27,h:.19,marque:'GAALOR',titre:'La conduite ancienne',texte:'L’eau a poli le fond, pas les angles. Sur la pierre : Gaalor. Plus loin, une trace rouge quitte la rigole et grimpe au mur. Le fontainier n’avait pas prévu tous les usagers.'},
     fontaines:{u:-.5,v:1.98,w:.39,h:.24,marque:'LE LIEUR',titre:'Le livre enchaîné',texte:'Gaalor, Carville, Yonville. Trois noms parcourent le rouleau de Jacques Le Lieur, retenu par sa chaîne. Une conduite sans nom a été ajoutée dans la marge : elle disparaît sous un baptistère.'},
@@ -66,7 +66,7 @@
     billet:{u:.55,v:.88,w:.27,h:.23,marque:'NOËL 2025',titre:'Le billet taché',texte:'« Demain : messe de l’horreur. » Le billet a pris le sang chaud. Les bouteilles se tiennent mieux que l’assistance au sermon d’Éphébus.'},
     sonnette:{u:.44,v:.87,w:.22,h:.22,marque:'',titre:'Le passage du père Kitz-Latouch',texte:'Deux traces fines et une plus large. Un grelot tinte derrière la grille. Le père Kitz-Latouch n’a pas besoin d’une grande avenue pour faire son cirque.'}
   };
-  NIV[0].trace='villon';NIV[1].trace='huysmans';NIV[2].trace='pot';
+  NIV[0].trace='villon';NIV[1].trace='bosquet';NIV[2].trace='pot';
 
   /* ---------- le cadre : unité S, sol de la façade gy, point de fuite (cx, vy) ---------- */
   var W,H,dpr,P={};
@@ -437,7 +437,7 @@
     var o=TRACES[nv.trace];if(!o||nv.trace==='charon'||nv.trace==='sonnette')return;
     var u=o.u,v=o.v;
     c.save();c.fillStyle='#85806b';c.strokeStyle='#323f3c';c.lineWidth=2;
-    if(nv.trace==='huysmans'||nv.trace==='fontaines'||nv.trace==='billet'){
+    if(nv.trace==='bosquet'||nv.trace==='fontaines'||nv.trace==='billet'){
       c.translate(X(u),Y(v));c.rotate(-.15);c.fillRect(-o.w*P.S/2,-o.h*P.S/2,o.w*P.S,o.h*P.S);
       c.strokeRect(-o.w*P.S/2,-o.h*P.S/2,o.w*P.S,o.h*P.S);
     }else{
@@ -798,7 +798,7 @@
     var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
     if(anim){var a=anim,u=clamp((now-a.t0)/(a.D*1000),0,1);a.f(u);if(u>=1&&anim===a){anim=null;if(a.fin)a.fin();}}
     ['g','d'].forEach(function(k){etat.survol[k]+=(etat.cible[k]-etat.survol[k])*Math.min(1,dt*8);});
-    dessine(T,dt);
+    if(!livreOuvert())dessine(T,dt);
     ambiance();
     requestAnimationFrame(boucle);
   }
@@ -827,7 +827,9 @@
     });
   }
   function visite(nom){etat.origine=etat.lieu;etat.lieu='detour';etat.detour=nom;}
-  function interaction(){return ui.lecture.open||!!document.querySelector('#cn-oracle:not([hidden])');}
+  /* la liseuse (livre.js) recouvre tout l'écran : le décor s'arrête tant qu'elle est ouverte */
+  function livreOuvert(){var l=document.getElementById('dd-livre');return !!(l&&l.open);}
+  function interaction(){return ui.lecture.open||livreOuvert()||!!document.querySelector('#cn-oracle:not([hidden])');}
   function choix(dir){
     if(occupe||interaction()||(etat.lieu!=='carrefour'&&etat.lieu!=='caves'))return;
     var d=vue().portes[dir==='g'?0:1];
@@ -896,7 +898,7 @@
     ui.ver.hidden=!(l==='detour'&&etat.detour==='baptistere');
     ui.ver.disabled=ui.relique.disabled=ui.annexe.disabled=occupe;
     ui.relique.hidden=!nv.trace||l==='porte'||l==='impasse';
-    if(nv.trace)ui.relique.setAttribute('aria-label','Examiner : '+TRACES[nv.trace].titre);
+    if(nv.trace)ui.relique.setAttribute('aria-label',(TRACES[nv.trace].livre?'Lire : ':'Examiner : ')+TRACES[nv.trace].titre);
     ui.g.setAttribute('aria-disabled',occupe?'true':'false');ui.d.setAttribute('aria-disabled',occupe?'true':'false');
     ui.porte.hidden=ui.lettresBox.hidden=l!=='porte';
     ui.retour.hidden=!(l==='impasse'||l==='porte'||l==='caves'||l==='detour');
@@ -1019,11 +1021,23 @@
       });
     }catch(e){console.warn('Le dédale : sonnette indisponible.',e);ui.erreur.textContent='La sonnette est momentanément muette.';}
   }
-  ui.relique.addEventListener('click',function(){
-    if(occupe||interaction())return;
-    var o=TRACES[vue().trace];if(!o)return;
+  function montreTrace(o){
     ui.titre.textContent=o.titre;ui.texte.textContent=o.texte;ui.erreur.textContent='';
     ui.ecouter.hidden=etat.detour!=='collecteur';ui.lecture.showModal();
+  }
+  var ouvreLivre=false;
+  ui.relique.addEventListener('click',function(){
+    if(occupe||interaction()||ouvreLivre)return;
+    var o=TRACES[vue().trace];if(!o)return;
+    if(o.livre){
+      ouvreLivre=true;
+      import('/livre.js?v=1').then(function(m){return m.ouvre({retour:ui.relique});}).catch(function(e){
+        console.warn('Le dédale : le livre ne s’ouvre pas.',e);
+        if(!interaction()){montreTrace(o);ui.erreur.textContent='Les pages sont collées par l’humidité. Réessayez plus tard.';}
+      }).then(function(){ouvreLivre=false;});
+      return;
+    }
+    montreTrace(o);
     if(etat.detour==='kitz')sonnette();
   });
   document.getElementById('dd-trace-fermer').addEventListener('click',function(){ui.lecture.close();});
@@ -1054,7 +1068,7 @@
     PB.giclee(function(){ui.inp.disabled=btn.disabled=false;ui.inp.focus();});
   });
   /* retour par l'historique depuis les cachots ou le Mode Putride : on repart de la plaque */
-  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';etat.detour='';etat.origine='';if(window.Coins)Coins.ferme();if(ui.lecture.open)ui.lecture.close();porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);if(amb.pret&&!amb.muet&&!document.hidden)son.resume().catch(function(){});if(!attente)arrive();}});
+  window.addEventListener('pageshow',function(e){if(e.persisted){anim=null;etat.lieu='carrefour';etat.n=0;etat.chemin='';etat.cave='';etat.detour='';etat.origine='';if(window.Coins)Coins.ferme();if(ui.lecture.open)ui.lecture.close();if(livreOuvert())document.getElementById('dd-livre').close();porteOuverte=0;ui.inp.disabled=ui.porte.querySelector('button').disabled=false;ui.inp.value='';lettres([]);if(amb.pret&&!amb.muet&&!document.hidden)son.resume().catch(function(){});if(!attente)arrive();}});
 
   var att;
   window.addEventListener('resize',function(){clearTimeout(att);att=setTimeout(cadre,60);});
@@ -1069,7 +1083,7 @@
   }
   /* réseau très lent : on descend avec le canvas, la 3D prendra le relais si elle finit par arriver */
   var patience=setTimeout(function(){if(attente){body.dataset.renderer='canvas';place();demarre();}},15000);
-  import('/dedale-3d.js?v=3').then(function(m){
+  import('/dedale-3d.js?v=4').then(function(m){
     clearTimeout(patience);
     monde=m.cree(document.getElementById('dd-world'),calme);mondeActif=true;body.dataset.renderer='webgl';place();demarre();
   }).catch(function(e){clearTimeout(patience);repli3d(e);});
