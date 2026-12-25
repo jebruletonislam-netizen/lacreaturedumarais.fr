@@ -345,7 +345,7 @@ chaque campagne utilisant ce document : `modern` ajoute un second titre, une ic�
 et de grandes marges autour du cadre. Ne pas changer le modèle des confirmations
 d'inscription. Le document fournit son fond noir, son viewport et un cadre de
 640 px maximum, sans marge extérieure sur mobile. Le texte de présentation conserve
-les trois paragraphes validés par l'auteur. Le texte utilise Religath et ses ligatures,
+les paragraphes validés par l'auteur (trois pour Monsieur Clergé, deux pour Scatholique). Le texte utilise Religath et ses ligatures,
 comme le site ; Cinzel, également prévu sur le site, prend le relais si Religath
 échoue. Sans polices distantes, la pile locale est Trajan Pro, Palatino Linotype,
 Book Antiqua, Palatino, Georgia, Times New Roman, puis `serif`, selon disponibilité.
