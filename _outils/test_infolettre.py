@@ -8,7 +8,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-MODELE = Path(__file__).resolve().parent / 'infolettre' / 'monsieur-clerge.html'
+MODELES = Path(__file__).resolve().parent / 'infolettre'
+RACINE = MODELES.parents[1]
 SITE = 'https://lacreaturedumarais.fr'
 
 
@@ -40,9 +41,17 @@ class Lettre(HTMLParser):
 
 
 class Infolettre(unittest.TestCase):
+    modele = 'monsieur-clerge'
+    actions = (
+        SITE + '/discographie/monsieur-clerge/',
+        SITE + '/nouvelles/monsieur-clerge-troisieme-single-d-in-odium-fidei/',
+        SITE + '/video/clip-monsieur-clerge/',
+        'https://www.youtube.com/watch?v=riifgy4VB2A',
+    )
+
     @classmethod
     def setUpClass(cls):
-        cls.texte = MODELE.read_text(encoding='utf-8')
+        cls.texte = (MODELES / f'{cls.modele}.html').read_text(encoding='utf-8')
         cls.lettre = Lettre(cls.texte)
 
     def test_document_autonome_avec_desinscription(self):
@@ -63,10 +72,7 @@ class Infolettre(unittest.TestCase):
         }
         for url in (
             SITE + '/',
-            SITE + '/discographie/monsieur-clerge/',
-            SITE + '/nouvelles/monsieur-clerge-troisieme-single-d-in-odium-fidei/',
-            SITE + '/video/clip-monsieur-clerge/',
-            'https://www.youtube.com/watch?v=riifgy4VB2A',
+            *self.actions,
             'https://www.instagram.com/lacreaturedumarais/',
         ):
             self.assertIn(url, liens_texte, f'Action manquante : {url}')
@@ -90,10 +96,29 @@ class Infolettre(unittest.TestCase):
                 self.assertTrue(image.get('width'))
 
 
+class InfolettreScatholique(Infolettre):
+    modele = 'scatholique'
+    actions = (
+        SITE + '/discographie/scatholique/',
+        SITE + '/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/',
+        SITE + '/nouvelles/scatholique-le-clip-est-sorti/',
+        'https://www.youtube.com/watch?v=G2_LxYg9ugc',
+    )
+
+
 @unittest.skipUnless(os.environ.get('INFOLETTRE_RENDU'), 'INFOLETTRE_RENDU non defini')
 class RenduInfolettre(unittest.TestCase):
+    modele = 'monsieur-clerge'
+    images = {
+        '{{POCHETTE}}': '/images/pochette-monsieur-clerge.jpg',
+        '{{CLIP}}': '/images/infolettre/monsieur-clerge-clip.jpg',
+    }
+
     @classmethod
     def setUpClass(cls):
+        absentes = [i for i in cls.images.values() if not (RACINE / i.lstrip('/')).is_file()]
+        if absentes:
+            raise unittest.SkipTest('Images publiees avec la sortie : ' + ', '.join(absentes))
         from playwright.sync_api import sync_playwright
         cls.playwright = sync_playwright().start()
         moteur = os.environ.get('INFOLETTRE_MOTEUR', 'chromium')
@@ -101,9 +126,9 @@ class RenduInfolettre(unittest.TestCase):
             cls.playwright.chromium.launch(channel='msedge')
             if moteur == 'chromium' else cls.playwright.webkit.launch()
         )
-        cls.html = MODELE.read_text(encoding='utf-8').replace(
-            '{{POCHETTE}}', SITE + '/images/pochette-monsieur-clerge.jpg'
-        ).replace('{{CLIP}}', SITE + '/images/infolettre/monsieur-clerge-clip.jpg')
+        cls.html = (MODELES / f'{cls.modele}.html').read_text(encoding='utf-8')
+        for variable, chemin in cls.images.items():
+            cls.html = cls.html.replace(variable, SITE + chemin)
 
     @classmethod
     def tearDownClass(cls):
@@ -115,7 +140,7 @@ class RenduInfolettre(unittest.TestCase):
         page.route('https://fonts.googleapis.com/**', lambda route: route.abort())
 
         def fichier(route):
-            chemin = MODELE.parents[2] / urlsplit(route.request.url).path.lstrip('/')
+            chemin = RACINE / urlsplit(route.request.url).path.lstrip('/')
             if chemin.is_file():
                 route.fulfill(path=str(chemin))
             else:
@@ -279,6 +304,14 @@ class RenduInfolettre(unittest.TestCase):
                                 ligne / image.width, .8, 'Soulignement absent : ' + lien.inner_text()
                             )
                     page.close()
+
+
+class RenduInfolettreScatholique(RenduInfolettre):
+    modele = 'scatholique'
+    images = {
+        '{{POCHETTE}}': '/images/pochette-scatholique.jpg',
+        '{{CLIP}}': '/images/infolettre/scatholique-clip.jpg',
+    }
 
 
 if __name__ == '__main__':

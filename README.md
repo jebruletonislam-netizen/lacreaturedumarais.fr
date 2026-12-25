@@ -337,7 +337,8 @@ sur une page noindex). Lancer `python -m unittest discover -s _outils -p test_fl
 puis, après publication, la même commande avec `FLUX_URL=https://lacreaturedumarais.fr/flux.xml`.
 L'infolettre (`_includes/infolettre.html`, page Nouvelles) inscrit les adresses sur
 Buttondown (compte `lacreaturedumarais`, français, heure de Paris). Modèle de mail de
-sortie : `_outils/infolettre/monsieur-clerge.html` (document HTML complet, styles essentiels en ligne, sans ligne vide ;
+sortie : `_outils/infolettre/monsieur-clerge.html`, repris pour
+`_outils/infolettre/scatholique.html` (document HTML complet, styles essentiels en ligne, sans ligne vide ;
 remplacer `{{POCHETTE}}` et `{{CLIP}}` par des URL absolues du site et préfixer le corps
 par `<!-- buttondown-editor-mode: plaintext -->`). Affecter `template: "naked"` à
 chaque campagne utilisant ce document : `modern` ajoute un second titre, une icône
@@ -354,6 +355,14 @@ les boutons, puis Arial Narrow et Arial. Les déclarations de polices externes s
 masquées à Outlook classique par une condition `!mso` : son moteur Word peut ignorer
 la pile de repli lorsqu'il rencontre `@font-face`. Le titre en Religath et la signature du
 site sont aussi fournis en PNG, avec texte alternatif, pour conserver leur dessin.
+Chaque titre (`titre-<single>.png`, 1400 × 202 px, soit 700 × 101 à 2x) reproduit le
+h1 du site : Religath 49,94 px `#fc0` centré sur noir, soulignement de .06em décalé
+de .18em, halo `0 0 2.67px rgba(150,0,0,.55), 0 0 6.93px rgba(175,0,0,.45)`.
+La vignette du clip (`<single>-clip.jpg`, 1088 × 612) porte au centre un bouton
+lecture : anneau rouge de 64,5 à 70,5 px de rayon, disque noir à 75 %, triangle rouge.
+Celle de Scatholique vient de la miniature du clip et n'existe que sur
+`clip-scatholique` : elle paraît avec le clip, à 18 h 30. Sur `main`, les tests de
+rendu de ce mail sont donc ignorés faute d'image.
 Les PNG de `images/infolettre/` reprennent les visuels du projet : `blason-ppp-or.png`
 est le blason fourni par le propriétaire, isolé des fragments de texte voisins et
 centré sur fond noir ; la signature vient de `images/pied-titre.webp`, et l'icône
