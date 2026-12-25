@@ -669,8 +669,17 @@ Le clip sera publié sur https://youtu.be/G2_LxYg9ugc (identifiant
 les équivalents Scatholique des onze fichiers qui citent le clip de Monsieur
 Clergé, dont `youtube_id` de `video/clip-scatholique/`. Ne pas le publier avant
 la sortie. Une fois la vidéo publique, vérifier
-`https://img.youtube.com/vi/G2_LxYg9ugc/maxresdefault.jpg` : la page vidéo
-l’utilise pour Open Graph et le JSON-LD.
+`https://img.youtube.com/vi/G2_LxYg9ugc/maxresdefault.jpg` : les boutons de
+lecture l’affichent en aperçu.
+
+La miniature du clip est `images/miniature-scatholique.jpg` (1365 × 768, bandes
+noires d’origine conservées, sans recadrage). Comme pour Chimaera, la page vidéo
+la déclare en `primary_image` (avec `primary_image_alt`) pour Open Graph et le
+JSON-LD, et `sitemap.xml` la reprend en `video:thumbnail_loc` et `image:loc`.
+Les paroles Genius (identifiant 14888486) sont inscrites dans `G` (`index.html`)
+et `LCM_G` (`putride-genius.js`), le clip dans `CLIPS` (`putride.js`) : un
+`data-g="Scatholique"` ou un `data-t="Scatholique"` suffit à les afficher.
+`_outils/paroles.py` garde le titre sous embargo jusqu’au 6 janvier 2027 à 18 h.
 
 Un nouveau single reprend la présentation habituelle des titres : même gabarit
 discographique, lecteur Genius, bouton clip, page vidéo et liens entre ces pages.
