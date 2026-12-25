@@ -530,7 +530,8 @@
     'les-machines-infernales':'Le corps devient machine de souffrance. Premier laboratoire.',
     'miserables':'Une cour de gueux catholiques festoie dans un Moyen Âge 2.',
     'omerta434':'Un satyre, une errante, la nuit de Rouen : un conte noir.',
-    'monsieur-clerge':'Un sermon, une soutane, et quelque chose qui ne meurt pas.'
+    'monsieur-clerge':'Un sermon, une soutane, et quelque chose qui ne meurt pas.',
+    'scatholique':'Chassé de la paroisse, il revient prêcher depuis les égouts.'
   }:{
     'ces-beau-cela':'Tu fais des progrès Jean-Marie ! Neuf titres sous les cigales.',
     'chyren':'Le cercle catholique où tout est machination.',
@@ -1056,7 +1057,7 @@
   /* sorties annoncées : des amorces propres à leurs pages, et avant la date, une invitation sur le site normal */
   var SORTIES=[{page:/scatholique/,date:Date.parse('2027-01-06T17:00:00Z'),libelle:'LE 6 JANVIER · 18 H',
     avant:['Quand sort Scatholique ?'],
-    page_normal:['Que raconte Scatholique ?','Quel lien avec Monsieur Clergé ?'],
+    page_normal:['Que raconte Scatholique ?','Où écouter Scatholique ?','Quel lien avec Monsieur Clergé ?'],
     page_autre:['Que raconte Scatholique ?']},
     {page:/monsieur-clerge/,date:Date.parse('2026-11-30T17:30:00Z'),libelle:'LE 30 NOVEMBRE · 18 H 30',
     avant:['Que se passe-t-il le 30 novembre ?'],

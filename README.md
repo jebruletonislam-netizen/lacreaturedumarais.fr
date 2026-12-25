@@ -321,14 +321,14 @@ quand même son article dans Nouvelles (accueil compris), régénérer les corpu
 mettre au passé l'actualité des notes de coulisses. Sans IA, « Quoi de neuf ? »
 répond avec le premier article de `/nouvelles/`.
 
-### Compte à rebours, infolettre et flux RSS
+### Clip de sortie, infolettre et flux RSS
 
-Pour « Scatholique », `_includes/compte-a-rebours.html` affiche le décompte et le
-teaser Instagram dans les Nouvelles et l’annonce. L’accueil reprend la première
-actualité de `#news-list` ; « Dernier méfait » garde « Monsieur Clergé » jusqu’au
-6 janvier 2027 à 18 h (Paris), puis affiche `#mefait-scatholique` selon l’horloge
-du navigateur. À la publication du clip, remplacer ce relais par le bloc définitif
-avec les liens directs, retirer le décompte et actualiser la carte « À VENIR ».
+`_includes/clip-sortie.html` place le dernier clip publié (« Scatholique », sorti le
+6 janvier 2027 à 18 h, Paris) en tête des Nouvelles. L’accueil reprend la première
+actualité de `#news-list`, et « Dernier méfait » montre le bloc statique de
+« Scatholique ». Pour annoncer la sortie suivante, reprendre le décompte de
+l’ancien `_includes/compte-a-rebours.html` (historique Git), puis le retirer à la
+publication du clip.
 `flux.xml` (RSS 2.0, annoncé dans `<head>`) est généré par Jekyll : chaque article
 public de `nouvelles/` porte `flux_date: "AAAA-MM-JJTHH:MM:SS+01:00"` dans son front
 matter et entre seul dans le flux, du plus récent au plus ancien (pas de `flux_date`
@@ -657,18 +657,16 @@ ne sont pas des pages à forcer dans l'index.
 
 ## Sorties programmées
 
-Sur `sortie-scatholique`, la galerie est réservée à la nouvelle du 6 janvier
-2027 à 18 h (Paris), pas à l’annonce. Dans l’en-tête de la future nouvelle,
-indiquer `gallery: scatholique` et `clip_title: Scatholique`, puis placer
-`{% include clip-gallery.html %}` sous « Photos de tournage ». Pour ajouter des
-photos, poursuivre la numérotation dans `_data/clip_galleries.yml` sans `caption`
-et déposer les trois formats (`.png`, `.webp`, `.th.webp`) dans `images/`.
+La galerie de « Scatholique » est réservée à la nouvelle de sortie du 6 janvier
+2027 (`nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/`) : ni l’annonce
+ni la page du clip ne la reprennent. Son en-tête indique `gallery: scatholique`
+et `clip_title: Scatholique`, et `{% include clip-gallery.html %}` suit « Photos
+de tournage ». Pour ajouter des photos, poursuivre la numérotation dans
+`_data/clip_galleries.yml` sans `caption` et déposer les trois formats (`.png`,
+`.webp`, `.th.webp`) dans `images/`.
 
-Le clip sera publié sur https://youtu.be/G2_LxYg9ugc (identifiant
-`G2_LxYg9ugc`), encore privé le 25 décembre 2026. Il remplace `riifgy4VB2A` dans
-les équivalents Scatholique des onze fichiers qui citent le clip de Monsieur
-Clergé, dont `youtube_id` de `video/clip-scatholique/`. Ne pas le publier avant
-la sortie. Une fois la vidéo publique, vérifier
+Le clip est https://youtu.be/G2_LxYg9ugc (identifiant `G2_LxYg9ugc`, `youtube_id`
+de `video/clip-scatholique/`). Une fois la vidéo publique, vérifier
 `https://img.youtube.com/vi/G2_LxYg9ugc/maxresdefault.jpg` : les boutons de
 lecture l’affichent en aperçu.
 

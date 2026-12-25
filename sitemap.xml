@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-  <url><loc>https://lacreaturedumarais.fr/</loc><lastmod>2026-12-24</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/</loc><lastmod>2027-01-06</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/accueil-demonia.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/accueil-jb.webp</image:loc></image:image>
@@ -67,14 +67,49 @@
   <url><loc>https://lacreaturedumarais.fr/discographie/monsieur-clerge/</loc><lastmod>2026-11-30</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/discographie/in-odium-fidei/</loc><lastmod>2026-11-30</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/discographie/scatholique/</loc><lastmod>2027-01-06</lastmod>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/miniature-scatholique.jpg</image:loc></image:image>
+  </url>
+  <url><loc>https://lacreaturedumarais.fr/discographie/in-odium-fidei/</loc><lastmod>2027-01-06</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/odium-fidei.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-jubile.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-miserables.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/nouvelles/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://lacreaturedumarais.fr/nouvelles/scatholique-rendez-vous-le-6-janvier/</loc><lastmod>2026-12-24</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/nouvelles/</loc><lastmod>2027-01-06</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/</loc><lastmod>2027-01-06</lastmod>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/miniature-scatholique.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-01.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-02.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-03.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-04.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-05.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-06.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-07.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-08.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-09.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-10.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-11.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-12.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-13.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-14.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-15.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-16.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-17.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-18.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-19.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-20.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-21.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-22.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-23.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-24.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-25.webp</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/scatholique-26.webp</image:loc></image:image>
+  </url>
+  <url><loc>https://lacreaturedumarais.fr/nouvelles/scatholique-rendez-vous-le-6-janvier/</loc><lastmod>2027-01-06</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.webp</image:loc></image:image>
   </url>
   <url><loc>https://lacreaturedumarais.fr/nouvelles/monsieur-clerge-troisieme-single-d-in-odium-fidei/</loc><lastmod>2026-12-24</lastmod>
@@ -140,7 +175,17 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/SECTIONS/actu/poubelle.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/SECTIONS/actu/poubelle1.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/videos/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/videos/</loc><lastmod>2027-01-06</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/video/clip-scatholique/</loc><lastmod>2027-01-06</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://lacreaturedumarais.fr/images/miniature-scatholique.jpg</video:thumbnail_loc>
+      <video:title>Scatholique</video:title>
+      <video:description>Clip officiel de Scatholique, quatrième single d’In Odium Fidei : une procession nocturne dans Rouen, où le fidèle chassé de sa paroisse se venge en prédicateur des égouts.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/G2_LxYg9ugc</video:player_loc>
+      <video:publication_date>2027-01-06T18:00:00+01:00</video:publication_date>
+    </video:video>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/miniature-scatholique.jpg</image:loc></image:image>
+  </url>
   <url><loc>https://lacreaturedumarais.fr/video/clip-monsieur-clerge/</loc><lastmod>2026-11-30</lastmod>
     <video:video>
       <video:thumbnail_loc>https://img.youtube.com/vi/riifgy4VB2A/maxresdefault.jpg</video:thumbnail_loc>
@@ -298,8 +343,8 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/images/rigole.webp</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/rigole2.webp</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/faq/</loc><lastmod>2026-12-01</lastmod></url>
-  <url><loc>https://lacreaturedumarais.fr/presse/</loc><lastmod>2026-12-09</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/faq/</loc><lastmod>2027-01-06</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/presse/</loc><lastmod>2027-01-06</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-confiteor.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-omerta434-chyren.jpg</image:loc></image:image>
@@ -308,9 +353,10 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-jubile.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-miserables.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-monsieur-clerge.jpg</image:loc></image:image>
+    <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-scatholique.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/odium-fidei.jpg</image:loc></image:image>
   </url>
-  <url><loc>https://lacreaturedumarais.fr/en/press/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://lacreaturedumarais.fr/en/press/</loc><lastmod>2027-01-06</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/droits-d-utilisation/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/mentions-legales/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/contact/</loc><lastmod>2026-11-01</lastmod></url>
