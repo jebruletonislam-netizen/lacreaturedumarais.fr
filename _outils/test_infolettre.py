@@ -191,8 +191,11 @@ class RenduInfolettre(unittest.TestCase):
         }""")
 
     def contraste(self, element):
-        from PIL import Image
+        from PIL import Image, ImageChops
         image = Image.open(io.BytesIO(element.screenshot())).convert('RGB')
+        # Recadre sur le texte : une marge large autour d'un libelle court noierait ses lettres sous le 98e centile.
+        fond = Image.new('RGB', image.size, image.getpixel((0, 0)))
+        image = image.crop(ImageChops.difference(image, fond).getbbox() or (0, 0) + image.size)
         lumieres = []
         pixels = image.tobytes()
         for debut in range(0, len(pixels), 3):
