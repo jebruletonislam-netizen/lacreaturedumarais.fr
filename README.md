@@ -418,7 +418,9 @@ Ils utilisent Edge par défaut ; définir aussi `$env:INFOLETTRE_MOTEUR='webkit'
 pour WebKit (installer ce moteur avec `python -m playwright install webkit` s'il manque).
 Ils reproduisent la transformation observée, mesurent un contraste d'au moins
 4,5:1 (sur le libellé de chaque lien, sans la marge des boutons : arrondie au
-pixel, elle fausserait le fond mesuré), vérifient les pixels jaunes des libellés et de leur soulignement,
+pixel, elle fausserait le fond mesuré ; chaque capture est recadrée sur les pixels
+qui diffèrent du fond, sinon un bloc large autour d'un libellé court noierait ses
+lettres), vérifient les pixels jaunes des libellés et de leur soulignement,
 le fond noir, le dégradé bleu, les images et les débordements.
 Vérifier la couleur peinte, pas seulement `color`, car les modes
 de fusion modifient le rendu final. WebKit n'est pas
