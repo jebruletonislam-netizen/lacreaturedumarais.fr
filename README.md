@@ -324,11 +324,14 @@ répond avec le premier article de `/nouvelles/`.
 ### Compte à rebours, infolettre et flux RSS
 
 Pour « Scatholique », `_includes/compte-a-rebours.html` affiche le décompte et le
-teaser Instagram dans les Nouvelles et l’annonce. L’accueil reprend la première
+teaser Instagram dans les Nouvelles et l’annonce. Chaque paragraphe `data-fin` est
+une échéance : le décompte vise la prochaine (le single à minuit, puis le clip à
+18 h 30, heure de Paris) et disparaît après la dernière. L’accueil reprend la première
 actualité de `#news-list` ; « Dernier méfait » garde « Monsieur Clergé » jusqu’au
-6 janvier 2027 à 18 h (Paris), puis affiche `#mefait-scatholique` selon l’horloge
-du navigateur. À la publication du clip, remplacer ce relais par le bloc définitif
-avec les liens directs, retirer le décompte et actualiser la carte « À VENIR ».
+6 janvier 2027 à minuit (Paris), puis affiche `#mefait-scatholique` selon l’horloge
+du navigateur. Les deux étapes programmées (voir « Sorties programmées ») remplacent
+ce relais par le bloc définitif, actualisent la carte « À VENIR » et retirent le
+décompte à la sortie du clip.
 `flux.xml` (RSS 2.0, annoncé dans `<head>`) est généré par Jekyll : chaque article
 public de `nouvelles/` porte `flux_date: "AAAA-MM-JJTHH:MM:SS+01:00"` dans son front
 matter et entre seul dans le flux, du plus récent au plus ancien (pas de `flux_date`
@@ -663,22 +666,34 @@ Son statut de nouveauté se signale dans les actualités et la promotion, pas pa
 présentation particulière dans la discographie. Les liens et lecteurs restent sur
 la branche datée jusqu'à leur publication.
 
-Une sortie datée se prépare sur une branche dédiée (par exemple
-`sortie-scatholique`) : pages, galeries, sitemap (avec `lastmod` à la date de
-sortie) et `llms.txt`. Le workflow `.github/workflows/sortie-programmee.yml`
-fusionne cette branche dans `main` à l'heure prévue, après avoir testé, construit
-et contrôlé le site. Sortie programmée : « Scatholique » (branche
-`sortie-scatholique`), le **6 janvier 2027 à 18 h (Paris, 17 h UTC)**. La branche
-doit être poussée sur GitHub : son contenu y est donc visible avant la date, car
-le dépôt est public. Pour la sortie suivante, remplacer dans le workflow les
-variables `BRANCHE`, `CIBLE`, `LIMITE` et `PAGE`, les crons, la branche suivie par
-`push`, le nom et les photos de l'artefact.
+Une sortie datée se prépare sur une branche dédiée : pages, galeries, sitemap (avec
+`lastmod` à la date de sortie, heure de Paris) et `llms.txt`. Le workflow
+`.github/workflows/sortie-programmee.yml` fusionne la branche dans `main` à l'heure
+prévue, après avoir testé, construit et contrôlé le site. « Scatholique » sort en
+deux étapes, une entrée de la matrice chacune (`branche`, `cible`, `limite`, `page`,
+`absent`) :
+
+- **single**, branche `sortie-scatholique`, le **6 janvier 2027 à minuit (Paris,
+  5 janvier 23 h UTC)** : fiche, paroles, piste 4 d'*In Odium Fidei*, dernier
+  méfait, article de sortie. L'identifiant YouTube du clip (`absent`) ne doit
+  apparaître nulle part dans le rendu de cette étape ;
+- **clip**, branche `clip-scatholique`, construite sur la précédente, le **6 janvier
+  à 18 h 30 (Paris, 17 h 30 UTC)** : page et article du clip, photos de tournage,
+  vidéo dans la fiche, l'accueil, la discographie et la presse.
+
+Après chaque modification de `sortie-scatholique`, la fusionner dans
+`clip-scatholique` ; après chaque commit sur `main`, fusionner `main` dans les deux.
+Les branches doivent être poussées sur GitHub : leur contenu y est donc visible avant
+la date, car le dépôt est public. Pour une sortie suivante, adapter la matrice, les
+crons, les branches suivies par `push`, le nom et les photos de l'artefact.
 
 Les crons GitHub de ce dépôt partent avec 6 à 16 h de retard (mesures de novembre
 et décembre 2026). Celui de « Monsieur Clergé », prévu le 30 novembre à 17 h UTC,
 est parti le lendemain à 7 h 30 : la sortie avait dû être lancée à la main. Le
 workflow sème donc un déclenchement toutes les 30 minutes pendant les 23 heures
-qui précèdent la sortie :
+qui précèdent chaque étape (du 5 janvier 0 h 07 au 6 janvier 17 h 07 UTC). Chaque
+déclenchement traite les deux étapes l'une après l'autre, chacune avec sa propre
+fenêtre :
 
 - un déclenchement arrivé plus de 5 h avant l'heure s'arrête aussitôt, car un job
   GitHub dure au plus 6 h ;
@@ -686,19 +701,21 @@ qui précèdent la sortie :
   l'heure, la pousse dans `main` à l'heure exacte, puis demande le build Pages ;
 - les suivants attendent leur tour, et GitHub annule ceux qui s'accumulent : des
   runs « Cancelled » sont donc normaux. Ceux qui s'exécutent après la publication
-  trouvent la page de sortie en ligne et s'arrêtent ;
+  trouvent la page de l'étape en ligne et s'arrêtent ;
 - si aucun déclenchement n'arrive à temps, le premier arrivé après l'heure publie
   aussitôt. Deux jours après la sortie, les crons (annuels) sont ignorés.
 
-Chaque push sur `main` ou sur la branche de sortie lance une vérification : fusion,
-tests, build Jekyll et contrôle SEO avec `--as-of` à la date de sortie, sans rien
-publier. Un échec signale le plus souvent un conflit : fusionner `main` dans la
-branche, résoudre, puis pousser les deux avant la date. Le rendu HTML, les photos
-et les SHA contrôlés sont conservés dans l'artefact `verification-sortie-scatholique`
-(7 jours après un push, 30 jours après un lancement manuel). Une fois la branche
-fusionnée ou supprimée, ces vérifications s'arrêtent d'elles-mêmes.
+Chaque push sur `main` ou sur une des deux branches lance une vérification des deux
+étapes : fusion, tests, build Jekyll et contrôle SEO avec `--as-of` à la date de
+sortie (heure de Paris), sans rien publier. Un échec signale le plus souvent un
+conflit : fusionner `main` dans la branche, résoudre, puis pousser avant la date. Le
+rendu HTML, les photos et les SHA contrôlés sont conservés dans les artefacts
+`verification-single-scatholique` et `verification-clip-scatholique` (7 jours après
+un push, 30 jours après un lancement manuel). Une fois une branche fusionnée ou
+supprimée, sa vérification s'arrête d'elle-même.
 
-Depuis Actions, « Sortie programmée — Scatholique » avec **verification = true**
+Depuis Actions, « Sortie programmée — Scatholique », avec l'étape choisie et
+**verification = true**
 (valeur par défaut) répète la vérification et reconstruit aussi `main` en ligne
 pour tester l'accès à Pages. Avec **verification = false**, le workflow publie,
 mais seulement après l'heure prévue : cela sert à relancer une publication ou un
@@ -714,6 +731,8 @@ un build échoué fait échouer le workflow au lieu de signaler un faux succès.
 « Monsieur Clergé », fusion, tests et build ont pris 34 secondes, puis Pages
 95 secondes.
 
-La branche ne régénère pas `oracle-putride.json` : le corpus se régénère sur `main`
-après la sortie. Régénérer alors les corpus, incrémenter les versions concernées et
-synchroniser ; le Worker relit la révision publiée.
+Les branches ne touchent pas aux registres `oracle-*.json` (une seule ligne, donc
+en conflit à chaque régénération) : le workflow les régénère après chaque fusion,
+et un conflit limité à ces fichiers se règle de la même façon. Chaque branche
+incrémente en revanche la version des registres dans `coins.js` ; le Worker relit
+la révision publiée.

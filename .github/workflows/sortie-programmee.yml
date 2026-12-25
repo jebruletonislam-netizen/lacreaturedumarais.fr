@@ -1,24 +1,35 @@
 name: Sortie programmée — Scatholique
 
-# Fusionne la branche de sortie dans main le 6 janvier 2027 à 18 h (Paris, 17 h UTC).
+# Deux étapes, chacune fusionnée dans main à l'heure exacte :
+# - single : branche sortie-scatholique, le 6 janvier 2027 à minuit (Paris, 5 janvier 23 h UTC) ;
+# - clip : branche clip-scatholique (construite sur la précédente), le 6 janvier à 18 h 30
+#   (Paris, 17 h 30 UTC).
 # Les crons GitHub de ce dépôt partent avec 6 à 16 h de retard (mesuré en
 # novembre-décembre 2026) : ils sont semés toutes les 30 minutes pendant les
-# 23 heures précédentes. Le premier qui arrive moins de 5 h avant l'heure attend,
-# prépare la fusion 5 minutes avant et la pousse à l'heure exacte. Les suivants
-# trouvent la sortie en ligne et s'arrêtent ; si aucun n'arrive à temps, le premier
-# arrivé après l'heure publie aussitôt.
-# Chaque push sur main ou sur la branche vérifie la fusion sans rien publier.
+# 23 heures qui précèdent chaque étape. Pour chaque étape, le premier déclenchement
+# arrivé moins de 5 h avant l'heure attend, prépare la fusion 5 minutes avant et la
+# pousse à l'heure exacte. Les suivants trouvent l'étape en ligne et s'arrêtent ; si
+# aucun n'arrive à temps, le premier arrivé après l'heure publie aussitôt.
+# Chaque push sur main ou sur une des branches vérifie les deux fusions sans rien publier.
 
 on:
   schedule:
-    - cron: "7,37 18-23 5 1 *"
+    - cron: "7,37 * 5 1 *"
     - cron: "7,37 0-16 6 1 *"
+    - cron: "7 17 6 1 *"
   push:
-    branches: [main, sortie-scatholique]
+    branches: [main, sortie-scatholique, clip-scatholique]
   workflow_dispatch:
     inputs:
+      etape:
+        description: "Étape à vérifier ou publier"
+        type: choice
+        options:
+          - single
+          - clip
+        default: single
       verification:
-        description: "Vérifier la fusion et reconstruire main sans publier la sortie"
+        description: "Vérifier la fusion et reconstruire main sans publier l'étape"
         type: boolean
         default: true
 
@@ -31,26 +42,52 @@ concurrency:
   group: sortie-programmee-${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.verification)) && 'publication' || 'verification' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
-env:
-  BRANCHE: sortie-scatholique
-  CIBLE: "2027-01-06T17:00:00Z"
-  LIMITE: "6 janvier 2027 à 18 h (Paris)"
-  PAGE: https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/
-
 jobs:
   publier:
+    name: ${{ matrix.etape }}
     runs-on: ubuntu-latest
     # Attente (5 h au plus) + préparation + build Pages, sous la limite de 6 h d'un job.
     timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      # Une étape après l'autre : jamais deux pushs ni deux builds Pages simultanés.
+      max-parallel: 1
+      matrix:
+        include:
+          - etape: single
+            branche: sortie-scatholique
+            cible: "2027-01-05T23:00:00Z"
+            limite: "6 janvier 2027 à minuit (Paris)"
+            page: https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/
+            # Le clip reste privé jusqu'à 18 h 30 : son identifiant YouTube ne doit pas sortir avant.
+            absent: G2_LxYg9ugc
+          - etape: clip
+            branche: clip-scatholique
+            cible: "2027-01-06T17:30:00Z"
+            limite: "6 janvier 2027 à 18 h 30 (Paris)"
+            page: https://lacreaturedumarais.fr/nouvelles/scatholique-le-clip-est-sorti/
+            absent: ""
+    env:
+      ETAPE: ${{ matrix.etape }}
+      BRANCHE: ${{ matrix.branche }}
+      CIBLE: ${{ matrix.cible }}
+      LIMITE: ${{ matrix.limite }}
+      PAGE: ${{ matrix.page }}
+      ABSENT: ${{ matrix.absent }}
     steps:
       - name: Contrôler la date et le mode
         id: mode
         env:
           EVENT: ${{ github.event_name }}
+          CHOIX: ${{ inputs.etape }}
           VERIFICATION: ${{ github.event_name == 'workflow_dispatch' && inputs.verification }}
         run: |
           cible=$(date -u -d "$CIBLE" +%s)
           maintenant=$(date -u +%s)
+          if [ "$EVENT" = "workflow_dispatch" ] && [ "$CHOIX" != "$ETAPE" ]; then
+            echo "::notice::Étape $ETAPE non demandée."
+            echo "valeur=ignore" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$EVENT" = "push" ] || [ "$VERIFICATION" = "true" ]; then
             echo "valeur=verification" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -59,11 +96,11 @@ jobs:
           fi
           if [ "$EVENT" = "schedule" ]; then
             if [ "$maintenant" -gt $((cible + 2 * 86400)) ]; then
-              echo "::notice::Sortie passée : déclenchement ignoré."
+              echo "::notice::Étape $ETAPE passée : déclenchement ignoré."
               echo "valeur=ignore" >> "$GITHUB_OUTPUT"; exit 0
             fi
             if [ "$maintenant" -lt $((cible - 5 * 3600)) ]; then
-              echo "::notice::Trop tôt pour attendre ici : un déclenchement suivant prendra le relais."
+              echo "::notice::Trop tôt pour attendre l'étape $ETAPE ici : un déclenchement suivant prendra le relais."
               echo "valeur=ignore" >> "$GITHUB_OUTPUT"; exit 0
             fi
           elif [ "$maintenant" -lt "$cible" ]; then
@@ -82,7 +119,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Vérifier si la sortie est déjà dans main
+      - name: Vérifier si l'étape est déjà dans main
         if: steps.mode.outputs.valeur != 'ignore'
         id: etat
         env:
@@ -100,7 +137,7 @@ jobs:
           fi
           if git merge-base --is-ancestor "origin/$BRANCHE" HEAD; then
             if [ "$MODE" = "verification" ] || en_ligne; then
-              echo "::notice::La sortie est déjà dans main."
+              echo "::notice::L'étape $ETAPE est déjà dans main."
               echo "deja=oui" >> "$GITHUB_OUTPUT"
             fi
           fi
@@ -109,10 +146,30 @@ jobs:
         if: steps.mode.outputs.valeur != 'ignore' && steps.etat.outputs.deja != 'oui'
         id: fusion
         run: |
+          # Les registres du Ver (oracle-*.json, une seule ligne) se régénèrent après
+          # chaque fusion : un conflit limité à ces fichiers se règle ainsi.
+          cat > "$RUNNER_TEMP/fusion.sh" <<'FIN'
+          fusionner() {
+            if ! git merge --no-edit "$1"; then
+              [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ] || return 1
+              if git diff --name-only --diff-filter=U | grep -qvx 'oracle-\(putride\|cachot\)\.json'; then
+                git merge --abort; return 1
+              fi
+            fi
+            python3 _outils/oracle.py || return 1
+            git add oracle-putride.json oracle-cachot.json
+            if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
+              git commit -q --no-edit
+            elif ! git diff --cached --quiet; then
+              git commit -q -m "chore(oracle): régénérer les registres"
+            fi
+          }
+          FIN
+          . "$RUNNER_TEMP/fusion.sh"
           echo "main=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git merge --no-edit "origin/$BRANCHE"; then
+          if ! fusionner "origin/$BRANCHE"; then
             echo "::error::Conflit entre main et $BRANCHE : fusionner main dans la branche, puis pousser."
             exit 1
           fi
@@ -139,12 +196,13 @@ jobs:
           if [ ! -f "$page" ]; then
             echo "::error::$page manque au rendu fusionné."; exit 1
           fi
-          if [ "$MODE" = "verification" ]; then
-            python3 _outils/controle_seo.py _site --as-of "${CIBLE%%T*}"
-          else
-            python3 _outils/controle_seo.py _site
+          if [ -n "$ABSENT" ] && grep -rlF "$ABSENT" _site; then
+            echo "::error::« $ABSENT » apparaît avant son heure dans l'étape $ETAPE."; exit 1
           fi
+          # Les lastmod du sitemap suivent la date de Paris (le single sort à 23 h UTC).
+          python3 _outils/controle_seo.py _site --as-of "$(TZ=Europe/Paris date -d "$CIBLE" +%F)"
           {
+            echo "Étape : $ETAPE"
             echo "Mode : $MODE"
             echo "Main : ${{ steps.fusion.outputs.main }}"
             echo "Candidat : ${{ steps.fusion.outputs.sortie }}"
@@ -156,13 +214,14 @@ jobs:
         if: steps.mode.outputs.valeur != 'ignore' && steps.etat.outputs.deja != 'oui'
         uses: actions/upload-artifact@v4
         with:
-          name: verification-${{ env.BRANCHE }}
+          name: verification-${{ matrix.etape }}-scatholique
           retention-days: ${{ github.event_name == 'push' && 7 || 30 }}
           path: |
             _site/**/*.html
             _site/sitemap.xml
             _site/robots.txt
             _site/flux.xml
+            _site/llms.txt
             _site/images/scatholique-*.webp
             _site/images/miniature-scatholique.jpg
             _site/verification-sortie.txt
@@ -171,6 +230,7 @@ jobs:
         if: steps.mode.outputs.valeur == 'publication' && steps.etat.outputs.deja != 'oui'
         id: publication
         run: |
+          . "$RUNNER_TEMP/fusion.sh"
           cible=$(date -u -d "$CIBLE" +%s)
           maintenant=$(date -u +%s)
           if [ "$maintenant" -lt "$cible" ]; then
@@ -182,15 +242,15 @@ jobs:
             fi
             # main a avancé pendant la préparation : reprendre ses nouveaux commits.
             git fetch origin main
-            if ! git merge --no-edit origin/main; then
-              echo "::error::main a changé et entre en conflit avec la sortie."; exit 1
+            if ! fusionner origin/main; then
+              echo "::error::main a changé et entre en conflit avec l'étape $ETAPE."; exit 1
             fi
           done
-          echo "::error::Impossible de pousser la sortie dans main."; exit 1
+          echo "::error::Impossible de pousser l'étape $ETAPE dans main."; exit 1
 
       # Un push fait avec GITHUB_TOKEN ne déclenche pas de build Pages :
       # on le demande explicitement, même si une tentative précédente a déjà fusionné.
-      # Une vérification lancée à la main reconstruit seulement main (sans la sortie).
+      # Une vérification lancée à la main reconstruit seulement main (sans l'étape).
       - name: Demander le build GitHub Pages
         if: >-
           steps.etat.outputs.deja != 'oui' && (steps.mode.outputs.valeur == 'publication'
@@ -216,7 +276,7 @@ jobs:
             etat=$(gh api "$api/actions/runs/$run" --jq '.status + " " + (.conclusion // "")')
             echo "Pages $run : $etat"
             if [ "$etat" = "completed success" ]; then
-              echo "Pages : $SHA déployé avec GITHUB_TOKEN. https://github.com/${{ github.repository }}/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
+              echo "Pages ($ETAPE) : $SHA déployé avec GITHUB_TOKEN. https://github.com/${{ github.repository }}/actions/runs/$run" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             if [[ "$etat" == completed* ]]; then

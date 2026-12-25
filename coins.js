@@ -1054,7 +1054,7 @@
     choix.forEach(function(q){var b=D.createElement('button');b.type='button';b.textContent=q;b.addEventListener('click',function(){demande(q);});sug.appendChild(b);});
   }
   /* sorties annoncées : des amorces propres à leurs pages, et avant la date, une invitation sur le site normal */
-  var SORTIES=[{page:/scatholique/,date:Date.parse('2027-01-06T17:00:00Z'),libelle:'LE 6 JANVIER · 18 H',
+  var SORTIES=[{page:/scatholique/,date:Date.parse('2027-01-05T23:00:00Z'),libelle:'LE 6 JANVIER · MINUIT',
     avant:['Quand sort Scatholique ?'],
     page_normal:['Que raconte Scatholique ?','Quel lien avec Monsieur Clergé ?'],
     page_autre:['Que raconte Scatholique ?']},
@@ -1290,7 +1290,7 @@
     if(KB)return Promise.resolve(KB);
     if(attente)return attente;
     var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},12000);
-    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=39',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
+    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=40',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
       if(!d||!Array.isArray(d.p)||!Array.isArray(d.e)||!d.e.length||
         !d.p.every(function(p){return Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string'&&/^\/(?!\/)/.test(p[1]);})||
         !d.e.every(function(e){return Array.isArray(e)&&Number.isInteger(e[0])&&d.p[e[0]]&&typeof e[1]==='string'&&typeof e[2]==='string'&&typeof e[3]==='string';}))throw new Error('Registres invalides');

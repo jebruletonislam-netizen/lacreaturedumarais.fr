@@ -14,18 +14,22 @@
 <div class="rebours-texte">
 <p class="route-kicker">RENTRÉE LITURGIQUE</p>
 <h2 id="rebours-t">Scatholique</h2>
-<p>Single et clip le <time datetime="2027-01-06T18:00:00+01:00">6 janvier 2027 à 18 h</time> (heure de Paris).</p>
+<p data-fin="2027-01-06T00:00:00+01:00">Single le <time datetime="2027-01-06T00:00:00+01:00">6 janvier 2027 à minuit</time>, clip le même jour à 18 h 30 (heure de Paris).</p>
+<p data-fin="2027-01-06T18:30:00+01:00" hidden>Le single est sorti. Clip le <time datetime="2027-01-06T18:30:00+01:00">6 janvier 2027 à 18 h 30</time> (heure de Paris).</p>
 <p class="rebours-n" role="timer" aria-label="Temps restant avant la sortie" hidden><span><b>–</b><small>JOURS</small></span><span><b>–</b><small>HEURES</small></span><span><b>–</b><small>MIN</small></span><span><b>–</b><small>SEC</small></span></p>
 <p>{% if page.permalink == "/nouvelles/" %}<a class="btn" href="/nouvelles/scatholique-rendez-vous-le-6-janvier/">LIRE L’ANNONCE</a>{% endif %}<a class="btn" href="/flux.xml" type="application/rss+xml">SUIVRE LES NOUVELLES · RSS</a></p>
 </div>
 <figure class="rebours-video"><iframe loading="lazy" src="https://www.instagram.com/reel/DhVsJ2GhJu9/embed/" title="Premier teaser de Scatholique — Reel Instagram" allow="encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><figcaption><a href="https://www.instagram.com/reel/DhVsJ2GhJu9/" rel="noopener" target="_blank">Voir le premier teaser sur Instagram</a></figcaption></figure>
 <script>
 (function(){
-  var bloc=document.currentScript.parentNode,fin=Date.parse(bloc.querySelector('time').dateTime);
+  var bloc=document.currentScript.parentNode,etapes=bloc.querySelectorAll('[data-fin]');
   var n=bloc.querySelector('.rebours-n'),b=n.querySelectorAll('b');
   function tic(){
-    var s=Math.ceil((fin-Date.now())/1000);
-    if(s<=0){bloc.remove();return;}
+    var t=Date.now(),fin=0;
+    /* une échéance par étape (single, puis clip) : on affiche la prochaine */
+    Array.prototype.forEach.call(etapes,function(p){var f=Date.parse(p.dataset.fin),actif=!fin&&f>t;p.hidden=!actif;if(actif)fin=f;});
+    if(!fin){bloc.remove();return;}
+    var s=Math.ceil((fin-t)/1000);
     [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach(function(v,i){b[i].textContent=(i&&v<10?'0':'')+v;});
     n.hidden=false;
     setTimeout(tic,1000-Date.now()%1000);
