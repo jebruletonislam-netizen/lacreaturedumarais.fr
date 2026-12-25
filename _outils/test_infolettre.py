@@ -231,7 +231,10 @@ class RenduInfolettre(unittest.TestCase):
                         self.assertGreaterEqual(self.contraste(texte), 4.5, texte.inner_text()[:60])
                     for lien in page.locator('a').all():
                         if lien.inner_text().strip() and not lien.locator('img').count():
-                            self.assertGreaterEqual(self.contraste(lien), 4.5, lien.inner_text())
+                            # Libelle seul : la marge d'un bouton arrondie au pixel fausse le fond mesure.
+                            libelle = lien.locator('.gmail-yellow')
+                            cible = libelle.first if libelle.count() else lien
+                            self.assertGreaterEqual(self.contraste(cible), 4.5, lien.inner_text())
                     self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), largeur)
                 page.close()
 
