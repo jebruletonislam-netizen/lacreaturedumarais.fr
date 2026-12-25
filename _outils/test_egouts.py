@@ -35,6 +35,26 @@ class TroisD(unittest.TestCase):
         self.assertEqual(utilises - exportes, set(), 'Relancer npm run vendor dans _outils/dedale-assets')
 
 
+class Liseuse(unittest.TestCase):
+    def test_images_folios_texte_et_sommaire_concordent(self):
+        dossier = ROOT / 'egouts' / 'normandie-romanesque'
+        livre = json.loads((dossier / 'livre.json').read_text(encoding='utf-8'))
+        texte = json.loads((dossier / 'texte.json').read_text(encoding='utf-8'))
+        pages = livre['pages']
+        self.assertEqual(sorted(p.name for p in dossier.glob('*.webp')),
+                         [f'{n:03d}.webp' for n in range(1, pages + 1)])
+        self.assertEqual((len(livre['folios']), len(texte)), (pages, pages))
+        debuts = [chapitre['page'] for chapitre in livre['sommaire']]
+        self.assertEqual(debuts, sorted(set(debuts)))
+        self.assertTrue(1 <= debuts[0] and debuts[-1] <= pages)
+        arabes = [int(folio) for folio in livre['folios'] if folio.isdigit()]
+        self.assertEqual(arabes, sorted(set(arabes)))
+        manquants = {str(n) for n in range(arabes[0], arabes[-1] + 1)} - set(livre['folios'])
+        self.assertEqual(manquants, {folio for lacune in livre['lacunes'] for folio in lacune['folios']})
+        for lacune in livre['lacunes']:
+            self.assertEqual(int(livre['folios'][lacune['page'] - 1]), int(lacune['folios'][-1]) + 1)
+
+
 @unittest.skipUnless(os.environ.get("EGOUTS_BASE_URL"), "Serveur de prévisualisation requis")
 class Parcours(unittest.TestCase):
     @classmethod
@@ -318,6 +338,94 @@ class Parcours(unittest.TestCase):
             self.assertEqual(page.evaluate("localStorage.getItem('lcdm-egouts')"), "1")
         finally:
             context.close()
+
+    def test_liseuse_du_livre_de_bosquet(self):
+        visibles = """() => [...document.querySelectorAll('#lv-feuilles figure:not([hidden]) img')]
+          .map(image => image.getAttribute('src').split('/').pop())"""
+        charge = """() => [...document.querySelectorAll('#lv-feuilles figure:not([hidden]) img')]
+          .every(image => image.complete && image.naturalWidth === 1300)"""
+
+        def glisse(cdp, depart, arrivee):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": depart, "y": 420}]})
+            for k in range(1, 7):
+                x = depart + (arrivee - depart) * k / 6
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": 420 + k}]})
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+        for width, height, tactile in ((1440, 900, False), (390, 844, True)):
+            with self.subTest(width=width, height=height):
+                context = self.browser.new_context(viewport={"width": width, "height": height},
+                                                   is_mobile=tactile, has_touch=tactile, reduced_motion="reduce")
+                try:
+                    page = context.new_page()
+                    erreurs = []
+                    page.on("pageerror", lambda error: erreurs.append(str(error)))
+                    page.goto(self.base + "/egouts/")
+                    self.etat(page, "carrefour", 0)
+                    self.pas(page, "g")
+                    self.etat(page, "carrefour", 1)
+                    relique = page.locator("#dd-relique")
+                    self.assertEqual(relique.get_attribute("aria-label"),
+                                     "Lire : La Normandie romanesque et merveilleuse")
+                    relique.click()
+                    page.wait_for_function("document.querySelector('#dd-livre') && document.querySelector('#dd-livre').open")
+                    self.assertEqual(page.locator("#lv-som button").count(), 31)
+                    self.assertEqual(page.locator("#lv-cote").is_visible(), not tactile)
+                    if tactile:
+                        page.locator("#lv-cote-b").click()
+                        self.assertTrue(page.locator("#lv-voile").is_visible())
+                        page.keyboard.press("Escape")
+                        self.assertFalse(page.locator("#lv-cote").is_visible())
+                        self.assertTrue(page.evaluate("document.querySelector('#dd-livre').open"))
+                        page.locator("#lv-cote-b").click()
+                    page.locator("#lv-som button").nth(7).click()
+                    page.wait_for_function(charge)
+                    self.assertEqual(page.evaluate(visibles), ["088.webp", "089.webp"] if not tactile else ["088.webp"])
+                    self.assertIn("Chasses fantastiques", page.locator("#lv-ou").inner_text())
+                    if tactile:
+                        self.assertFalse(page.locator("#lv-cote").is_visible())
+                        cdp = context.new_cdp_session(page)
+                        glisse(cdp, 312, 78)
+                        page.wait_for_function(charge)
+                        self.assertEqual(page.evaluate(visibles), ["089.webp"])
+                        glisse(cdp, 78, 312)
+                        page.wait_for_function(charge)
+                        self.assertEqual(page.evaluate(visibles), ["088.webp"])
+                        self.assertTrue(page.evaluate("document.querySelector('#dd-livre').open"))
+                    else:
+                        page.keyboard.press("ArrowRight")
+                        page.wait_for_function(charge)
+                        self.assertEqual(page.evaluate(visibles), ["090.webp", "091.webp"])
+                    page.locator("#lv-num").fill("367")
+                    page.locator("#lv-num").press("Enter")
+                    page.wait_for_function(charge)
+                    self.assertIn("395.webp", page.evaluate(visibles))
+                    self.assertEqual(page.locator("#lv-lacune").inner_text(), "Un feuillet manque : pages 367 et 368.")
+                    self.assertFalse(page.locator("#lv-message").is_visible())
+                    if tactile:
+                        page.locator("#lv-cote-b").click()
+                    page.locator("#lv-q").fill("loup-garou")
+                    page.locator("#lv-q").press("Enter")
+                    page.wait_for_function("document.querySelector('#lv-etat').textContent.includes('occurrence')")
+                    page.locator("#lv-resultats button").first.click()
+                    page.wait_for_function(charge)
+                    self.assertGreater(page.locator(".lv-marques mark").count(), 0)
+                    page.locator("#lv-signet").click()
+                    signets = json.loads(page.evaluate("localStorage.getItem('lcdm-livre-signets')"))
+                    self.assertEqual(len(signets), 1)
+                    self.assertIn(f"{signets[0]:03d}.webp", page.evaluate(visibles))
+                    if tactile:
+                        page.evaluate("history.back()")
+                    else:
+                        page.keyboard.press("Escape")
+                    page.wait_for_function("!document.querySelector('#dd-livre').open && history.state === null")
+                    if not tactile:
+                        self.assertEqual(page.evaluate("document.activeElement.id"), "dd-relique")
+                    self.pas(page, "d", clavier=not tactile)
+                    self.etat(page, "carrefour", 2)
+                    self.assertEqual(erreurs, [])
+                finally:
+                    context.close()
 
 
 if __name__ == '__main__':
