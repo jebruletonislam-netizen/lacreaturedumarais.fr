@@ -7,10 +7,10 @@ Site officiel : https://lacreaturedumarais.fr/
 ## Pages
 - [Accueil](https://lacreaturedumarais.fr/) : dernier méfait, nouvelles, archives
 - [La Créature du Marais](https://lacreaturedumarais.fr/la-creature-du-marais/) : identité du projet et profils officiels
-- [Biographie](https://lacreaturedumarais.fr/biographie/) : parcours artistique, des Machines Infernales à Monsieur Clergé
+- [Biographie](https://lacreaturedumarais.fr/biographie/) : parcours artistique, des Machines Infernales à Jubilé et In Odium Fidei
 - [Discographie](https://lacreaturedumarais.fr/discographie/) : albums et singles
 - [Nouvelles](https://lacreaturedumarais.fr/nouvelles/) : sorties, clips, tournages
-- [Annonce de Monsieur Clergé](https://lacreaturedumarais.fr/nouvelles/monsieur-clerge-rendez-vous-le-30-novembre/) : troisième single d’In Odium Fidei
+- [Monsieur Clergé : troisième single](https://lacreaturedumarais.fr/nouvelles/monsieur-clerge-troisieme-single-d-in-odium-fidei/) : sortie du single
 - [Vidéos](https://lacreaturedumarais.fr/videos/) : clips officiels
 - [FAQ](https://lacreaturedumarais.fr/faq/) : qui est Cul-Pointu, par quel album commencer, où écouter
 - [Presse](https://lacreaturedumarais.fr/presse/) : dossier de presse (PDF), visuels HD, extraits à citer
@@ -33,7 +33,7 @@ Site officiel : https://lacreaturedumarais.fr/
 - [Chyren](https://lacreaturedumarais.fr/discographie/chyren/) : album, 1er novembre 2023, 26 titres
 - [Omerta434](https://lacreaturedumarais.fr/discographie/omerta434/) : album, 10 juin 2022, 17 titres
 - [Les Machines Infernales](https://lacreaturedumarais.fr/discographie/les-machines-infernales/) : album, 25 mai 2021, 20 titres
-- Clips : Misérables, Chimaera Rothomagensis, La côte Sainte-Catherine, La Chute, Dis, ferme un instant les yeux
+- Clips : Monsieur Clergé, Misérables, Chimaera Rothomagensis, La côte Sainte-Catherine, La Chute, Dis, ferme un instant les yeux
 
 ## Photos et visuels
 - [Portrait officiel de Tancrède Charon, alias Cul-Pointu et La Créature du Marais](https://lacreaturedumarais.fr/images/creature.webp) : robe noire et lance, image HD ; [page source](https://lacreaturedumarais.fr/la-creature-du-marais/)
