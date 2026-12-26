@@ -196,3 +196,5 @@ body.icone .ce-m-logo img{filter:drop-shadow(0 0 1rem rgba(255,204,0,.95))}
 .cachot main :is(a:not(.btn),.lk):is(:hover,:focus-visible),
 .cachot .pl-l a:is(:hover,:focus-visible),
 .cachot .rub>a:is(:hover,:focus-visible) article h3{color:var(--jaune)}
+/* focus clavier visible partout : le contour gris du navigateur disparaît sur le noir */
+.cachot :is(a,button,summary,[tabindex]:not([tabindex="-1"])):focus-visible{outline:.2rem solid var(--jaune);outline-offset:.2rem}

@@ -68,12 +68,17 @@
   },true);
 
   /* Modale vidéo YouTube */
-  function closeVid(){var m=document.getElementById('vmodal');if(m)m.remove();document.removeEventListener('keydown',escVid);}
+  var vidOrigine=null;
+  function closeVid(){
+    var m=document.getElementById('vmodal');if(m)m.remove();document.removeEventListener('keydown',escVid);
+    if(vidOrigine&&vidOrigine.isConnected)vidOrigine.focus();
+    vidOrigine=null;
+  }
   function escVid(ev){if(ev.key==='Escape')closeVid();}
   document.addEventListener('click',function(ev){
     var a=ev.target.closest&&ev.target.closest('[data-yt]');
     if(a){
-      ev.preventDefault();closeVid();
+      ev.preventDefault();closeVid();vidOrigine=a;
       if(window.LCMPlayer)LCMPlayer.pause();
       var m=document.createElement('div');m.id='vmodal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
       m.innerHTML='<div class="vbox"><div class="vbar"><span></span><button type="button" class="vx" aria-label="Fermer la vidéo">✕</button></div><div class="vfr"><iframe allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Lecteur YouTube"></iframe></div></div>';
@@ -81,6 +86,7 @@
       m.querySelector('iframe').src='https://www.youtube-nocookie.com/embed/'+a.getAttribute('data-yt')+'?autoplay=1&rel=0';
       document.body.appendChild(m);
       document.addEventListener('keydown',escVid);
+      m.querySelector('.vx').focus();
       return;
     }
     var m2=document.getElementById('vmodal');
@@ -1447,7 +1453,12 @@
     var inp=box.querySelector('input'),as=Array.prototype.slice.call(box.querySelectorAll('.sr a')),i=as.indexOf(t);
     if(ev.key==='ArrowDown'&&as.length){ev.preventDefault();as[Math.min(as.length-1,i+1)].focus();}
     else if(ev.key==='ArrowUp'&&as.length){ev.preventDefault();if(i<=0)inp.focus();else as[i-1].focus();}
-    else if(ev.key==='Escape'){shut(inp.form);inp.value='';inp.focus();}
+    else if(ev.key==='Escape'){
+      shut(inp.form);inp.value='';
+      var mp=document.getElementById('msearch'),sb=document.querySelector('.sbtn');
+      if(box===mp&&sb){mp.setAttribute('hidden','');sb.setAttribute('aria-expanded','false');sb.focus();}
+      else inp.focus();
+    }
   });
   /* Galeries des fiches : pagination, six rangees par page (12 photos sur
      telephone, 18 sur tablette, 24 sur ordi). Les photos des autres pages

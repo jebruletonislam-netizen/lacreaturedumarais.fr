@@ -28,7 +28,7 @@
 .egout:hover .mh-d g:nth-child(3) path,.egout:focus-visible .mh-d g:nth-child(3) path{animation-delay:6s}
 /* « ↑ REMONTER » : retour en haut de page, sur mobile seulement */
 footer p.remonter{display:none;margin:1.1rem 0 0}
-.remonter button{padding:.35rem .9rem;border:.12rem dashed #f00;background:none;color:#f00;font:400 1.15rem/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.08em;cursor:pointer;opacity:.85;transition:color .3s,border-color .3s,box-shadow .3s,opacity .3s;-webkit-tap-highlight-color:transparent}
+.remonter button{padding:.35rem .9rem;border:.12rem dashed #f00;background:none;color:#f00;font:400 1.15rem/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.08em;cursor:pointer;opacity:1;transition:color .3s,border-color .3s,box-shadow .3s,opacity .3s;-webkit-tap-highlight-color:transparent}
 .remonter button:hover,.remonter button:focus-visible{opacity:1;color:#fff;border-color:#fff;box-shadow:0 0 1rem rgba(255,0,0,.6);outline:0}
 @media (max-width:899px){footer p.remonter{display:block}}
 @keyframes mhb{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,1.09)}}

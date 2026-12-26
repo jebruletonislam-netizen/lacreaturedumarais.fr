@@ -1,2 +1,11 @@
 __pycache__/
 *.pyc
+/_site/
+/.jekyll-cache/
+.env*
+*.pem
+*.key
+.dev.vars
+node_modules/
+_ver-worker/coulisses*.json
+_ver-worker/paroles.json
