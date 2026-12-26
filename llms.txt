@@ -7,7 +7,7 @@ Site officiel : https://lacreaturedumarais.fr/
 ## Pages
 - [Accueil](https://lacreaturedumarais.fr/) : dernier méfait, nouvelles, archives
 - [La Créature du Marais](https://lacreaturedumarais.fr/la-creature-du-marais/) : identité du projet et profils officiels
-- [Biographie](https://lacreaturedumarais.fr/biographie/) : parcours artistique, des Machines Infernales à Monsieur Clergé
+- [Biographie](https://lacreaturedumarais.fr/biographie/) : parcours artistique, des Machines Infernales à Jubilé et In Odium Fidei
 - [Discographie](https://lacreaturedumarais.fr/discographie/) : albums et singles
 - [Nouvelles](https://lacreaturedumarais.fr/nouvelles/) : sorties, clips, tournages
 - [Sortie de Scatholique](https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/) : quatrième single d’In Odium Fidei
