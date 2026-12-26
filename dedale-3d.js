@@ -20,6 +20,7 @@ export function cree(canvas, calme) {
   let pointer = {x:0, y:0}, look = {x:0, y:0}, lost = false;
   let positions = [], normals = [], uvs = [], colors = [];
   const baseBox = new THREE.BoxGeometry(1, 1, 1);
+  const baseRod = new THREE.CylinderGeometry(1, 1, 1, 8);
   const gray = new THREE.Color();
   function random() { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }
   function texture(kind) {
@@ -30,6 +31,18 @@ export function cree(canvas, calme) {
       const x = random() * 256, y = random() * 256;
       ctx.fillStyle = `rgba(${kind === 'water' ? '206,220,210' : '70,65,54'},${random() * .07})`;
       ctx.fillRect(x, y, kind === 'water' ? 18 + random() * 50 : 1 + random() * 3, 1 + random() * 3);
+    }
+    if (kind === 'stone') {
+      // Le grain et le chanfrein se répètent sur chaque pierre, sans carte de relief.
+      for (let i = 0; i < 3400; i++) {
+        const d = 1 + random() ** 4 * 28;
+        ctx.fillStyle = i % 3 ? '#29251f13' : '#efe6bf19';
+        ctx.fillRect(random() * 256, random() * 256, d, d * .54);
+      }
+      for (let i = 0; i < 7; i++) {
+        ctx.strokeStyle = `rgba(18,14,11,${.24 / (i + 1)})`;
+        ctx.strokeRect(i + .5, i + .5, 255 - 2 * i, 255 - 2 * i);
+      }
     }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -51,7 +64,10 @@ export function cree(canvas, calme) {
   flowMap.colorSpace = THREE.SRGBColorSpace; flowMap.wrapT = THREE.RepeatWrapping; flowMap.repeat.y = 3;
   const stone = new THREE.MeshLambertMaterial({map:stoneMap, vertexColors:true});
   const dark = new THREE.MeshLambertMaterial({color:0x111a1d});
-  const fireMat = new THREE.MeshBasicMaterial({color:0xffd996});
+  const fireMat = new THREE.MeshBasicMaterial({color:0xffda84});
+  const glassMat = new THREE.MeshBasicMaterial({vertexColors:true, toneMapped:false, side:THREE.DoubleSide});
+  const hazeMat = new THREE.MeshBasicMaterial({vertexColors:true, transparent:true, depthWrite:false,
+    side:THREE.DoubleSide, forceSinglePass:true, toneMapped:false});
   const crest = new THREE.TextureLoader().load('/images/putride/blason-orne-dedale.webp',
     undefined, undefined, e => console.error('Le dedale : blason indisponible.', e));
   crest.colorSpace = THREE.SRGBColorSpace;
@@ -166,10 +182,10 @@ export function cree(canvas, calme) {
   const placer = new THREE.Object3D();
 
   // Static masonry is merged once per room, not redrawn stone by stone every frame.
-  function bake(geometry, x, y, z, color, rx = 0, ry = 0, rz = 0, scale = [1, 1, 1]) {
+  function bake(geometry, x, y, z, color, rx = 0, ry = 0, rz = 0, scale = [1, 1, 1], rotation) {
     const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
     const m = new THREE.Matrix4().compose(V(x, y, z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(...scale));
+      rotation || new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(...scale));
     g.applyMatrix4(m);
     const p = g.getAttribute('position'), n = g.getAttribute('normal'), uv = g.getAttribute('uv');
     gray.set(color);
@@ -190,9 +206,8 @@ export function cree(canvas, calme) {
   }
   function rod(a, b, radius, color) {
     const va = V(...a), vb = V(...b), diff = vb.clone().sub(va);
-    const g = new THREE.CylinderGeometry(radius, radius, diff.length(), 8);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), diff.clone().normalize()));
-    bake(g, ...va.add(vb).multiplyScalar(.5).toArray(), color); g.dispose();
+    bake(baseRod, ...va.add(vb).multiplyScalar(.5).toArray(), color, 0, 0, 0, [radius, diff.length(), radius],
+      new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), diff.normalize()));
   }
   function ring(x, y, z, r, thick, color, rx = 0, ry = 0) {
     const g = new THREE.TorusGeometry(r, thick, 6, 40);
@@ -227,8 +242,8 @@ export function cree(canvas, calme) {
       bake(g, x, y, z - depth / 2, shade(color)); g.dispose();
     }
   }
-  function wall(w, h, x, z, color, holes = [], rotation = 0) {
-    const blockH = .46;
+  function wall(w, h, x, z, color, holes = [], rotation = 0, brick = false) {
+    const blockH = brick ? .25 : .46;
     for (let row = 0; row < h / blockH; row++) {
       const y = (row + .5) * blockH;
       let intervals = [[-w / 2, w / 2]];
@@ -245,13 +260,15 @@ export function cree(canvas, calme) {
         });
       }
       for (const [lo, hi] of intervals) {
+        const mid = (lo + hi) / 2;
+        box(x + mid * Math.cos(rotation) - Math.sin(rotation) * .3, y,
+          z - mid * Math.sin(rotation) - Math.cos(rotation) * .3,
+          hi - lo, blockH + .01, .17, brick ? 0x473935 : 0x303e43, rotation);
         for (let edge = lo; edge < hi - .015;) {
-          const blockW = Math.min(.62 + random() * .48, hi - edge), u = edge + blockW / 2;
+          const blockW = Math.min(brick ? .45 + random() * .18 : .62 + random() * .48, hi - edge), u = edge + blockW / 2;
           const xx = x + u * Math.cos(rotation), zz = z - u * Math.sin(rotation);
-          box(xx - Math.sin(rotation) * .3, y, zz - Math.cos(rotation) * .3,
-            blockW + .01, blockH + .01, .17, 0x303e43, rotation);
           box(xx, y, zz, Math.max(.01, blockW - .018), blockH - .018,
-            .5 + random() * .025, shade(color, .18), rotation);
+            .5 + random() * .04, shade(color, brick ? .56 : .28), rotation);
           edge += blockW;
         }
       }
@@ -302,11 +319,109 @@ export function cree(canvas, calme) {
     const dx = Math.cos(angle) * w / 2, dz = -Math.sin(angle) * w / 2;
     rail([x0 + dx, y0, z0 + dz], [x1 + dx, y1, z1 + dz]);
   }
+  // Tous les halos et rais d'une salle partagent un seul lot de triangles translucides.
+  const rays = [], tints = [];
+  function glow(x, y, z, rx, ry, color, opacity) {
+    gray.set(color);
+    for (let i = 0; i < 24; i++) {
+      rays.push(x, y, z);
+      tints.push(gray.r, gray.g, gray.b, opacity);
+      for (const k of [i, i + 1]) {
+        rays.push(x + rx * Math.cos(k * PI / 12), y + ry * Math.sin(k * PI / 12), z);
+        tints.push(gray.r, gray.g, gray.b, 0);
+      }
+    }
+  }
+  function shaft(x, y, w, color) {
+    gray.set(color);
+    for (const k of [-.8, -.46, .12, .75]) {
+      const u = x + k * w, d = w * (k === .12 ? .49 : .15);
+      rays.push(u - d, y, -6, u + d, y, -6, u - 3 + d, .05, 3,
+        u - d, y, -6, u - 3 + d, .05, 3, u - 3 - d, .05, 3);
+      for (const a of [.12, .12, 0, .12, 0, 0]) tints.push(gray.r, gray.g, gray.b, a);
+    }
+  }
+  function lancets(openings) {
+    // Un seul vitrail de verre et de plomb, étiré pour la lancette médiane.
+    const panes = [], hues = [];
+    function pane(color, ...corners) {
+      gray.set(color);
+      for (let i = 1; i < corners.length - 1; i++) {
+        for (const [x, y] of [corners[0], corners[i], corners[i + 1]]) {
+          panes.push(x, y, 0);
+          hues.push(gray.r, gray.g, gray.b);
+        }
+      }
+    }
+    const blue = [0x2256ae, 0x60bef2, 0x3967d4, 0x92e5ff], red = [0xd43452, 0xffbc67];
+    for (let i = 0; i < 8; i++) {
+      const y = .21 + i * .4;
+      for (let j = -2; j <= 2; j++) {
+        const x = j * .39, d = j % 2 ? .17 : .18;
+        pane(j % 2 ? blue[(i + j + 2) % 4] : red[(i + j) & 1],
+          [x - d, y], [x, y - .19], [x + d, y], [x, y + .19]);
+        if (j < 2 && i < 7) pane(blue[(i - j + 2) % 4],
+          [x + .02, y + .2], [x + .195, y + .02], [x + .37, y + .2], [x + .195, y + .38]);
+      }
+    }
+    const radial = (angle, r) => [Math.cos(angle) * r, 4 + Math.sin(angle) * r];
+    for (let i = 0; i < 12; i++) {
+      const a = i * PI / 6;
+      pane(i % 2 ? 0xffbe58 : 0xff4860, radial(a, .13), radial(a - .24, .43), radial(a, .73), radial(a + .24, .43));
+      pane(blue[i % 4], radial(a + .05, .77), radial(a + .26, .47), radial(a + .47, .77));
+      pane(0xffefb2, [0, 4], radial(a, .11), radial(a + PI / 6, .11));
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 8; i++) {
+      const a = i / 8, b = a + .106;
+      pane(blue[i % 4], [s * a, 4 + archY(a, 1, 1.4)], [s * b, 4 + archY(b, 1, 1.4)],
+        radial((1 - s * b) * PI / 2, .85), radial((1 - s * a) * PI / 2, .85));
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(panes, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(hues, 3));
+    const glass = new THREE.InstancedMesh(geometry, glassMat, openings.length);
+    openings.forEach(({x, y, r, spring, rise}, i) => {
+      placer.position.set(x, y, -6.69); placer.scale.set(r, r, 1); placer.updateMatrix();
+      glass.setMatrixAt(i, placer.matrix);
+      arch(x, y, -6.43, r, spring, rise, 0x91a3b0, .17, .46);
+      box(x, y - .07, -6.35, r * 2 + .48, .16, .68, 0x8394a0);
+      ring(x, y + spring, -6.52, r * .81, .055, 0x8898a1);
+      for (const side of [-1, 1]) {
+        const u = x + side * .58 * r;
+        box(u, y + 1.71 * r, -6.52, .055, 3.42 * r, .15, 0x677d8a);
+      }
+      glow(x, y + r * 2.8, -6.09, 2.2 * r, 3.8 * r, 0x467ee7, .17);
+      shaft(x, y + spring, r, 0x78aeff);
+    });
+    room.add(glass);
+  }
+  function vent(x, y, r, color) {
+    const grille = 0x302e26;
+    const opening = new THREE.CircleGeometry(r, 40);
+    bake(opening, x, y, -6.48, 0x99aba3); opening.dispose();
+    ring(x, y, -6.25, r, r * .12, 0x887565);
+    ring(x, y, -6.16, r * .84, .06, grille);
+    for (let i = -4; i <= 4; i++) {
+      const d = i * .185 * r, h = Math.sqrt(.76 * r * r - d * d);
+      box(x + d, y, -6.2, .048 * r, 2 * h, .1, grille);
+    }
+    for (const s of [-1, 1]) box(x, y + s * .39 * r, -6.14, 1.55 * r, .06 * r, .12, grille);
+    const light = new THREE.PointLight(color, 9 * r, 6 * r, 1.7);
+    light.position.set(x, y + .15, -6.41); room.add(light);
+    glow(x, y, -6.09, 1.5 * r, 1.5 * r, color, .21);
+    shaft(x, y + r * .3, r * .86, color);
+  }
   function torch(x, y, z, color = 0xffbb73, intensity = 24) {
+    if (z > -6 && z < -4.5) {
+      box(x, y - .44, -6.44, .32, .69, .19, 0x55493b);
+      rod([x, y - .64, -6.42], [x, y - .32, z - .06], .055, 0x4c3930);
+    }
     rod([x, y - .45, z - .13], [x, y, z], .045, 0x3c3330);
     cylinder(x, y - .025, z, .13, .15, 0x453b30, .17, 8);
-    const flame = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 8), fireMat);
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(.115, .23, 7), fireMat);
     flame.position.set(x, y + .15, z); flame.scale.set(.75, 2, .75); room.add(flame);
+    glow(x, y + .13, z + .12, .74, .86, color, .33);
+    glow(x, y + .13, z + .13, .27, .42, 0xffce74, .64);
     const light = new THREE.PointLight(color, intensity, 11, 1.8);
     light.position.set(x, y + .3, z + .3); room.add(light);
     lamps.push({light, flame, intensity, phase:random() * 6});
@@ -577,6 +692,11 @@ export function cree(canvas, calme) {
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, stone); mesh.castShadow = mesh.receiveShadow = true;
     room.add(mesh); positions = []; normals = []; uvs = []; colors = [];
+    const haze = new THREE.BufferGeometry();
+    haze.setAttribute('position', new THREE.Float32BufferAttribute(rays, 3));
+    haze.setAttribute('color', new THREE.Float32BufferAttribute(tints, 4));
+    room.add(new THREE.Mesh(haze, hazeMat));
+    rays.length = tints.length = 0;
   }
   function build(type, trace, good) {
     if (room) {
@@ -594,15 +714,20 @@ export function cree(canvas, calme) {
     const gothic = type === 'chateau' || type === 'porte';
     const sewer = type === 'egouts' || type === 'collecteur' || type === 'bouche';
     const wet = sewer || type === 'reservoir' || type === 'partage' || type === 'aqueduc';
-    const color = gothic ? 0x718595 : type === 'caves' ? 0x777260 : 0x61797b;
+    const cellar = type === 'caves';
+    const color = gothic ? 0x8292a9 : cellar ? 0x9c795f : type === 'roman' ? 0x9c876c : 0x637e80;
     let w = gothic ? 14 : 12, h = gothic ? 13 : 7, spring = gothic ? 4.1 : 3.25, rise = gothic ? 7.5 : 3.25;
     let portals = [];
     base = V(gothic ? .7 : .3, 2.4, 9.8); aim = V(0, gothic ? 3.5 : 2.85, -5);
-    scene.fog.color.set(sewer ? 0x102321 : 0x101c24);
+    scene.fog.color.set(sewer ? 0x122a25 : cellar ? 0x201414 : 0x101c24);
     renderer.setClearColor(scene.fog.color);
-    const ambient = new THREE.HemisphereLight(0x91b2d1, 0x303c3e, 1.5); room.add(ambient);
-    const keyLight = new THREE.DirectionalLight(gothic ? 0x93b4e2 : 0x9db8bf, 1.1);
-    keyLight.position.set(-4, 8, 4); keyLight.target.position.set(1, 1, -6);
+    const ambient = new THREE.HemisphereLight(gothic ? 0x94affe : 0x91b2d1, 0x394346, gothic ? .88 : 1.5); room.add(ambient);
+    const keyLight = new THREE.DirectionalLight(gothic ? 0x83bcff : 0x9db8bf, gothic ? 4.5 : 1.1);
+    if (gothic) {
+      keyLight.position.set(0, 8, -7); keyLight.target.position.set(-3, 0, 2);
+    } else {
+      keyLight.position.set(-4, 8, 4); keyLight.target.position.set(1, 1, -6);
+    }
     keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024);
     Object.assign(keyLight.shadow.camera, {left:-11, right:11, top:12, bottom:-8, near:.1, far:40});
     keyLight.shadow.bias = -.0006; keyLight.shadow.normalBias = .04;
@@ -611,7 +736,24 @@ export function cree(canvas, calme) {
     if (type === 'chateau' || type === 'roman' || type === 'caves') {
       portals = [passage('g', -2.65, 0, -6.5, .92, gothic ? 2.35 : 1.9, gothic ? 1.6 : .92),
         passage('d', 2.65, 0, -6.5, .92, gothic ? 2.35 : 1.9, gothic ? 1.6 : .92)];
-      if (type === 'caves') { spring = 2.4; rise = 2.6; h = 6; }
+      if (cellar) {
+        spring = 2.4; rise = 2.6; h = 6;
+        base.set(-.27, 1.8, 8.25); aim.set(0, 1.95, -5);
+        vent(0, 3.67, .87, 0x9ad9cd);
+        for (const z of [-5.9, -2.4, 1.1, 4.6]) {
+          arch(0, 0, z, 5.35, 2.1, 2.55, 0x815747, .43, .61);
+          for (const s of [-1, 1]) {
+            box(s * 5.49, 2.04, z, .82, .22, .87, 0x978575);
+            box(s * 5.49, .21, z, .92, .42, .94, 0x66564b);
+          }
+        }
+      } else if (type === 'roman') {
+        base.set(.9, 2, 8.3); aim.y = 2.4;
+        for (const z of [-5.85, -1.5, 2.85]) {
+          for (const x of [-4.8, 4.8]) pillar(x, z, 3.25, color);
+          arch(0, 3.25, z, 4.55, 0, 2.82, color, .47, .56);
+        }
+      }
     } else if (type === 'aqueduc') {
       w = 8; h = 5.5; spring = 2.1; rise = 2.8; aim.y = 2.2;
       base.set(-.45, 1.55, 6.1); aim.set(-.25, 1.95, -4.5);
@@ -637,20 +779,35 @@ export function cree(canvas, calme) {
         portals = [passage('g', -3.1, .27, -6.5, .85, 2.1, 1.25), passage('d', 3.2, .27, -6.5, .95, 2, 1.1)];
         box(-.05, -.115, -5.48, 9.9, .77, 2.16, 0x536b6b);
       } else {
+        base.set(1.15, 2.7, 10.1); aim.y = 2.65;
+        vent(-3.15, 7.2, 1.45, 0xa4ceff);
         portals = [passage('g', -3.1, 1.45, -6.5, .85, 2.1, 1.25), passage('d', 3.2, .32, -6.5, .95, 2, 1.1)];
         box(2.6, .12, 2, 2.6, .3, 17, 0x526a6a);
         box(-.5, 1.26, -4.8, 8, .35, 2.5, 0x536b6b);
         stairs(2.7, .9, 2.7, -4.4, .28, 1.44, 2, 9);
         rail([-4.4, 1.44, -3.5], [1.6, 1.44, -3.5]);
       }
-      for (const x of [-6.6, -.1, 6.6]) pillar(x, -5.2, 8.2, color, true);
+      for (const x of sewer ? [-6.6, 6.6] : [-6.6, -.1, 6.6]) pillar(x, -5.2, 8.2, color, true);
       if (sewer) {
+        vent(0, 6.96, 2.36, 0x70ffe0);
+        box(0, 4.15, -5.61, 13.4, .18, 1.62, 0x475957);
+        rail([-6.6, 4.24, -4.85], [6.6, 4.24, -4.85]);
+        for (const side of [-1, 1]) {
+          const x = side * 6.87;
+          for (const y of [4.52, 5.39]) {
+            rod([x, y, -6.6], [x, y, 10], .35, 0x84604c);
+            for (let z = -5; z < 9; z += 3.4) {
+              bake(baseRod, x, y, z, 0x3c4340, PI / 2, 0, 0, [.43, .16, .43]);
+              box(x + side * .5, y, z, .75, .3, .16, 0x4d4a3e);
+            }
+          }
+        }
         water(5.7, 3.55, -5.7, 1.4, 7.2, 0x48632d, true);
         box(5.7, 7.25, -6.1, 1.95, .32, 1.2, 0x4e6153);
       }
     } else if (type === 'regard') {
       w = 9; h = 14; spring = 11; rise = 3.1; aim.y = 3.35;
-      base.set(.75, 2, 7.8); aim.set(0, 4.15, -3);
+      base.set(.75, 2, 7.8); aim.set(0, 3.6, -3);
       portals = [passage('g', -2.8, 0, -6.5, .7, 1.8, .85), passage('d', .25, 2.5, -6.5, .7, 1.75, .9),
         passage('annexe', 2.9, .35, -6.5, .6, 1.55, .6)];
       stairs(-1, 3, -1.75, -1, 0, 1.1, 1.8, 8);
@@ -746,12 +903,19 @@ export function cree(canvas, calme) {
     const flooded = type === 'reservoir' || type === 'egouts' || type === 'collecteur';
     if (!flooded) paving(w, -14, 15, 0, gothic ? 0x67737c : 0x485e5d);
     else box(0, -.7, 0, w, .4, 30, 0x243337);
-    wall(w, h, 0, -6.8, color, portals);
-    wall(24, h, -w / 2, 2, shade(color), [], PI / 2);
-    wall(24, h, w / 2, 2, shade(color), [], -PI / 2);
+    const openings = gothic ? [-2.24, 0, 2.24].map(x => {
+      const r = x ? .76 : .99;
+      return passage('', x, 4.96, -6.8, r, r * 4, r * 1.4);
+    }) : [];
+    const masonry = cellar ? 0x9c5945 : color;
+    wall(w, h, 0, -6.8, masonry, [...portals, ...openings], 0, cellar);
+    for (const s of [-1, 1]) wall(21, h, s * w / 2, 3.5, shade(masonry), [], -s * PI / 2, cellar);
     vault(w, spring, rise, -6.5, 13, shade(color, .05));
     for (const p of portals) corridor(p, color);
     if (gothic) {
+      lancets(openings);
+      const moon = new THREE.PointLight(0x739eff, 72, 10, 1.8);
+      moon.position.set(-1.55, 7.8, -5.1); room.add(moon);
       box(3.7, 4.7, -5.6, 5.7, .24, 1.9, 0x788997);
       box(3.7, 5.63, -4.7, 5.7, .15, .26, 0x819098);
       for (let x = 1; x < 6.5; x += .52) {
@@ -760,7 +924,10 @@ export function cree(canvas, calme) {
       for (const x of [1.5, 3.7, 5.7]) for (let n = 0; n < 3; n++) {
         box(x, 4.3 + n * .12, -5.3, .3 + n * .08, .12, .5 + n * .3, 0x647d8d);
       }
-      for (const z of [-6, -1, 4, 10]) for (const x of [-5.9, 5.9]) pillar(x, z, 4.1, color, true);
+      for (const z of [-6, -1, 4, 10]) {
+        for (const x of [-5.9, 5.9]) pillar(x, z, 4.1, color, true);
+        arch(0, 4.18, z, 5.72, 0, 7.12, 0x8293a4, .34, .43);
+      }
       for (let z = -6; z < 10; z += 5) for (const direction of [-1, 1]) {
         const curve = [];
         for (let i = 0; i <= 24; i++) {
@@ -770,20 +937,11 @@ export function cree(canvas, calme) {
         const rib = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curve), 32, .12, 8, false);
         bake(rib, 0, 0, 0, 0x819098); rib.dispose();
       }
-      for (const x of [-1.4, 1.4]) {
-        const shape = new THREE.Shape();
-        shape.moveTo(-.47, 0); shape.lineTo(-.47, 1.6);
-        for (let i = 0; i <= 20; i++) {
-          const u = -.47 + .94 * i / 20; shape.lineTo(u, 1.6 + archY(u, .47, .9));
-        }
-        shape.lineTo(.47, 0); shape.closePath();
-        const glass = new THREE.ShapeGeometry(shape);
-        bake(glass, x, 5.1, -6.4, 0x345a7e); glass.dispose();
-        arch(x, 5.1, -6.35, .47, 1.6, .9, 0x8898a1, .13, .15);
-        rod([x, 5.1, -6.17], [x, 7.35, -6.17], .035, 0x606c70);
-      }
-      torch(-4.4, 2.4, -4.8, 0xffb865, 27);
-      torch(4.6, 2.5, .3, 0xf2b572, 26);
+      torch(-4.4, 2.57, -5.42, 0xff9a42, 48);
+      torch(4.4, 2.57, -5.42, 0xff9a42, 31);
+    } else if (cellar || type === 'roman' || type === 'egouts') {
+      torch(-4.47, 2.1, -4.85, 0xffad58, 40);
+      torch(4.53, 2.23, -4.9, wet ? 0xb4ffd6 : 0xff914a, 28);
     } else {
       torch(-w / 2 + .7, 2.1, -4.4, 0xdcbd86, wet ? 15 : 23);
       torch(w / 2 - .7, 2.4, 1.1, 0xadc5b1, 11);
