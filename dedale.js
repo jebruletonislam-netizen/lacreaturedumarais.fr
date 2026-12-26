@@ -988,7 +988,10 @@
     if(t>=amb.goutte){f=rnd(800,1500)*(sang?.75:1);plic(t+.01,f,f*rnd(1.5,2.2),.16,rnd(.025,.05));amb.goutte=t+rnd(.5,2.8)*(sang?.4:1);}
     if(t>=amb.bulle){f=rnd(150,300)*(1.25-.4*p);plic(t+.01,f,f*rnd(1.8,2.6),rnd(.08,.2),rnd(.4,1)*(.015+.08*p));amb.bulle=t+rnd(.3,1.7)/(.4+4*p*p);}
   }
-  function majSon(){btnSon.textContent=amb.muet?'ACTIVER LE SON':'COUPER LE SON';}
+  function majSon(){
+    btnSon.classList.toggle('muet',amb.muet);
+    btnSon.querySelector('span').textContent=amb.muet?'ACTIVER LE SON':'COUPER LE SON';
+  }
   if(!(window.AudioContext||window.webkitAudioContext))btnSon.hidden=true;
   majSon();
   function premierGeste(e){
@@ -1083,7 +1086,7 @@
   }
   /* réseau très lent : on descend avec le canvas, la 3D prendra le relais si elle finit par arriver */
   var patience=setTimeout(function(){if(attente){body.dataset.renderer='canvas';place();demarre();}},15000);
-  import('/dedale-3d.js?v=4').then(function(m){
+  import('/dedale-3d.js?v=5').then(function(m){
     clearTimeout(patience);
     monde=m.cree(document.getElementById('dd-world'),calme);mondeActif=true;body.dataset.renderer='webgl';place();demarre();
   }).catch(function(e){clearTimeout(patience);repli3d(e);});
