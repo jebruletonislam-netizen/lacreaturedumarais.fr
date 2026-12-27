@@ -15,9 +15,10 @@
   function smooth(t){t=clamp(t,0,1);return t*t*(3-2*t);}
   function rnd(a,b){return a+Math.random()*(b-a);}
 
-  /* le bon chemin n'est pas écrit en clair : chaque pas est comparé à une empreinte */
-  var ATTENDU=['2ffeqn6qhab','st7gkh7dnc','1wtpk61zth4','2gbxshuovzb'];
-  function bonPas(chemin){return PB.empreinte('dedale:'+chemin)===ATTENDU[chemin.length-1];}
+  /* le bon chemin n'est pas écrit en clair : seule l'empreinte du parcours complet est gardée ;
+     un début de chemin est bon s'il se prolonge en ce parcours (seize essais au plus) */
+  var ATTENDU='2gbxshuovzb';
+  function bonPas(chemin){return chemin.length>=4?PB.empreinte('dedale:'+chemin)===ATTENDU:bonPas(chemin+'g')||bonPas(chemin+'d');}
 
   /* ---------- les niveaux : de la couleur du site normal à celle du Mode Putride ---------- */
   var NIV=[

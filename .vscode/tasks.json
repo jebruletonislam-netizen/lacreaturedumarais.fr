@@ -1,0 +1,118 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "auditUrl",
+      "type": "promptString",
+      "description": "URL à auditer avec Lighthouse",
+      "default": "http://127.0.0.1:8861/"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "LCDM: tests CI source",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "LCDM: test oracle",
+        "LCDM: test SEO source",
+        "LCDM: test liens locaux",
+        "LCDM: test verrou Égouts"
+      ],
+      "group": "test"
+    },
+    {
+      "label": "LCDM: test oracle",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "_outils", "-p", "test_oracle.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: test SEO source",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "_outils", "-p", "test_*seo.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: test liens locaux",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "_outils", "-p", "test_liens.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: test verrou Égouts",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "_outils", "-p", "test_egouts.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: test responsive navigation",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "_outils", "-p", "test_navigation.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: test Égouts navigateur",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "-m", "unittest", "discover", "-s", "_outils", "-p", "test_egouts.py"],
+      "options": {
+        "env": {
+          "EGOUTS_BASE_URL": "local"
+        }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: construire et vérifier Jekyll",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "_outils\\qualite.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: contrôle complet",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "LCDM: test oracle",
+        "LCDM: test SEO source",
+        "LCDM: test liens locaux",
+        "LCDM: construire et vérifier Jekyll",
+        "LCDM: test responsive navigation",
+        "LCDM: test Égouts navigateur"
+      ],
+      "group": "test"
+    },
+    {
+      "label": "LCDM: audit SEO rendu",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "_outils\\controle_seo.py", "_site"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: audit liens rendu",
+      "type": "process",
+      "command": "python",
+      "args": ["-X", "utf8", "_outils\\controle_liens.py", "_site"],
+      "problemMatcher": []
+    },
+    {
+      "label": "LCDM: audit Lighthouse Edge",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "_outils\\lighthouse_audit.ps1",
+        "-Url",
+        "${input:auditUrl}"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

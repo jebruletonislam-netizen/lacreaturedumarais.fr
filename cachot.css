@@ -494,7 +494,7 @@ body.icone .cachot .pfoot p.rel-cpt,body.icone .pfoot p.rel-cpt{color:var(--jaun
 @media (max-width:899px){.cachot .nav-txt{top:0}}
 
 /* =====================================================================================================
-   LE CACHOT D'ÉPHÉBAAL : pierre, verre rouge, dentelle gothique, sceau. Noir et blanc, touches de rouge et de jaune.
+   LE CACHOT DE FENGSEL : pierre, verre rouge, dentelle gothique, sceau. Noir et blanc, touches de rouge et de jaune.
    ===================================================================================================== */
 
 /* ---------- en-tête : verrière derrière le blason, frise de lancettes, deux sceaux et deux torches ---------- */
@@ -530,7 +530,7 @@ body.icone .cachot .pfoot p.rel-cpt,body.icone .pfoot p.rel-cpt{color:var(--jaun
 /* les décors qui débordent à droite ne doivent jamais élargir la page */
 .cachot main{overflow-x:clip}
 /* ---------- le vitrail des cachots (porte à mot de passe et portail) : deux états entre lesquels il pulse lentement ;
-   les lettres du mot de passe s'inscrivent dans les huit quadrilobes d'en haut : ÉPHÉBAAL ---------- */
+   les lettres tapées s'inscrivent dans les huit quadrilobes d'en haut ---------- */
 .vt2{position:relative;display:block;aspect-ratio:16/9;width:100%;max-width:64rem;margin:0 auto 1.4rem;overflow:hidden;background:#030308;container-type:inline-size;border:.2rem solid #d9d9d9;box-shadow:0 0 0 .2rem #000,0 0 2.4rem rgba(225,40,50,.32);animation:vt-lueur 8s ease-in-out infinite}
 .vt2>img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
 .vt2 .v1{transform:scale(1.0294);transform-origin:49.8% 31%}

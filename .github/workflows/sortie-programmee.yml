@@ -201,6 +201,8 @@ jobs:
           fi
           # Les lastmod du sitemap suivent la date de Paris (le single sort à 23 h UTC).
           python3 _outils/controle_seo.py _site --as-of "$(TZ=Europe/Paris date -d "$CIBLE" +%F)"
+          test ! -e _site/docs
+          python3 _outils/controle_liens.py _site --resume
           {
             echo "Étape : $ETAPE"
             echo "Mode : $MODE"

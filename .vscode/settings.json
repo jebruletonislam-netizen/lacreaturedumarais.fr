@@ -1,3 +1,5 @@
 {
-    "claudeCodeChat.permissions.yoloMode": true
+    "claudeCodeChat.permissions.yoloMode": true,
+    "chat.mcp.workspaceRootConfig.enabled": true,
+    "chat.agentHost.handoffs.enabled": true
 }
