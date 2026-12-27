@@ -25,7 +25,11 @@ def rendu(racine):
         if (site / interne).exists():
             raise SystemExit('Les références internes ne doivent pas être publiées : ' + interne)
     for script in ('controle_seo.py', 'controle_liens.py'):
-        subprocess.run([sys.executable, '-X', 'utf8', racine / '_outils' / script, site], check=True)
+        options = []
+        # Une branche de sortie date déjà ses pages du jour de sortie, comme la CI avec --as-of.
+        if script == 'controle_seo.py' and os.environ.get('LCDM_AS_OF'):
+            options = ['--as-of', os.environ['LCDM_AS_OF']]
+        subprocess.run([sys.executable, '-X', 'utf8', racine / '_outils' / script, site, *options], check=True)
 
 
 def avant_commit():

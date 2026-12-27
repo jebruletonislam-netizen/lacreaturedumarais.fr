@@ -744,6 +744,9 @@ Chaque push sur `main` ou sur une des deux branches lance une vérification des 
 étapes : fusion, tests, build Jekyll et contrôle SEO avec `--as-of` à la date de
 sortie (heure de Paris), sans rien publier. Un échec signale le plus souvent un
 conflit : fusionner `main` dans la branche, résoudre, puis pousser avant la date. Le
+crochet local de commit fait le même contrôle SEO : sur une branche de sortie, donner
+la date de sortie (heure de Paris) dans `LCDM_AS_OF`, par exemple
+`$env:LCDM_AS_OF='2027-01-06'` avant `git commit`. Le
 rendu HTML, les photos et les SHA contrôlés sont conservés dans les artefacts
 `verification-single-scatholique` et `verification-clip-scatholique` (7 jours après
 un push, 30 jours après un lancement manuel). Une fois une branche fusionnée ou
