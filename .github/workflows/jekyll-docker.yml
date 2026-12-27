@@ -17,6 +17,8 @@ jobs:
       run: python3 -m unittest discover -s _outils -p test_oracle.py
     - name: Check source sitemap and SEO checker
       run: python3 -m unittest discover -s _outils -p 'test_*seo.py'
+    - name: Check link validator
+      run: python3 -m unittest discover -s _outils -p test_liens.py
     - name: Check the Mode Putride sewer lock
       run: python3 -m unittest discover -s _outils -p test_egouts.py
     - name: Build the site in the jekyll/builder container
@@ -26,3 +28,7 @@ jobs:
         jekyll/builder:latest /bin/bash -c "chmod -R 777 /srv/jekyll && jekyll build --future"
     - name: Check sitemap and rendered SEO metadata
       run: python3 _outils/controle_seo.py _site
+    - name: Check internal links and publication boundaries
+      run: |
+        test ! -e _site/docs
+        python3 _outils/controle_liens.py _site --resume

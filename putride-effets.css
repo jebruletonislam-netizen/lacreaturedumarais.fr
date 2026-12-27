@@ -260,7 +260,7 @@ radial-gradient(ellipse 5% 38% at 10% 50%,var(--sm),transparent 72%),radial-grad
 .cgate:hover .cv-t,.cgate:focus-visible .cv-t{color:#fff;text-shadow:0 .2rem 0 #000,0 0 1.6rem #ffcc00,.18rem .18rem 0 #e10019}
 @media (max-width:899px){.cv-t{font-size:3.5rem;letter-spacing:.04em}.cv-s{font-size:.95rem}.cv-txt{padding:1.2rem 1rem 1.5rem}}
 /* le vitrail des cachots (porte à mot de passe et portail) : deux états entre lesquels il pulse lentement ;
-   les lettres du mot de passe s'inscrivent dans les huit quadrilobes d'en haut : ÉPHÉBAAL */
+   les lettres tapées s'inscrivent dans les huit quadrilobes d'en haut */
 .vt2{position:relative;display:block;aspect-ratio:16/9;width:100%;max-width:64rem;margin:0 auto 1.4rem;overflow:hidden;background:#030308;container-type:inline-size;border:.2rem solid #d9d9d9;box-shadow:0 0 0 .2rem #000,0 0 2.4rem rgba(225,40,50,.32);animation:vt-lueur 8s ease-in-out infinite}
 .vt2>img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none}
 .vt2 .v1{transform:scale(1.0294);transform-origin:49.8% 31%}

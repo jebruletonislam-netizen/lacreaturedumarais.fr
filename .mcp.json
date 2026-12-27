@@ -1,0 +1,72 @@
+{
+	"mcpServers": {
+		"playwright": {
+			"type": "stdio",
+			"command": "node",
+			"args": [
+				"_outils\\mcp-navigateur.mjs",
+				"playwright",
+				"--yes",
+				"@playwright/mcp@0.0.88",
+				"--browser=msedge",
+				"--headless",
+				"--isolated",
+				"--no-webmcp"
+			],
+			"tools": [
+				"browser_navigate",
+				"browser_snapshot",
+				"browser_take_screenshot",
+				"browser_console_messages",
+				"browser_network_requests",
+				"browser_resize"
+			]
+		},
+		"devtools-edge": {
+			"type": "stdio",
+			"command": "node",
+			"args": [
+				"_outils\\mcp-navigateur.mjs",
+				"devtools-edge",
+				"--yes",
+				"chrome-devtools-mcp@1.17.0",
+				"--executablePath=C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+				"--headless",
+				"--isolated",
+				"--no-usage-statistics",
+				"--no-performance-crux",
+				"--no-javascript-evaluation",
+				"--no-file-navigations",
+				"--redact-network-headers"
+			],
+			"tools": [
+				"list_pages",
+				"new_page",
+				"close_page",
+				"take_snapshot",
+				"list_console_messages",
+				"list_network_requests",
+				"lighthouse_audit"
+			]
+		},
+		"context7": {
+			"type": "http",
+			"url": "https://mcp.context7.com/mcp",
+			"tools": ["resolve-library-id", "query-docs"]
+		},
+		"github": {
+			"type": "http",
+			"url": "https://api.githubcopilot.com/mcp/readonly",
+			"headers": {
+				"X-MCP-Tools": "search_repositories,get_file_contents,list_branches,list_commits,get_commit"
+			},
+			"tools": [
+				"search_repositories",
+				"get_file_contents",
+				"list_branches",
+				"list_commits",
+				"get_commit"
+			]
+		}
+	}
+}
