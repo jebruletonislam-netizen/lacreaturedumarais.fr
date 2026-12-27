@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 /_site/
 /.jekyll-cache/
+/_audits/
 .env*
 *.pem
 *.key

@@ -27,26 +27,24 @@ Work like a designer doing a redline pass, one layer at a time, across the whole
 - **A recognizable product.** Use the product's own language, content and identity. Show real product material or clearly labeled sample output when it helps someone decide or act.
 - **Clear controls and content.** Keep navigation, labels and states easy to scan at the screen's working density.
 
-Which visual styles tend to work, and which fail, is in [references/visuals.md](references/visuals.md). Finished examples to learn from are in [references/refs.md](references/refs.md), and code treatments like drawing an image in glyphs are in [references/effects.md](references/effects.md).
+Use the product's real content, assets, and established design tokens as references. Do not add a visual treatment just to make the page look more distinctive.
 
 ## Run it
 
 1. **Look at the screen.** Find the files that render it. If you can run the app or open the file in a browser and take a screenshot, do it, so you judge what people see and not only the code.
-   - Only a link to a live site, no code? Inspect the live page for the audit. For implementation, save it with `node <skill folder>/scripts/snapshot.mjs <url> unslop/original.html` and work on a copy. A local HTML file works in place of the URL. Add `--dark` or `--light` to match the theme the user sees. It also saves `original.live.png`, a screenshot of the live page, so render the saved copy and compare the two before you start. The script scrolls through the page first, so lazy-loaded sections and images are captured. Describe script-drawn animations from the live page when the static copy loses them.
+   - Only a live URL, no code? Inspect it with an available browser. If no browser is available, state that visual inspection is blocked; do not add a snapshot dependency.
    - Only a screenshot? Use it as the visual baseline. Rebuild it in static HTML first only if a rendered original is needed for comparison or recording.
    - For a redesign from either source, describe the result as a static handoff for the site owner.
-2. **Audit.** Identify the main tasks, what success looks like, and which parts of the existing design support them. Read the page in order as well as inspecting individual components. Use [references/signs.md](references/signs.md) for structural, editorial and visual clues, and [references/rtl.md](references/rtl.md) for RTL work. Record the baseline state, actions and observed results when feasible. Rank findings by impact, starting with blockers, then task friction and cosmetic inconsistencies. For each substantial issue, name where it occurs and what it costs the user. Flag existing defects outside scope in the handoff.
+2. **Audit.** Identify the main tasks, what success looks like, and which parts of the existing design support them. Read the page in order as well as inspecting individual components. Record the baseline state, actions and observed results when feasible. Rank findings by impact, starting with blockers, then task friction and cosmetic inconsistencies. For each substantial issue, name where it occurs and what it costs the user. Flag existing defects outside scope in the handoff.
 3. **Decide how much to change.** Let the impact and scope of the findings determine the work.
    - **Targeted polish.** Fix what the audit found. Keep the existing brand and section order. A single serious defect can call for a focused fix even when the screen looks polished.
    - **Substantial redesign.** Use the relevant passes when multiple layers obscure the task or the composition itself causes friction. Reorder sections within the requested redesign scope when the audit shows a concrete benefit to the task. Preserve the content, workflow and dependencies between sections.
    - **Already works well.** Say so and limit changes to any specific refinement requested by the user.
 4. **Set the direction.** Use the five prompts below. Share the direction early for a substantial redesign. For an audit-only request, deliver the findings and direction here. Proceed with edits when the user requested implementation and the product gives a clear direction. Pause when the user asked to approve the direction or a material brand or scope decision needs their input.
 5. **Use the passes.** Address in-scope blockers first. Use the passes below in the order that makes related changes easiest to verify.
-6. **Check.** Use the checklist below. Read [references/verification.md](references/verification.md) when changing interactions, responsive structure, or assets that affect loading or responsiveness. Repeat the baseline task and inspect the result at the affected sizes and states.
+6. **Check.** Use the checklist below. Repeat the baseline task and inspect the result at the affected sizes and states.
 7. **Report** the direction, the meaningful changes, the observed check results and any important gaps. Include an image prompt if it helps the handoff.
-8. **Record a video when requested.** Follow [references/story.md](references/story.md). If requested up front, capture each pass as you go.
-
-Use [references/tokens.md](references/tokens.md) when the project needs a starting scale. An established design system and the needs of the task take precedence over these defaults.
+8. **Record a video when requested.** Use an available recording tool and report any capture limits.
 
 ## Direction
 
@@ -143,9 +141,9 @@ Preserve the product name and wordmark. Build around established brand assets, d
 - When a visual helps the landing hero, use it to show something true about the product.
 - Lead with data, controls or the real materials people work with on app screens. Use imagery where it helps users recognize, understand or compare content.
 - Prefer an existing product view, photo, screenshot or useful sample output when it answers the visitor's question. If a scene adds context or character, make room for readable text at all crops. Build previews with the project's components and clearly illustrative data.
-- When a particular visual decision is unresolved, use [references/refs.md](references/refs.md) to study a quality such as crop, contrast or placement. Choose the subject and layout from the product.
+- When a visual decision is unresolved, compare real product content at the affected crops and contrast levels. Choose the subject and layout from the product.
 - If an asset is unavailable, use a complete text or product-led composition. Record any proposed visual in the handoff.
-- How to pick the subject, the prompt recipe and how to place the image are in [references/visuals.md](references/visuals.md). Read it before this pass.
+- If a visual asset is unavailable, use an existing asset or a text-led composition. Do not generate or publish new media without approval.
 
 ## 9. Motion
 
@@ -171,4 +169,4 @@ Preserve the product name and wordmark. Build around established brand assets, d
 - [ ] **Contrast and semantics.** Verify the edited foreground and background pairs in their actual states, including text over images. Preserve accessible labels, meaningful image alternatives and visible, unobscured keyboard focus. Honor reduced motion when the edit touches animation.
 - [ ] **Behavior.** Replay the baseline path and confirm its outcome. Exercise keyboard navigation, changed controls and relevant states such as loading, empty or error. Use the project's available tests. For static handoffs, verify the layout and identify interactions that need wiring or verification.
 - [ ] **Performance, when affected.** Check whether new assets, fonts or effects delay visible content, shift the layout or slow interactions. Use comparable before-and-after measurements when available.
-- [ ] **Right to left.** When applicable, check document direction, logical alignment, directional icons and mixed text according to [references/rtl.md](references/rtl.md).
+- [ ] **Right to left.** When applicable, check document direction, logical alignment, directional icons, and mixed text.
