@@ -3,7 +3,8 @@
    d'un appui sur le fond ou de la touche Échap. Sur ordinateur, le plan reste affiché à gauche : rien ne se passe ici. */
 (function(){
   'use strict';
-  if((window.CALME!=null?window.CALME:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))[].forEach.call(document.querySelectorAll('svg.plan'),function(v){try{v.pauseAnimations();}catch(_){}});
+  /* Aucune boucle ambiante dans le plan : les chauves-souris du clocher et l'eau du baptistère restent figées (seul le survol du baptistère les fait réagir). */
+  [].forEach.call(document.querySelectorAll('svg.plan'),function(v){try{v.pauseAnimations();}catch(_){}});
   /* ---------- les pas : ils s'effacent derrière le visiteur et se redessinent à chaque arrivée (et à l'ouverture de la feuille) ---------- */
   function rejoue(){
     [].forEach.call(document.querySelectorAll('svg.plan .pl-pas'),function(g){var n=g.cloneNode(true);g.parentNode.replaceChild(n,g);});

@@ -3,7 +3,10 @@ import os
 import json
 import re
 import unittest
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 
 ROOT = Path(__file__).resolve().parents[1]
 VERROU = re.compile(
@@ -61,13 +64,28 @@ class Parcours(unittest.TestCase):
     def setUpClass(cls):
         from playwright.sync_api import sync_playwright
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel="msedge")
+        cls.addClassCleanup(cls.playwright.stop)
+        cls.browser = cls.playwright.chromium.launch(channel=os.environ.get("LCDM_BROWSER", "msedge"))
+        cls.addClassCleanup(cls.browser.close)
         cls.base = os.environ["EGOUTS_BASE_URL"].rstrip("/")
+        if cls.base == "local":
+            class Apercu(SimpleHTTPRequestHandler):
+                def log_message(self, format, *args):
+                    # Ne pas consigner les URL des parcours.
+                    pass
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.playwright.stop()
+                def copyfile(self, source, outputfile):
+                    try:
+                        super().copyfile(source, outputfile)
+                    except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                        # Edge annule les téléchargements en cours quand le test ferme la page.
+                        self.close_connection = True
+
+            serveur = ThreadingHTTPServer(("127.0.0.1", 0), partial(Apercu, directory=ROOT))
+            cls.addClassCleanup(serveur.server_close)
+            Thread(target=serveur.serve_forever, daemon=True).start()
+            cls.addClassCleanup(serveur.shutdown)
+            cls.base = f"http://127.0.0.1:{serveur.server_port}"
 
     def etat(self, page, lieu, niveau, cave="", detour=""):
         page.wait_for_function(
@@ -222,20 +240,23 @@ class Parcours(unittest.TestCase):
 
     def test_ver_du_baptistere_contexte_et_consentement(self):
         context = self.browser.new_context(reduced_motion="reduce")
-        endpoint = "https://ver-tests.workers.dev/chat"
+        # Même origine HTTPS fictive pour la page et le service, sans relâcher la CSP de l'aperçu.
+        origine = "https://egouts.test"
+        endpoint = origine + "/chat"
         envois = []
+
+        def apercu(route):
+            chemin = route.request.url.removeprefix(origine)
+            route.fulfill(response=route.fetch(url=self.base + chemin))
+
+        context.route(origine + "/**", apercu)
         context.route("**/ver-ia.json*", lambda route: route.fulfill(
             content_type="application/json", body=json.dumps({"url": endpoint})))
 
         def service(route):
-            headers = {"Access-Control-Allow-Origin": self.base,
-                       "Access-Control-Allow-Methods": "POST",
-                       "Access-Control-Allow-Headers": "Content-Type"}
-            if route.request.method == "OPTIONS":
-                route.fulfill(status=204, headers=headers)
-                return
+            self.assertEqual(route.request.method, "POST")
             envois.append(route.request.post_data_json)
-            route.fulfill(headers=headers, content_type="application/json", body=json.dumps({
+            route.fulfill(content_type="application/json", body=json.dumps({
                 "text": "Je circule sous les margelles.", "sources": [],
                 "suites": ["Qui est la Gargouille ?"], "truncated": False,
             }))
@@ -245,7 +266,7 @@ class Parcours(unittest.TestCase):
             page = context.new_page()
             erreurs = []
             page.on("pageerror", lambda error: erreurs.append(str(error)))
-            page.goto(self.base + "/egouts/")
+            page.goto(origine + "/egouts/")
             self.etat(page, "carrefour", 0)
             self.assertFalse(page.locator("#dd-ver").is_visible())
             self.pas(page, "g")
@@ -406,7 +427,7 @@ class Parcours(unittest.TestCase):
                         page.locator("#lv-cote-b").click()
                     page.locator("#lv-q").fill("loup-garou")
                     page.locator("#lv-q").press("Enter")
-                    page.wait_for_function("document.querySelector('#lv-etat').textContent.includes('occurrence')")
+                    page.locator("#lv-etat").filter(has_text="occurrence").wait_for()
                     page.locator("#lv-resultats button").first.click()
                     page.wait_for_function(charge)
                     self.assertGreater(page.locator(".lv-marques mark").count(), 0)

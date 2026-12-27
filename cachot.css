@@ -7,9 +7,8 @@
 html,body{background:#000}
 body.cachot{background:#060606 var(--pierre) 0 0/38rem 38rem}
 
-/* ---------- la lampe : une torche qui suit le curseur, le reste de la cellule reste dans la pénombre ---------- */
-body.cachot::after{content:"";position:fixed;inset:0;z-index:25;pointer-events:none;background:radial-gradient(circle 34rem at var(--mx,50%) var(--my,34%),rgba(255,240,200,.05) 0,rgba(0,0,0,.14) 42%,rgba(0,0,0,.46) 100%);animation:cr-vacille 7s ease-in-out infinite}
-@keyframes cr-vacille{0%,100%{opacity:1}12%{opacity:.93}13%{opacity:1}41%{opacity:.96}43%{opacity:.9}44%{opacity:1}72%{opacity:.95}}
+/* ---------- la bougie : une vignette fixe, sans mouvement ni suivi du curseur (calque V3 en fin de cascade) ---------- */
+body.cachot::after{content:"";position:fixed;inset:0;z-index:25;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 30%,transparent 60%,rgba(0,0,0,.2) 100%)}
 
 /* ---------- en-tête : linteau de fer, logo, piliers en pleurs, croix, torche ---------- */
 .cachot header{overflow:hidden;background:linear-gradient(#050505,#000);border-bottom:.5rem solid #fff;box-shadow:0 .3rem 0 var(--rouge),0 1.2rem 2.4rem rgba(0,0,0,.9)}
@@ -54,8 +53,7 @@ body.cachot::after{content:"";position:fixed;inset:0;z-index:25;pointer-events:n
 @keyframes cr-flotte{0%{transform:translate(0,0);opacity:0}12%{opacity:.7}60%{opacity:.35}100%{transform:translate(-5rem,-44rem);opacity:0}}
 
 .cachot .kicker{display:inline-block;margin:0 0 1.1rem;padding:.2rem 1.1rem .1rem;background:var(--rouge);color:#fff;font-size:1.25rem;letter-spacing:.34em;text-shadow:none;box-shadow:.3rem .3rem 0 #000}
-.cachot h1{font-family:"Religath","Religath Ligatures","Cinzel",Georgia,serif;font-weight:700;font-size:4.2rem;line-height:1.08;letter-spacing:.1em;margin:0 0 1.6rem;color:#f4f4f4;text-shadow:0 -.08rem 0 #000,0 .1rem 0 rgba(255,255,255,.28),0 .4rem 1rem #000;animation:cr-glitch 5.2s steps(1,end) infinite}
-@keyframes cr-glitch{0%,89%,100%{text-shadow:0 -.08rem 0 #000,0 .1rem 0 rgba(255,255,255,.28),0 .4rem 1rem #000}90%{text-shadow:-.05em 0 var(--rouge),.05em 0 var(--jaune)}92%{text-shadow:.07em 0 var(--rouge),-.06em 0 var(--jaune)}94%{text-shadow:-.03em 0 var(--rouge),.03em 0 var(--jaune)}96%{text-shadow:0 -.08rem 0 #000,0 .1rem 0 rgba(255,255,255,.28),0 .4rem 1rem #000}}
+.cachot h1{font-family:"Religath","Religath Ligatures","Cinzel",Georgia,serif;font-weight:700;font-size:4.2rem;line-height:1.08;letter-spacing:.1em;margin:0 0 1.6rem;color:#f4f4f4;text-shadow:0 -.08rem 0 #000,0 .1rem 0 rgba(255,255,255,.28),0 .4rem 1rem #000}
 .cachot h2{position:relative;font-family:"Religath","Religath Ligatures","Cinzel",Georgia,serif;font-weight:700;font-size:2.1rem;letter-spacing:.1em;margin:3rem 0 1.5rem;padding-bottom:.9rem;border-bottom:.18rem solid #fff;text-shadow:0 .1rem .5rem #000}
 .cachot h2::after{content:"";position:absolute;left:0;bottom:-.5rem;width:7rem;height:.5rem;background:var(--rouge)}
 .cachot h3{font-family:"Religath","Religath Ligatures","Cinzel",Georgia,serif;font-weight:700;letter-spacing:.08em}

@@ -75,6 +75,19 @@
     HI=new Image();HI.decoding='async';HI.src='/images/putride/ver-tete.webp?v=1';
   }
   function pret(){return !!(BI&&BI.complete&&BI.naturalWidth>0);}
+  /* la tête avec le bas du cou en fondu : coupée net, elle débordait du corps */
+  var HF=null;
+  function teteFondue(){
+    if(HF)return HF;
+    try{
+      var w=HI.naturalWidth,h=HI.naturalHeight,cv=document.createElement('canvas'),x=cv.getContext('2d'),g;
+      cv.width=w;cv.height=h;x.drawImage(HI,0,0);
+      g=x.createLinearGradient(0,h*.8,0,h);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');
+      x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,h*.8,w,h*.2);
+      HF=cv;
+    }catch(_){HF=HI;}
+    return HF;
+  }
   function bapt(c,x,y,R,al,sc,open,blood,t,rip){
     if(al<=.01||!pret())return;
     /* l'image fait 436 x 420 pour une margelle de 214 px de demi-largeur ; le bassin occupe 190 x 188 */
@@ -117,30 +130,77 @@
   }
 
   /* ---------- le ver ---------- */
-  function dessineVer(c,pts,hx,hy,L,TH,sp,clips,tNow,inverse){
-    var out=[],acc=0,tgt=0,i=pts.length-1,k=0,ax=hx,ay=hy,dx,dy,d,q,f;
+  function dessineVer(c,pts,hx,hy,L,TH,sp,clips,tNow,inverse,nocurl,classic){
+    var out=[],acc=0,tgt=0,i=pts.length-1,k=0,ax=hx,ay=hy,dx,dy,d,q,f,st;
+    /* d'après ver-rendu.jpg : le cou s'évase sous la tête, le corps reste plein puis s'affine régulièrement jusqu'à un bout arrondi (un tiers du diamètre) ;
+       les anneaux se resserrent avec le diamètre ; « classic » garde l'ancien tracé (le dédale) */
+    function prof(t){return classic?(t>.55?1-.62*smooth((t-.55)/.45):1):(t<.15?1.32-.32*smooth(t/.15):1-.63*Math.pow((t-.15)/.85,1.1));}
     out.push({x:hx,y:hy,b:pts[i]?pts[i].b:0,ln:pts[i]?pts[i].ln:-1,f:0});
     for(;i>0&&tgt<L;i--){
       dx=pts[i-1].x-ax;dy=pts[i-1].y-ay;d=Math.hypot(dx,dy);
       if(d<.001)continue;
-      while(acc+d>=tgt+sp&&tgt+sp<=L){
-        tgt+=sp;q=(tgt-acc)/d;
+      while(st=classic?sp:sp*.72*Math.max(.42,prof(tgt/L)),acc+d>=tgt+st&&tgt+st<=L){
+        tgt+=st;q=(tgt-acc)/d;
         out.push({x:ax+dx*q,y:ay+dy*q,b:pts[i-1].b,ln:pts[i-1].ln,f:tgt/L});
       }
       acc+=d;ax=pts[i-1].x;ay=pts[i-1].y;
     }
-    var n=out.length,r0=TH/2;
-    function rad(o,idx){var t=o.f;return r0*(t>.55?1-.62*smooth((t-.55)/.45):1)*(idx<3?1+.05*idx:1);}
+    var n=out.length,r0=TH/2*(classic||nocurl?1:1.2),side=inverse?-1:1,hd=[],sg=[],nm=[],u,bend,p0,p1,off,o2;
+    function rad(o,idx){return r0*prof(o.f)*(classic&&idx<3?1+.05*idx:1)*(o.pw||1);}
+    /* un ver vivant, pas une image : une onde de torsion descend sans cesse de la tête vers la queue (de plus en plus ample), le corps se gonfle et se pince en
+       la suivant, et le bout se déroule puis se renroule en crochet, comme celui de l'image */
+    if(!nocurl&&!classic&&n>8){
+      var kw=TAU/(TH*7.5),w1=TAU*.62,tc;
+      for(i=0;i<n;i++){p0=out[Math.max(0,i-1)];p1=out[Math.min(n-1,i+1)];dx=p1.x-p0.x;dy=p1.y-p0.y;d=Math.hypot(dx,dy)||1;nm[i]=[-dy/d,dx/d];}
+      for(i=1;i<n;i++){
+        o2=out[i];if(o2.b)continue;
+        f=o2.f*L;
+        off=TH*((.12+1.1*smooth((o2.f-.1)/.9))*Math.sin(kw*f-w1*tNow)+.45*smooth((o2.f-.55)/.45)*Math.sin(kw*1.7*f-w1*2.3*tNow+1.7))*smooth(o2.f/.22)*side;
+        o2.x+=nm[i][0]*off;o2.y+=nm[i][1]*off;
+        o2.pw=1+.07*Math.sin(kw*1.2*f-w1*1.6*tNow)*smooth(o2.f/.3);
+      }
+      for(i=1;i<n;i++){hd[i]=Math.atan2(out[i].y-out[i-1].y,out[i].x-out[i-1].x);sg[i]=Math.hypot(out[i].x-out[i-1].x,out[i].y-out[i-1].y);}
+      tc=1.5+.6*Math.sin(tNow*.85)+.25*Math.sin(tNow*2.1+1);
+      for(i=1;i<n;i++){
+        if(out[i].f<.7||out[i].b)continue;
+        bend=side*tc*Math.pow(smooth((out[i].f-.7)/.3),1.5);
+        out[i].x=out[i-1].x+Math.cos(hd[i]+bend)*sg[i];out[i].y=out[i-1].y+Math.sin(hd[i]+bend)*sg[i];
+      }
+    }
     function pass(sel,fn){for(k=n-1;k>=0;k--)if(sel(out[k]))fn(out[k],k);}
     function tout(fnSel){
-      /* d'après l'image de référence : chair rose annelée, liseré pâle, lueur rouge tout autour */
-      pass(fnSel,function(o){c.save();c.shadowColor='rgba(255,36,48,.85)';c.shadowBlur=Math.max(4,rad(o)*1.1);c.fillStyle='#f1d3cc';c.beginPath();c.arc(o.x,o.y,rad(o)+1.2,0,TAU);c.fill();c.restore();});
-      pass(fnSel,function(o,i){c.fillStyle=(i%2===0)?'#c98085':'#d8979a';c.beginPath();c.arc(o.x,o.y,rad(o),0,TAU);c.fill();});
+      /* d'après l'image : chair rose annelée et luisante, liseré pâle ; plus de grosse lueur rouge (le dédale garde l'ancienne) */
+      if(classic)pass(fnSel,function(o){c.save();c.shadowColor='rgba(255,36,48,.85)';c.shadowBlur=Math.max(4,rad(o)*1.1);c.fillStyle='#f1d3cc';c.beginPath();c.arc(o.x,o.y,rad(o)+1.2,0,TAU);c.fill();c.restore();});
+      else pass(fnSel,function(o){c.save();c.shadowColor='rgba(40,0,10,.55)';c.shadowBlur=Math.max(2,rad(o)*.5);c.shadowOffsetY=Math.max(1,rad(o)*.18);c.fillStyle='#f6ddd3';c.beginPath();c.arc(o.x,o.y,rad(o)+Math.max(.8,rad(o)*.07),0,TAU);c.fill();c.restore();});
       pass(fnSel,function(o,i){
-        var p=out[Math.max(0,i-1)],q=out[Math.min(n-1,i+1)],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1,r=rad(o);
-        c.strokeStyle='rgba(110,46,56,.5)';c.lineWidth=Math.max(.8,r*.12);c.beginPath();c.moveTo(o.x-dy/d*r*.9,o.y+dx/d*r*.9);c.lineTo(o.x+dy/d*r*.9,o.y-dx/d*r*.9);c.stroke();
+        if(classic){c.fillStyle=(i%2===0)?'#c98085':'#d8979a';c.beginPath();c.arc(o.x,o.y,rad(o),0,TAU);c.fill();return;}
+        var r=rad(o),g=c.createRadialGradient(o.x-r*.34,o.y-r*.4,r*.06,o.x,o.y,r*1.02);
+        g.addColorStop(0,'#f4cbc4');g.addColorStop(.45,'#dc9a98');g.addColorStop(1,i%2===0?'#a9585f':'#ad5c63');
+        c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,TAU);c.fill();
       });
-      pass(fnSel,function(o){c.fillStyle='rgba(255,236,226,.4)';c.beginPath();c.arc(o.x-rad(o)*.28,o.y-rad(o)*.3,rad(o)*.36,0,TAU);c.fill();});
+      pass(fnSel,function(o,i){
+        var p=out[Math.max(0,i-1)],q=out[Math.min(n-1,i+1)],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy)||1,r=rad(o),nx=dy/d,ny=-dx/d,bw;
+        if(classic){c.strokeStyle='rgba(110,46,56,.5)';c.lineWidth=Math.max(.8,r*.12);c.beginPath();c.moveTo(o.x-nx*r*.9,o.y-ny*r*.9);c.lineTo(o.x+nx*r*.9,o.y+ny*r*.9);c.stroke();return;}
+        /* un anneau : pli sombre légèrement courbé, et sa crête claire juste derrière */
+        bw=r*.22;
+        c.lineWidth=Math.max(.6,r*.07);c.strokeStyle='rgba(120,44,56,.34)';
+        c.beginPath();c.moveTo(o.x-nx*r*.92,o.y-ny*r*.92);c.quadraticCurveTo(o.x-dx/d*bw,o.y-dy/d*bw,o.x+nx*r*.92,o.y+ny*r*.92);c.stroke();
+        c.strokeStyle='rgba(255,226,216,.16)';
+        c.beginPath();c.moveTo(o.x-nx*r*.8+dx/d*r*.1,o.y-ny*r*.8+dy/d*r*.1);c.quadraticCurveTo(o.x-dx/d*bw*.6,o.y-dy/d*bw*.6,o.x+nx*r*.8+dx/d*r*.1,o.y+ny*r*.8+dy/d*r*.1);c.stroke();
+      });
+      if(classic){pass(fnSel,function(o){c.fillStyle='rgba(255,236,226,.4)';c.beginPath();c.arc(o.x-rad(o)*.28,o.y-rad(o)*.3,rad(o)*.36,0,TAU);c.fill();});return;}
+      /* le reflet luisant de l'image : une bande pâle continue, décalée vers la lumière (haut-gauche) d'autant que la normale lui fait face */
+      var lx=null,ly=null,lk=-9,pas=[];
+      pass(fnSel,function(o,i){
+        var p=out[Math.max(0,i-1)],q=out[Math.min(n-1,i+1)],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,r=rad(o),nx=-dy/d,ny=dx/d,pr=nx*-.55+ny*-.83;
+        pas.push([o.x+nx*r*.5*pr,o.y+ny*r*.5*pr,r,i]);
+      });
+      c.save();c.lineCap='round';
+      [[.22,.34],[.07,.5]].forEach(function(z){
+        c.strokeStyle='rgba(255,244,238,'+z[1]+')';lk=-9;
+        pas.forEach(function(v){if(lk===v[3]+1){c.lineWidth=Math.max(.6,v[2]*z[0]);c.beginPath();c.moveTo(lx,ly);c.lineTo(v[0],v[1]);c.stroke();}lx=v[0];ly=v[1];lk=v[3];});
+      });
+      c.restore();
     }
     /* les anneaux passés derrière le texte sont masqués là où se trouve la ligne */
     var gi,seen={};
@@ -155,11 +215,16 @@
     if(n>1){
       var h=out[0],nx=out[Math.min(3,n-1)],a=Math.atan2(h.y-nx.y,h.x-nx.x);
       if(HI&&HI.complete&&HI.naturalWidth){
-        var sw=TH*2.6,sh=sw*HI.naturalHeight/HI.naturalWidth;
+        var sw=TH*2.6,sh=sw*HI.naturalHeight/HI.naturalWidth,kk=sw/HI.naturalWidth;
         /* le visage regarde le visiteur, comme sur l'image : il reste droit, et s'incline un peu du côté où le ver avance */
         c.save();c.translate(h.x,h.y);c.rotate((inverse?Math.PI:0)+Math.cos(a)*.32+Math.sin(tNow*6)*.06);
-        c.shadowColor='rgba(255,36,48,.85)';c.shadowBlur=TH*.8;
-        c.drawImage(HI,-sw/2,-sh+TH*.95,sw,sh);
+        if(classic){c.shadowColor='rgba(255,36,48,.85)';c.shadowBlur=TH*.8;c.drawImage(HI,-sw/2,-sh+TH*.95,sw,sh);}
+        else{
+          /* le fond de la gorge (la bouche de l'image est ajourée), puis la tête dont le cou se fond dans le corps */
+          c.fillStyle='#2a0709';c.beginPath();c.ellipse(-sw/2+72*kk,-sh+TH*.95+153*kk,37*kk,21*kk,0,0,TAU);c.fill();
+          c.shadowColor='rgba(40,0,10,.5)';c.shadowBlur=TH*.35;c.shadowOffsetY=TH*.08;
+          c.drawImage(teteFondue(),-sw/2,-sh+TH*.95,sw,sh);
+        }
         c.restore();
       }else{
         var hr=r0*1.28;
@@ -185,6 +250,8 @@
       +'@keyframes ver-tic{0%,86%,100%{transform:none}89%{transform:rotate(-8deg) scale(1.06)}92%{transform:rotate(7deg)}95%{transform:rotate(-4deg)}}'
       +'@keyframes ver-nait{0%{transform:scale(.15);opacity:0}100%{transform:none;opacity:1}}'
       +'@media (max-width:560px){.cn-b.ver-nid{right:5px;width:46px;height:53px}}'
+      +'.cn-b.ver-nid:not(.cn-cachot){right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}'
+      +'@media (max-width:560px){.cn-b.ver-nid:not(.cn-cachot){right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}}'
       +'.calme .ver-nid canvas{animation:none!important}.cn-cachot.ver-nid canvas,body.cachot .ver-cv{filter:grayscale(1)}'
       +'@media (prefers-reduced-motion:reduce){.ver-nid canvas{animation:none!important}}'
       +'@media print{.ver-nid{display:none!important}}';
@@ -234,7 +301,7 @@
     for(i=1;i<=6;i++)pts.push({x:l.x+(cx-l.x)*i/6*.7,y:l.y-i*1.9,b:0,ln:-1});
     for(i=1;i<pts.length;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);
     var h=pts[pts.length-1];
-    dessineVer(c,pts,h.x,h.y,len,6.6,1.8,[],0);
+    dessineVer(c,pts,h.x,h.y,len,6.6,1.8,[],0,false,true);
   }
   function nidVide(v,anim){
     if(!nid)return;
@@ -619,7 +686,7 @@
       pts.push(p);
     }
     var h=pts[pts.length-1];
-    dessineVer(c,pts,h.x,h.y,L,epaisseur,Math.max(1.5,epaisseur*.27),[],t,true);
+    dessineVer(c,pts,h.x,h.y,L,epaisseur,Math.max(1.5,epaisseur*.27),[],t,true,true,true);
   }
   document.addEventListener('coins:pret',function(){go();});
   document.addEventListener('ver:dialogue',function(e){dialogue=!!e.detail;if(dialogue)stopFx();else plan(premier?INITIAL:PERIODE);});

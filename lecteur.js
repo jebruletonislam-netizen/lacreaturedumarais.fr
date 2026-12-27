@@ -108,13 +108,21 @@
       n.classList.add('ov');
     }
   }
-  function setNames(t, a) { $('.lp-t').textContent = t || ''; $('.lp-a').textContent = a || ''; fitNames(); }
+  function setNames(t, a) {
+    $('.lp-t').textContent = t || ''; $('.lp-a').textContent = a || ''; fitNames();
+    /* touches média, écran verrouillé et casque affichent le titre en cours */
+    if ('mediaSession' in navigator && window.MediaMetadata) {
+      try { navigator.mediaSession.metadata = t ? new MediaMetadata({ title: t, artist: a || 'Cul-Pointu', album: 'La Créature du Marais', artwork: [{ src: '/images/favicon.png', type: 'image/png' }] }) : null; } catch (x) {}
+    }
+  }
   window.addEventListener('resize', fitNames);
   function setProg(pos, dur) {
     if (!el) return;
     var r = dur > 0 ? Math.min(1, Math.max(0, pos / dur)) : 0;
     $('.lp-fill').style.width = (r * 100) + '%';
     $('.lp-bar').setAttribute('aria-valuenow', Math.round(r * 100));
+    if (dur > 0) $('.lp-bar').setAttribute('aria-valuetext', fmt(pos) + ' sur ' + fmt(dur));
+    else $('.lp-bar').removeAttribute('aria-valuetext');
     $('.lp-cur').textContent = fmt(pos);
     $('.lp-dur').textContent = dur > 0 ? fmt(dur) : '0:00';
   }
@@ -161,13 +169,19 @@
     bar.addEventListener('pointerup', function () { drag = false; });
     bar.addEventListener('pointercancel', function () { drag = false; });
     bar.addEventListener('keydown', function (e) {
-      var d = e.key === 'ArrowRight' ? 5 : e.key === 'ArrowLeft' ? -5 : 0;
+      var d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 15, PageDown: -15 }[e.key];
+      if (e.key === 'Home') { e.preventDefault(); seek(0); return; }
       if (!d) return;
       e.preventDefault();
-      if (mode === 'au' && au.a) seekTo(au.a.currentTime + d, au.a.duration);
-      else if (mode === 'sc') seekTo(sc.pos / 1000 + d, sc.dur / 1000);
-      else if (mode === 'sp') seekTo(sp.pos / 1000 + d, sp.dur / 1000);
+      var p = pos();
+      seekTo(p[0] + d, p[1]);
     });
+  }
+  function pos() {
+    if (mode === 'au' && au.a) return [au.a.currentTime, au.a.duration];
+    if (mode === 'sc') return [sc.pos / 1000, sc.dur / 1000];
+    if (mode === 'sp') return [sp.pos / 1000, sp.dur / 1000];
+    return [0, 0];
   }
   function seekTo(s, dur) { if (dur > 0) seek(Math.min(1, Math.max(0, s / dur))); }
   function seek(r) {
@@ -501,6 +515,7 @@
     ms('pause', function () { if (el && mode) pause(); });
     ms('nexttrack', function () { if (el && mode) act('next'); });
     ms('previoustrack', function () { if (el && mode) act('prev'); });
+    ms('seekto', function (d) { if (el && mode && d && d.seekTime != null) { var p = pos(); seekTo(d.seekTime, p[1]); } });
   }
 
   window.LCMPlayer = { play: play, close: close, pause: pause };

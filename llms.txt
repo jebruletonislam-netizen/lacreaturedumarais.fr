@@ -13,9 +13,8 @@ Site officiel : https://lacreaturedumarais.fr/
 - [Sortie de Scatholique](https://lacreaturedumarais.fr/nouvelles/scatholique-quatrieme-single-d-in-odium-fidei/) : quatrième single d’In Odium Fidei ; [le clip et les photos de tournage](https://lacreaturedumarais.fr/nouvelles/scatholique-le-clip-est-sorti/)
 - [Vidéos](https://lacreaturedumarais.fr/videos/) : clips officiels
 - [FAQ](https://lacreaturedumarais.fr/faq/) : qui est Cul-Pointu, par quel album commencer, où écouter
-- [Presse](https://lacreaturedumarais.fr/presse/) : dossier de presse (PDF), visuels HD, extraits à citer
+- [Contact et presse](https://lacreaturedumarais.fr/contact/) : e-mail, dossier de presse (PDF), visuels HD, extraits à citer
 - [Press kit in English](https://lacreaturedumarais.fr/en/press/) : biographie, repères et extraits traduits, dossier PDF en anglais
-- [Contact](https://lacreaturedumarais.fr/contact/)
 - [Droits d’utilisation](https://lacreaturedumarais.fr/droits-d-utilisation/) : licence des photos et visuels
 - [Mentions légales](https://lacreaturedumarais.fr/mentions-legales/) : éditeur, hébergement, formulaire de contact
 
@@ -39,7 +38,7 @@ Site officiel : https://lacreaturedumarais.fr/
 ## Photos et visuels
 - [Portrait officiel de Tancrède Charon, alias Cul-Pointu et La Créature du Marais](https://lacreaturedumarais.fr/images/creature.webp) : robe noire et lance, image HD ; [page source](https://lacreaturedumarais.fr/la-creature-du-marais/)
 - [Miniature de Chimaera Rothomagensis](https://lacreaturedumarais.fr/images/miniature-chimaera-rothomagensis.jpg) : la Créature frappe aux portes de Saint-Patrice, à Rouen, une torche à la main ; [récit et contexte](https://lacreaturedumarais.fr/video/clip-chimaera/)
-- Pochettes : en tête de chaque page album ou single de la [Discographie](https://lacreaturedumarais.fr/discographie/), en haute définition sur la page [Presse](https://lacreaturedumarais.fr/presse/)
+- Pochettes : en tête de chaque page album ou single de la [Discographie](https://lacreaturedumarais.fr/discographie/), en haute définition sur la page [Contact et presse](https://lacreaturedumarais.fr/contact/)
 - [Scatholique : clip et photos de tournage](https://lacreaturedumarais.fr/nouvelles/scatholique-le-clip-est-sorti/) : clip du quatrième single d’In Odium Fidei (6 janvier 2027) ; [page du clip](https://lacreaturedumarais.fr/video/clip-scatholique/) avec sa [miniature](https://lacreaturedumarais.fr/images/miniature-scatholique.jpg)
 - [Monsieur Clergé : clip et photos](https://lacreaturedumarais.fr/video/clip-monsieur-clerge/) : clip du troisième single d’In Odium Fidei (30 novembre 2026)
 - Photos du tournage de Misérables (Rouen) : [Il y a des choses qui puent à Rouen](https://lacreaturedumarais.fr/nouvelles/il-y-a-des-choses-qui-puent-a-rouen/) et [page du clip](https://lacreaturedumarais.fr/video/clip-miserables/)

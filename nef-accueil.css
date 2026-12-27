@@ -1,0 +1,317 @@
+/* =========================================================================
+   LA NEF — accueil (v3)
+   Une seule page vivante : héros, dernier méfait, univers, étagère de
+   disques, bande de clips, nouvelles, archives. Les sections internes
+   de l'ancienne page unique (biographie, contact, archives…) restent
+   routables par le hash : leur peau est dans nef-contenu.css.
+   ========================================================================= */
+
+/* routage de la page unique : une section visible à la fois */
+.pg{display:none}
+.pg.on,.nojs .pg{display:block}
+.fold-hide{display:none!important}
+[hidden]{display:none!important}
+body[data-via-ust] #archive-objets .back{display:none}
+
+.wrap{display:block;width:100%;max-width:none;margin:0;padding:0}
+main{
+  display:block;min-width:0;overflow-x:clip;
+  --pad:max(var(--gut),calc((100% - var(--max))/2));
+}
+main>.pg>*{padding-inline:var(--pad)}
+
+/* ---- en-tête de section : filet, repère rouge, titre ---- */
+.nef-sec-tete,
+#accueil .blk>h2{
+  position:relative;
+  padding-top:var(--e4);margin:0 0 var(--e8);
+  border-top:1px solid var(--filet);
+}
+.nef-sec-tete::before,
+#accueil .blk>h2::before{
+  content:"";position:absolute;left:0;top:-1px;width:3rem;height:2px;background:var(--rouge);
+}
+.nef-sec-tete h2,
+#accueil .blk>h2{
+  font:400 min(clamp(2.1rem,3.6vw,3.3rem),var(--t-2))/1.05 var(--f-t);letter-spacing:.02em;color:var(--ivoire);
+  text-wrap:balance;
+}
+.nef-sec-tete h2 a{color:inherit;text-decoration:none}
+.nef-sec-tete h2 a::after{
+  content:"\2192";display:inline-block;margin-left:.45em;color:var(--or);
+  font-family:var(--f-u);transition:transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.nef-sec-tete h2 a:hover,.nef-sec-tete h2 a:focus-visible{color:var(--or)}
+.nef-sec-tete h2 a:hover::after,.nef-sec-tete h2 a:focus-visible::after{transform:translateX(.3em)}
+.nef-sec:empty{display:none}
+
+/* rythme vertical de l'accueil : des silences de longueurs différentes, pas un métronome */
+#accueil{--sp:clamp(5rem,10vw,9rem)}
+@media (min-width:900px){
+  #accueil>*+*{margin-top:var(--sp)}
+  #accueil>.nef-fil+.nef-hero{margin-top:0}
+  #accueil>.nef-hero+*{margin-top:clamp(3rem,5vw,5rem)}
+  #accueil>.nef-univers{margin-top:calc(var(--sp)*.8)}
+  #accueil>.nef-nouvelles{margin-top:calc(var(--sp)*1.1)}
+  #accueil>#home-disco{margin-top:calc(var(--sp)*1.2)}
+  #accueil>#dernier-mefait{margin-top:calc(var(--sp)*1.2)}
+  #accueil>.nef-archives{margin-top:calc(var(--sp)*1.3)}
+}
+
+/* ======================= HÉROS ======================= */
+.nef-hero{
+  position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;
+  min-height:clamp(26rem,calc(100svh - var(--bar) - var(--bar-marque) - 4rem),42rem);
+  padding-block:var(--e12);
+  overflow:hidden;
+  background:radial-gradient(60% 80% at 50% 120%,rgba(0,0,128,.22),transparent 70%);
+}
+.nef-hero-copy{display:flex;flex-direction:column;align-items:center;width:100%;text-align:center}
+.nef-hero-copy>span:nth-of-type(2){order:1;display:block;margin:0 0 var(--e4);font:400 1.15rem/1.2 var(--f-u);letter-spacing:.28em;color:var(--rouge-vif)}
+.nef-hero-copy>h1{
+  order:2;margin:0;
+  font:400 var(--t-max)/.94 var(--f-t);letter-spacing:0;color:var(--or);
+}
+/* une seule ligne partout, jamais un mot coupé */
+.nef-hero-copy>h1{white-space:nowrap}
+.nef-hero-copy>span:nth-of-type(1){order:3;display:block;margin:var(--e6) 0 0;font:400 clamp(1.35rem,2vw,1.8rem)/1.3 var(--f-t);letter-spacing:.03em;color:var(--ivoire)}
+.nef-hero-copy>.mq{order:4;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--e2);margin-top:var(--e8)}
+.nef-hero-copy .mq .btn{margin:0}
+.mq-desktop-only{display:none!important}
+.mq-mobile-only{display:none!important}
+
+/* ======================= FIL DU DERNIER MÉFAIT (ordinateur) ======================= */
+.nef-fil{display:none}
+@media (min-width:900px){
+  .nef-fil{
+    position:relative;overflow:hidden;display:grid;grid-template-columns:3rem auto auto;grid-template-rows:1.1rem auto auto;
+    justify-content:center;align-items:center;gap:0 var(--e4);
+    padding-block:var(--e2);border-block:1px solid var(--filet-or);color:var(--ivoire);text-decoration:none;
+    background:linear-gradient(90deg,transparent,rgba(255,0,0,.2) 30%,rgba(0,0,128,.16) 70%,transparent),var(--noir-2);
+  }
+  .nef-fil img{grid-column:1;grid-row:1/4;display:block;width:3rem;height:3rem;object-fit:cover;box-shadow:0 0 0 1px var(--filet-or)}
+  .nef-fil .nb-k{grid-column:2;grid-row:1;font:400 .85rem/1.1rem var(--f-u);letter-spacing:.22em;color:var(--rouge-vif)}
+  .nef-fil .nb-d{grid-column:2;grid-row:2;margin:.1rem 0 .15rem;font:400 .8rem/1 var(--f-u);letter-spacing:.2em;color:var(--ivoire-2)}
+  .nef-fil b{grid-column:2;grid-row:3;font:400 1.3rem/1.1 var(--f-t);letter-spacing:.015em;white-space:nowrap}
+  .nef-fil::before{
+    content:"\2192";grid-column:3;grid-row:1/4;
+    font:400 1.5rem/1 var(--f-u);color:var(--or);animation:mefait-fleche 1.8s ease-in-out infinite;
+  }
+  .nef-fil::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 38%,rgba(255,204,0,.2) 50%,transparent 62%);
+    transform:translateX(-120%);animation:mefait-eclat 5.5s ease-in-out 1.2s infinite;
+  }
+  .nef-fil:hover b,.nef-fil:focus-visible b{color:var(--or)}
+  .nef-fil:focus-visible{outline:2px solid var(--or);outline-offset:-3px}
+}
+
+/* ======================= DERNIER MÉFAIT ======================= */
+#dernier-mefait{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto auto auto auto 1fr;
+  column-gap:var(--e6);align-items:start;
+}
+#dernier-mefait>h2{grid-column:1/-1}
+#dernier-mefait .dm-wrap,#dernier-mefait .dm-copy,#dernier-mefait .bio{display:contents}
+/* la pochette : grande, posée dans une lueur rouge et nuit, seul endroit où un halo est permis */
+#dernier-mefait .dm{
+  position:relative;isolation:isolate;grid-column:1/6;grid-row:2/6;
+  display:flex;flex-direction:column;gap:var(--e4);color:var(--ivoire);text-decoration:none;
+}
+#dernier-mefait .dm::before{
+  content:"";position:absolute;z-index:-1;inset:-10% -30% -2% -30%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,0,0,.42),rgba(150,0,40,.3) 48%,rgba(0,0,128,.2) 74%,transparent 100%);
+}
+#dernier-mefait .dm img{order:-1;display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--noir-3);box-shadow:0 0 0 1px var(--filet-or),0 1.5rem 3rem -1rem rgba(0,0,0,.8)}
+#dernier-mefait .dm b{font:400 clamp(1.9rem,2.6vw,2.6rem)/1.05 var(--f-t);letter-spacing:.015em;text-wrap:balance}
+#dernier-mefait .dm:hover b,#dernier-mefait .dm:focus-visible b{color:var(--or)}
+#dernier-mefait .dm .dt{margin-top:calc(-1*var(--e2));font:400 1.15rem/1 var(--f-u);letter-spacing:.26em;color:var(--rouge-vif)}
+#dernier-mefait h3{
+  grid-column:6/-1;grid-row:2;margin:var(--e4) 0 var(--e6);padding-left:var(--e12);
+  font:400 1.15rem/1.5 var(--f-u);letter-spacing:.24em;color:var(--rouge-vif);
+}
+#dernier-mefait .bio>p{margin:0 0 var(--e6);font-size:var(--corps);line-height:1.75;color:var(--ivoire)}
+#dernier-mefait .bio>p:not(.exergue):not(:has(>.btn)){grid-column:6/-1;padding-left:var(--e12)}
+#dernier-mefait .bio strong{font-weight:400;color:var(--blanc)}
+/* l'exergue : la phrase qui dit tout, en grand, sur toute la largeur */
+#dernier-mefait .bio>p.exergue{
+  grid-column:1/-1;max-width:62rem;margin:var(--e12) 0 var(--e8);
+  font:400 clamp(2.1rem,4.3vw,4.6rem)/1.08 var(--f-t);letter-spacing:0;color:var(--ivoire);text-wrap:balance;
+}
+#dernier-mefait .bio>p.exergue::before{content:"";display:block;width:3rem;height:2px;margin-bottom:var(--e6);background:var(--rouge)}
+#dernier-mefait .bio>p.exergue strong{color:var(--or)}
+#dernier-mefait .bio>p.exergue:not(.exergue-t)>strong{
+  display:block;margin-top:var(--e6);font:400 clamp(1.15rem,1.5vw,1.5rem)/1.3 var(--f-u);letter-spacing:.26em;
+}
+#dernier-mefait .bio>p:has(>.btn){grid-column:1/-1;margin:0}
+#dernier-mefait .bio>p:has(>.btn) .btn{margin:0;min-height:3.5rem;padding-inline:1.6em;background:var(--or);border-color:var(--or);color:#000;font-size:1.3rem}
+#dernier-mefait .bio>p:has(>.btn) .btn:hover,#dernier-mefait .bio>p:has(>.btn) .btn:focus-visible{background:var(--ivoire);border-color:var(--ivoire)}
+/* les plateformes : une seule bande segmentée, filets partagés */
+#dernier-mefait p.ec{grid-column:1/-1;margin:var(--e12) 0 var(--e3);font:400 1.15rem/1 var(--f-u);letter-spacing:.3em;color:var(--ivoire-2)}
+#dernier-mefait p.ec+p{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;border:1px solid var(--filet-or)}
+#dernier-mefait p.ec+p .btn{
+  margin:0;min-height:4rem;padding:.5em .6em .4em;border:0;border-radius:0;border-left:1px solid var(--filet-or);
+  font-size:1.25rem;letter-spacing:.16em;
+}
+#dernier-mefait p.ec+p .btn:first-child{border-left:0}
+
+/* ======================= UNIVERS ======================= */
+.nef-univers{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--e6);row-gap:var(--e12);align-items:start;
+}
+.nef-univers>p{font-size:var(--corps);line-height:1.78;color:var(--ivoire);max-width:var(--lecture)}
+.nef-univers>p:first-child{
+  grid-column:1/9;grid-row:1;max-width:none;
+  font:400 clamp(1.9rem,3.1vw,3.2rem)/1.16 var(--f-t);letter-spacing:.005em;color:var(--ivoire);text-wrap:balance;
+}
+.nef-univers a.identity-link{color:var(--or);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.1em;text-decoration-color:var(--filet-or)}
+.nef-univers a.identity-link:hover,.nef-univers a.identity-link:focus-visible{color:var(--ivoire);text-decoration-color:var(--ivoire)}
+.nef-univers>figure{margin:0}
+.nef-univers>figure img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px var(--or)}
+.nef-univers>figure:nth-child(2){grid-column:9/13;grid-row:1;align-self:end}
+.nef-univers>figure:nth-child(4){grid-column:1/5;grid-row:2/4;align-self:start;margin-top:var(--e8);position:sticky;top:calc(var(--haut) + var(--e8))}
+.nef-univers>p:nth-child(3){grid-column:6/13;grid-row:2;padding-left:var(--e6)}
+.nef-univers>p:nth-child(5){grid-column:6/13;grid-row:3;padding-left:var(--e6)}
+
+/* ======================= ÉTAGÈRE DE DISQUES ======================= */
+.nef-rayon{
+  list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--e8) var(--e6);
+}
+.nef-rayon>li{grid-column:span 3;min-width:0}
+.nef-rayon>li.nef-rayon-une{grid-column:1/6;grid-row:1/3}
+@media (min-width:1100px){
+  .nef-rayon>li:nth-child(even){grid-column:7/10}
+  .nef-rayon>li:nth-child(odd):not(.nef-rayon-une){grid-column:10/13}
+}
+.nef-pochette{display:block;color:var(--ivoire);text-decoration:none}
+.nef-pochette img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:var(--noir-3);box-shadow:0 0 0 1px var(--filet);transition:box-shadow .3s,filter .3s}
+.nef-pochette:hover img,.nef-pochette:focus-visible img{box-shadow:0 0 0 1px var(--or);filter:brightness(1.08)}
+.nef-pochette-t{display:flex;flex-direction:column;gap:var(--e1);margin-top:var(--e3)}
+.nef-pochette-k{font:400 1rem/1.2 var(--f-u);letter-spacing:.22em;color:var(--rouge-vif)}
+.nef-pochette-t b{font:400 1.35rem/1.15 var(--f-t);letter-spacing:.02em;color:var(--ivoire)}
+.nef-pochette-m{font:400 1rem/1.3 var(--f-u);letter-spacing:.1em;color:var(--ivoire-3)}
+.nef-pochette:hover b,.nef-pochette:focus-visible b{color:var(--or)}
+.nef-rayon-une .nef-pochette-t b{font-size:min(clamp(1.9rem,2.8vw,2.6rem),var(--t-2));line-height:1.05}
+.nef-rayon-une .nef-pochette-t{margin-top:var(--e4)}
+
+/* La bande de clips (.nef-clips.cgal) est la mosaïque générique .cgal de nef-contenu.css.
+   Sur l'accueil elle devient une salle noire : le vitrail s'éteint, les images seules éclairent. */
+#accueil>#home-clips{background:#000;padding-block:clamp(4rem,7vw,7rem)}
+@media (min-width:900px){
+  #accueil>#home-clips{margin-top:calc(var(--sp)*1.15)}
+}
+#home-clips .cgal .th{box-shadow:none;background:#000}
+
+/* ======================= NOUVELLES ======================= */
+.hn{
+  display:grid;grid-template-columns:minmax(0,28rem) minmax(0,1fr);
+  column-gap:clamp(2rem,5vw,4.5rem);align-items:start;
+}
+.hn:has(>.vid){grid-template-columns:minmax(0,38rem) minmax(0,1fr)}
+.hn>.news-cover,.hn>.vid{grid-column:1;grid-row:1/5;display:block;margin:0}
+.hn>.news-cover img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;box-shadow:0 0 0 1px var(--filet)}
+.hn>.meta{grid-column:2;grid-row:1;margin:0 0 var(--e3);font:400 1.15rem/1 var(--f-u);letter-spacing:.26em;color:var(--rouge-vif)}
+.hn>.sub{grid-column:2;grid-row:2;margin:0 0 var(--e6);font:400 min(clamp(2rem,3.2vw,3.2rem),var(--t-2))/1.1 var(--f-t);letter-spacing:.01em;color:var(--ivoire);text-wrap:balance}
+.hn>.desc{grid-column:2;grid-row:3;max-width:var(--lecture);margin:0 0 var(--e8);font-size:var(--corps);line-height:var(--lh);color:var(--ivoire)}
+.hn>p:last-child{grid-column:2;grid-row:4;margin:0}
+.hn>p:last-child .btn{margin:0 var(--e2) 0 0}
+.nef-nouvelles>p{margin:var(--e12) 0 0}
+.nef-nouvelles>p .btn{margin:0}
+
+/* ======================= ARCHIVES (aperçu) ======================= */
+.nef-archives{padding-bottom:var(--e8)}
+.nef-archives>p{max-width:46rem;font-size:clamp(1.4rem,1.9vw,1.7rem);line-height:1.6;color:var(--ivoire)}
+
+/* ======================= TABLETTE ET MOBILE ======================= */
+@media (max-width:1099px){
+  .nef-rayon>li{grid-column:span 4}
+  .nef-rayon>li.nef-rayon-une{grid-column:1/7;grid-row:1/3}
+}
+@media (max-width:899px){
+  #accueil{--sp:clamp(3rem,10vw,4.5rem)}
+  /* mobile : pas de grande image ; le bandeau du dernier méfait ouvre la page, puis un seul titre sur une ligne, puis l'ordre voulu (order sur des éléments mis à plat) */
+  #accueil.on{display:flex;flex-direction:column;padding-top:0}
+  .nef-hero,.nef-hero-copy{display:contents}
+  #accueil .nef-hero-copy>*{padding-inline:var(--pad)}
+  #accueil .nef-hero-copy>h1{order:1;margin:var(--e6) 0 0;font-size:var(--t-max);line-height:1;white-space:nowrap;text-wrap:nowrap;text-align:center}
+  #accueil .nef-hero-copy>span:nth-of-type(2),#accueil .nef-hero-copy>span:nth-of-type(1){
+    display:block;margin:0;font:400 1.05rem/1.25 var(--f-u);letter-spacing:.16em;color:var(--rouge-vif);text-align:center;
+  }
+  #accueil .nef-hero-copy>span:nth-of-type(2){order:2;margin-top:var(--e3)}
+  #accueil .nef-hero-copy>span:nth-of-type(1){order:3}
+  #accueil #dernier-mefait{order:0;margin:0}
+  #accueil .nef-hero-copy>.mq{order:5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e2);margin-top:var(--e4)}
+  #accueil .nef-hero-copy .mq .btn{width:100%;padding-inline:.5em}
+  .mq-mobile-only{display:inline-flex!important;grid-column:auto}
+  #accueil>.nef-univers{order:6;margin-top:var(--sp)}
+  #accueil>.nef-nouvelles{order:7;margin-top:var(--sp)}
+  #accueil>#home-disco{order:8;margin-top:var(--sp)}
+  #accueil>#home-clips{order:9;margin-top:var(--sp)}
+  #accueil>#home-archives{order:10;margin-top:var(--sp)}
+
+  /* dernier méfait : un bandeau fin tout en haut de l'accueil (pochette, titre, flèche) ; toute la bande mène à la fiche, où se trouvent le texte et l'écoute */
+  #accueil #dernier-mefait{
+    position:relative;display:block;overflow:hidden;padding-block:var(--e2);
+    border-block:1px solid var(--filet-or);
+    background:linear-gradient(90deg,rgba(255,0,0,.2),rgba(0,0,128,.16) 70%,transparent),var(--noir-2);
+  }
+  #accueil #dernier-mefait>h2{
+    position:absolute;z-index:1;top:var(--e2);left:calc(var(--pad) + 3rem + var(--e3));
+    margin:0;padding:0;border:0;pointer-events:none;
+    font:400 .85rem/1.1rem var(--f-u);letter-spacing:.22em;color:var(--rouge-vif);
+  }
+  #accueil #dernier-mefait>h2::before{display:none}
+  #dernier-mefait .dm{
+    position:static;isolation:auto;
+    display:grid;grid-template-columns:3rem minmax(0,1fr) auto;grid-template-rows:1.1rem auto auto;
+    gap:0 var(--e3);align-items:center;width:auto;margin:0;
+  }
+  #dernier-mefait .dm::before{content:"";position:absolute;z-index:1;inset:0;background:none}
+  #dernier-mefait .dm::after{
+    content:"\2192";grid-column:3;grid-row:1/4;
+    font:400 1.5rem/1 var(--f-u);color:var(--or);animation:mefait-fleche 1.8s ease-in-out infinite;
+  }
+  #dernier-mefait .dm img{order:0;grid-column:1;grid-row:1/4;width:3rem;box-shadow:0 0 0 1px var(--filet-or)}
+  /* la date de sortie se glisse, en petit, entre le repère rouge et le titre */
+  #dernier-mefait .dm .dt{grid-column:2;grid-row:2;margin:.1rem 0 .15rem;font:400 .8rem/1 var(--f-u);letter-spacing:.2em;color:var(--ivoire-2)}
+  #dernier-mefait .dm b{grid-column:2;grid-row:3;font-size:clamp(1rem,4.6vw,1.3rem);line-height:1.1;text-wrap:nowrap}
+  #dernier-mefait .dm:focus-visible{outline:none}
+  #accueil #dernier-mefait:has(.dm:focus-visible){outline:2px solid var(--or);outline-offset:-3px}
+  /* l'extrait, l'écoute et la date vivent sur la fiche : la bande reste fine */
+  #accueil #dernier-mefait .dm-copy,#accueil #dernier-mefait p.ec,#accueil #dernier-mefait p.ec+p{display:none}
+  /* un éclat d'or traverse la bande de temps en temps, la flèche pousse vers la fiche */
+  #accueil #dernier-mefait::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(100deg,transparent 38%,rgba(255,204,0,.2) 50%,transparent 62%);
+    transform:translateX(-120%);animation:mefait-eclat 5.5s ease-in-out 1.2s infinite;
+  }
+
+  .nef-univers{display:block}
+  .nef-univers>*+*{margin-top:var(--e6)}
+  .nef-univers>p,.nef-univers>p:first-child{max-width:none}
+  .nef-univers>p{line-height:var(--lh)}
+  #dernier-mefait .bio>p,#dernier-mefait .bio>p.exergue,.hn>.sub{line-height:var(--lh)}
+  .nef-univers>p:nth-child(3),.nef-univers>p:nth-child(5){padding-left:0}
+  .nef-univers>figure:nth-child(2),.nef-univers>figure:nth-child(4){margin-top:var(--e6);position:static}
+  .nef-univers>p:first-child{font-size:var(--lead);line-height:var(--lead-lh)}
+  .nef-archives>p{font-size:var(--lead);line-height:var(--lead-lh)}
+
+  .nef-rayon{gap:var(--e6) var(--e4)}
+  .nef-rayon>li{grid-column:span 6}
+  .nef-rayon>li.nef-rayon-une{grid-column:1/-1;grid-row:auto}
+
+  .hn,.hn:has(>.vid){display:block}
+  .hn>.news-cover,.hn>.vid{margin-bottom:var(--e6)}
+  .hn>.news-cover{max-width:24rem}
+}
+@media (max-width:479px){
+  .nef-pochette-t b{font-size:1.15rem}
+  .nef-pochette-k,.nef-pochette-m{font-size:.9rem;letter-spacing:.1em}
+}
+@keyframes mefait-fleche{0%,100%{transform:translateX(0)}50%{transform:translateX(.35rem)}}
+@keyframes mefait-eclat{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){
+  .nef-sec-tete h2 a::after{transition:none}
+}

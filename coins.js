@@ -35,6 +35,9 @@
   +'.cn-b svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--o))}'
   +'.cn-fx{left:12px}.cn-or{right:12px}.cn-or[aria-expanded="true"]{background:var(--c);color:#000}'
   +'.cn-fx .cn-barre{display:none}.cn-fx[aria-pressed="true"] .cn-barre{display:inline}.cn-fx[aria-pressed="true"]{opacity:.82}'
+  /* de l'air autour des coins (sauf aux cachots) ; sur le site normal, « remonter » se range sous Tristana et la fenêtre s'ouvre au-dessus des deux */
+  +'.cn-b:not(.cn-cachot){bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-fx:not(.cn-cachot){left:20px}.cn-or:not(.cn-cachot){right:20px}'
+  +'.cn-haut{right:20px;width:40px;height:40px}.cn-p:not(.cn-cachot){right:20px;bottom:calc(92px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-or.cn-normal{bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-p.cn-normal{bottom:calc(132px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}@media (min-width:561px){.cn-p.cn-grand.cn-normal{height:min(900px,calc(100vh - 160px - var(--lc-h,0px)));height:min(900px,calc(100dvh - 160px - var(--lc-h,0px)))}}'
   +'.cn-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}'
   +'.cn-p{position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px));z-index:96;width:min(410px,calc(100vw - 24px));'
   +'max-height:min(580px,calc(100vh - 150px - var(--lc-h,0px)));max-height:min(580px,calc(100dvh - 150px - var(--lc-h,0px)));display:flex;flex-direction:column;'
@@ -121,6 +124,8 @@
   +'.cn-toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px));z-index:97;max-width:min(30rem,calc(100vw - 32px));padding:9px 15px;transform:translateX(-50%);'
   +'color:var(--t);background:var(--bg);border:1px solid var(--c);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.9),0 0 16px var(--o);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;pointer-events:none;transition:opacity .4s}'
   +'@media (max-width:560px){.cn-p{left:8px;right:8px;width:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-b{width:44px;height:44px}.cn-b.cn-cachot{height:50px}.cn-fx{left:8px}.cn-or{right:8px}'
+  +'.cn-b:not(.cn-cachot){bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-fx:not(.cn-cachot){left:14px}.cn-or:not(.cn-cachot){right:14px}'
+  +'.cn-haut{right:14px;width:44px;height:44px}.cn-p:not(.cn-cachot){left:14px;right:14px;bottom:calc(80px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-or.cn-normal{bottom:calc(68px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}.cn-p.cn-normal{bottom:calc(122px + env(safe-area-inset-bottom,0px) + var(--lc-h,0px))}'
   +'.cn-p.cn-grand,.cn-p.cn-cachot.cn-grand{inset:0;width:auto;height:auto;max-height:none;border-radius:0;border-width:0;padding-bottom:env(safe-area-inset-bottom,0px)}}'
   /* place réservée aux coins : le bas du plan des cachots et le pied de page ne passent plus dessous */
   +'@media (min-width:900px){body.cachot nav{padding-bottom:calc(5.2rem + env(safe-area-inset-bottom,0px))}}'
@@ -1083,7 +1088,7 @@
     if(!normal)return [];
     if(/^\/discographie\/$/.test(u))return ['Par quel disque commencer ?','Quelle est la dernière sortie ?'];
     if(/^\/biographie\/$/.test(u))return ['D’où vient Cul-Pointu ?','Qui est Tancrède Charon ?'];
-    if(/^\/presse\/$/.test(u))return ['Demander un dossier de presse','Quelle est l’actualité du label ?'];
+    if(/^\/(presse|contact)\/$/.test(u))return ['Demander un dossier de presse','Quelle est l’actualité du label ?'];
     if(/^\/videos?\//.test(u))return ['Quel clip regarder d’abord ?'];
     if(/^\/nouvelles\//.test(u))return ['Quelle est la dernière sortie ?','Comment suivre les sorties ?'];
     if(/^\/contact\/$/.test(u))return ['Comment proposer un concert ?'];
@@ -1291,7 +1296,7 @@
     if(KB)return Promise.resolve(KB);
     if(attente)return attente;
     var controleur=new AbortController(),timer=setTimeout(function(){controleur.abort();},12000);
-    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=40',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
+    attente=fetch('/oracle-'+(normal?'putride':couche)+'.json?v=43',{credentials:'same-origin',signal:controleur.signal}).then(function(r){if(!r.ok)throw new Error('Registres HTTP '+r.status);return r.json();}).then(function(d){
       if(!d||!Array.isArray(d.p)||!Array.isArray(d.e)||!d.e.length||
         !d.p.every(function(p){return Array.isArray(p)&&typeof p[0]==='string'&&typeof p[1]==='string'&&/^\/(?!\/)/.test(p[1]);})||
         !d.e.every(function(e){return Array.isArray(e)&&Number.isInteger(e[0])&&d.p[e[0]]&&typeof e[1]==='string'&&typeof e[2]==='string'&&typeof e[3]==='string';}))throw new Error('Registres invalides');
@@ -1584,8 +1589,9 @@
   }
   function resume(pi){
     var c=chapeau(pi);if(c<0)return null;
-    var e=KB.E[c],t=e.t,s=KB.E[c+1],secs=sections(pi).slice(0,6);
-    if(t.length<200&&s&&s.p===pi&&s.k!==2)t+=' '+s.t;
+    var e=KB.E[c],t=e.t,secs=sections(pi).slice(0,6);
+    /* chapeau court : compléter par le premier vrai paragraphe de la page plutôt que par une ligne d'attribut */
+    if(t.length<200){var d=KB.E.findIndex(function(x,i){return i>c&&x.p===pi&&x.k!==2&&x.t.length>=100&&x.t.indexOf(' · ')<0;});if(d<0&&KB.E[c+1]&&KB.E[c+1].p===pi&&KB.E[c+1].k!==2)d=c+1;if(d>=0)t+=' '+KB.E[d].t;}
     var h=esc('En deux mots, et le reste se lit sur place.')+'<span class="src">'+esc(KB.P[pi][0])+'</span><q>'+esc(coupe(t,560))+'</q>';
     if(secs.length)h+='<span class="va">Au fil de la page : '+secs.map(function(ix){return '<a href="'+esc(lien(KB.E[ix]))+'">'+esc(titreSection(KB.E[ix].h))+'</a>';}).join(' · ')+'</span>';
     return {r:'a',h:h,sujet:KB.P[pi][1],sources:[KB.P[pi][1]],ix:c,question:KB.P[pi][0]};
@@ -1624,6 +1630,8 @@
     }
     var noms=entites(q),oral=parole(q);
     if(oral&&!suiteDemandee&&(noms.length<2||oral.voix==='parcours'))return oral;
+    /* « qui est X ? » : la fiche de X d'abord (son chapeau et ses rubriques), pas le premier passage qui le cite */
+    if(noms.length===1&&/^(qui (est|etait|sont|c est)|c est qui|presente moi|parle moi (de|d|du|des)|tu connais|que sais tu (de|d|du|sur))\b/.test(n)){var fi=resume(noms[0]);if(fi)return fi;}
     var contextuel=!noms.length&&p&&p.sujet&&(suiteDemandee||/^(et |pourquoi (il|elle)|ses |son |sa |il |elle |ils |elles |quelles preuves|les sources|d ou)/.test(n));
     /* l'actualité : le dernier article de /nouvelles/ (rangées du plus récent au plus ancien), puis les deux précédents */
     if(!contextuel&&!suiteDemandee&&(/\b(quoi de neuf|actu|actus|actualites?|nouvelles|news|recemment|en ce moment)\b/.test(n)||!noms.length&&/\bderniere?s? (sortie|sorties|nouvelle|nouvelles|news)\b/.test(n))){
@@ -1919,9 +1927,19 @@
   function pose(){
     if(!normal&&!dedale)D.body.appendChild(fx);
     if(!dedale){D.body.appendChild(ob);D.body.appendChild(selB);}
+    if(normal){
+      var haut=el('<button type="button" class="cn-b cn-haut'+cls+'" aria-label="Remonter en haut de la page" title="Remonter en haut de la page"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 52V14M16 30l16-16 16 16"/></svg></button>');
+      haut.addEventListener('click',function(){
+        try{scrollTo({top:0,left:0,behavior:calme?'auto':'smooth'});}catch(_){scrollTo(0,0);}
+      });
+      D.body.appendChild(haut);
+      /* inutile tout en haut : il n'apparaît qu'une fois la page descendue */
+      var vu=function(){haut.style.visibility=scrollY>innerHeight*.5?'':'hidden';};
+      addEventListener('scroll',vu,{passive:true});vu();
+    }
     D.body.appendChild(pan);D.dispatchEvent(new Event('coins:pret'));
     if(couche==='cachot'){
-      var ver=D.createElement('script');ver.src='/ver.js?v=7';
+      var ver=D.createElement('script');ver.src='/ver.js?v=11';
       ver.onload=function(){window.Ver.go();};
       ver.onerror=function(){console.error('Le Ver : animation indisponible. Le dialogue reste accessible.');};
       D.head.appendChild(ver);
