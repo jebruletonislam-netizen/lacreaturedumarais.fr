@@ -50,7 +50,7 @@
     }
     const page=accueil?document:await lire('/');
     const routes={biographie:'/biographie/',discographie:'/discographie/',clips:'/videos/',contact:'/contact/'};
-    const index=[entree('Kit presse','Presse','/presse/')];
+    const index=[entree('Kit presse','Contact et presse','/contact/')];
     index[0].n+=' dossier de presse, photo hd, visuels';
     if(mobile.matches){
       routes.nouvelles='/nouvelles/';

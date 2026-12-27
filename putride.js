@@ -40,7 +40,8 @@
   function lyrics(b,t){
     var g=window.LCM_G&&window.LCM_G[t],yt=CLIPS[t];
     if(yt){
-      var c=document.createElement('button');c.type='button';c.className='vid big';c.dataset.yt=yt;c.dataset.t=t+' (clip)';c.textContent='\u25B6 CLIP';
+      /* Jubilé est un single : sa vidéo s'écoute, elle n'est pas un clip */
+      var clip=t!=='Jubilé',c=document.createElement('button');c.type='button';c.className='vid big';c.dataset.yt=yt;c.dataset.t=clip?t+' (clip)':t;c.textContent=clip?'\u25B6 CLIP':'\u25B6 \u00C9COUTER';
       b.appendChild(c);
     }
     if(g){
@@ -178,6 +179,26 @@
     else location.reload();
   });
 
+  /* Un mot à trait d'union ne se coupe pas en fin de ligne : « Cul-Pointu » ou « Sainte-Catherine » restent entiers.
+     Au-delà de 26 caractères, la coupe redevient possible plutôt que de faire déborder la ligne. */
+  function sceller(){
+    var compose=/(\S*[A-Za-zÀ-ÿ0-9]-[A-Za-zÀ-ÿ0-9]\S*)/,
+        w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),liste=[],n;
+    while((n=w.nextNode()))if(compose.test(n.nodeValue)&&!n.parentNode.closest('script,style,pre,code,textarea,svg,.nc'))liste.push(n);
+    liste.forEach(function(t){
+      var p=t.parentNode,f=document.createDocumentFragment();
+      t.nodeValue.split(compose).forEach(function(m,i){
+        if(i%2&&m.length<=26){var s=document.createElement('span');s.className='nc';s.textContent=m;f.appendChild(s);}
+        else if(m)f.appendChild(document.createTextNode(m));
+      });
+      /* dans un conteneur flex ou grille, le texte reste un seul élément : sinon chaque morceau devient une colonne qui se tasse */
+      if(/flex|grid/.test(getComputedStyle(p).display)){var e=document.createElement('span');e.appendChild(f);f=e;}
+      p.replaceChild(f,t);
+    });
+  }
+  document.addEventListener('putride:page',sceller);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sceller);else sceller();
+
   /* images hors ecran : chargement differe et decodage asynchrone (telephones modestes) */
   Array.prototype.forEach.call(document.images,function(im,i){if(i>1){if(!im.loading)im.loading='lazy';im.decoding='async';}});
 
@@ -192,7 +213,8 @@
     var lvl=0,pool=null,dl=0,tilt=0,tiltT=0,tv=0,vidFin=0,lvlVid=0,VIDANGE=2.4;
     var isM=function(){return innerWidth<900;};
     var clamp=function(v,a,b){return v<a?a:v>b?b:v;};
-    var inc=function(w){return w*w*.085*(isM()?1.8:1);};
+    /* le fluide monte au fil du temps : deux minutes, page visible, du sol propre à la contenance maximale (les gouttes n'y ajoutent rien) */
+    var MONTEE=120;
     var mainBox=function(){var m=document.querySelector('main');return m&&m.getBoundingClientRect();};
     /* au plus un quart de la zone de texte visible, quelle que soit la façon dont il est réparti */
     var cap=function(){var m=document.querySelector('main');return Math.min(Math.max(40,innerHeight-hdrBottom())/4,m?m.offsetHeight*.25:1e9);};
@@ -201,32 +223,33 @@
        sur téléphone, l'inclinaison et les secousses le font glisser et déborder. Les crottes flottent, les clystères en étain coulent. */
     var cv=document.createElement('canvas');cv.id='mpool';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
     var cxF=cv.getContext('2d'),cx=cxF;
-    /* les objets (dame-jeanne, crottes, clystères, gouttes) vivent sur un second canvas, au-dessus du texte ; le fluide, lui, passe sous le texte */
+    /* les objets (dame-jeanne, crottes, clystères, gouttes) vivent sur un second canvas, au-dessus du fluide ; le fluide passe devant le texte en le contrastant (négatif, voir putride-effets.css) */
     var cv2=document.createElement('canvas');cv2.id='mobj';cv2.setAttribute('aria-hidden','true');document.body.appendChild(cv2);
     var cxO=cv2.getContext('2d');
     var LOW=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||4)<=4||innerWidth*(window.devicePixelRatio||1)<700;
     var dpr=LOW?1:Math.min(window.devicePixelRatio||1,1.5);
     var CW=0,CH=0,ext={x0:0,x1:0,fl:0,tp:0},fgrid=null;
     var SF={c:0,nx:0,ny:1,tx:1,ty:0,t0:0,t1:0},ang=0,angv=0,tdown=0,rm0=0;
-    var tint=0,tintT=0,rT=0,rd=0,puffs=[],FP=null,pours=[],scr=[],scrDirty=true,scrT=0;
+    var tint=0,tintT=0,rT=0,rd=0,puffs=[],FP=null,pours=[];
     var gx=0,gy=1,gm=1,tgx=0,tgy=1,tgm=1,sens=false,lvlD=0,tnow=0,pendX=0,wasWork=false;
     var drops=[],items=[],bubs=[],cro=null,FX={};
     /* hauteur des barres collées en haut (en-tête, et navigation sur téléphone) */
     function hdrBottom(){
       var b=0,hd=document.querySelector('header'),nv=document.querySelector('nav');
       if(hd)b=hd.getBoundingClientRect().bottom;
-      if(nv&&isM()){var r=nv.getBoundingClientRect();if(r.top<innerHeight/3)b=Math.max(b,r.bottom);}
+      if(nv){var r=nv.getBoundingClientRect();if(r.top<innerHeight/3)b=Math.max(b,r.bottom);}
       return Math.max(0,Math.round(b));
     }
     /* la cuve du fluide : la zone de texte visible, du bas des barres du haut jusqu'à la barre verte du pied de page (ou le bas de l'écran) */
     function upd(){
       var m=mainBox(),ft=document.querySelector('.pfoot'),fb=ft?ft.getBoundingClientRect().top:CH;
-      ext.x0=Math.max(0,m?m.left:0);ext.x1=Math.min(CW,m?m.right:CW);
-      ext.fl=Math.min(CH,fb,m?Math.max(m.bottom,60):CH);
+      /* toute la largeur de la page, pas seulement la colonne de texte */
+      ext.x0=0;ext.x1=CW;
+      ext.fl=Math.min(CH,ft?fb:m?Math.max(m.bottom,60):CH);
       ext.tp=Math.min(ext.fl-40,Math.max(hdrBottom(),m?m.top:0));
     }
     function sizeCv(){
-      CW=innerWidth;CH=innerHeight;cv.width=cv2.width=Math.round(CW*dpr);cv.height=cv2.height=Math.round(CH*dpr);cxF.setTransform(dpr,0,0,dpr,0,0);cxO.setTransform(dpr,0,0,dpr,0,0);scrDirty=true;
+      CW=innerWidth;CH=innerHeight;cv.width=cv2.width=Math.round(CW*dpr);cv.height=cv2.height=Math.round(CH*dpr);cxF.setTransform(dpr,0,0,dpr,0,0);cxO.setTransform(dpr,0,0,dpr,0,0);
       upd();if(fgrid)fgrid();
     }
     sizeCv();pendX=CW/2;
@@ -239,7 +262,7 @@
         PXO=new Float32Array(MAXP),PYO=new Float32Array(MAXP),PQ=new Float32Array(MAXP),PQN=new Float32Array(MAXP),
         AVX=new Float32Array(MAXP),AVY=new Float32Array(MAXP),ASW=new Float32Array(MAXP),DPX=new Float32Array(MAXP),DPY=new Float32Array(MAXP),NEXT=new Int32Array(MAXP),np=0;
     var SP=12,HR=24,RK=21,RHO0=1,RHON0=1,DN=1,PK=1,GX=0,GY=1,GA=1500,hint=null,simMs=0,simN=0;
-    var HGW=0,HGH=0,HEAD=null,GC=LOW?5:4,GW=0,GHH=0,GD=null,GCOL=null,gfc=null,gfx=null,gimg=null,gu32=null,gtc=null,gtx=null,gtop=1e9,LUT=[],INV=1;
+    var HGW=0,HGH=0,HEAD=null,GC=LOW?5:4,SC=2,FW=0,FH=0,GW=0,GHH=0,GD=null,GGX=null,GGY=null,CIX=null,CAX=null,GCOL=null,gfc=null,gfx=null,gimg=null,gu32=null,gtc=null,gtx=null,gtop=1e9,LUT=[],INV=1;
     var THR=.32;
     /* rayon d'interaction, densités de repos et normalisation du champ, mesurés sur un réseau hexagonal à l'espacement de repos */
     function calib(){
@@ -258,10 +281,13 @@
       SP=clamp(Math.sqrt(Vc/(.866*PK*MAXP*.9)),LOW?9:8,18);
       calib();
       GW=Math.ceil(CW/GC)+2;GHH=Math.ceil(CH/GC)+2;
-      GD=new Float32Array(GW*GHH);GCOL=new Int16Array(GW);
+      GD=new Float32Array(GW*GHH);GGX=new Float32Array(GW*GHH);GGY=new Float32Array(GW*GHH);GCOL=new Int16Array(GW);
+      /* le dessin se fait sur une grille 2 à 3 fois plus fine que celle de la densité (interpolée), pour une surface lisse et non pixellisée */
+      FW=Math.ceil(CW/SC)+2;FH=Math.ceil(CH/SC)+2;CIX=new Int16Array(FW);CAX=new Float32Array(FW);
       if(!gfc){gfc=document.createElement('canvas');gfx=gfc.getContext('2d');gtc=document.createElement('canvas');gtx=gtc.getContext('2d');}
-      gfc.width=gtc.width=GW;gfc.height=gtc.height=GHH;
-      gimg=gfx.createImageData(GW,GHH);gu32=new Uint32Array(gimg.data.buffer);
+      gfc.width=gtc.width=FW;gfc.height=gtc.height=FH;
+      gimg=gfx.createImageData(FW,FH);gu32=new Uint32Array(gimg.data.buffer);
+      for(var fx=0,u;fx<FW;fx++){u=Math.min(GW-3.0001,Math.max(1,(fx+.5)*SC/GC-.5));CIX[fx]=u|0;CAX[fx]=u-(u|0);}
       HGW=Math.ceil(CW/HR)+3;HGH=Math.ceil(CH/HR)+3;HEAD=new Int32Array(HGW*HGH);
     };
     fgrid();
@@ -948,21 +974,6 @@
       if(al===undefined&&a.length>3){a0=a[3]+(b[3]-a[3])*tint;a0+=(r[3]-a0)*rd;al=+a0.toFixed(3);}
       return al===undefined?'rgb('+o.join(',')+')':'rgba('+o.join(',')+','+al+')';
     }
-    /* texte derrière le fluide : il passe au-dessus (voir putride.css) ; dessous, un voile sombre et doux, ligne par ligne, garde le contraste sans éteindre le fluide */
-    var SEL='h1,h2,h3,h4,p,li,dt,dd,figcaption,blockquote,.kicker,.note',rg=null;
-    function scan(){
-      scr.length=0;if(!FP)return;
-      var m=document.querySelector('main');if(!m)return;
-      var top=FP.mn-10,els=m.querySelectorAll(SEL),i,j,e,b,rs,r;
-      rg=rg||document.createRange();
-      for(i=0;i<els.length&&scr.length<150;i++){
-        e=els[i];b=e.getBoundingClientRect();
-        if(b.bottom<top||b.top>ext.fl||b.width<4||b.height<4||b.right<ext.x0||b.left>ext.x1)continue;
-        rg.selectNodeContents(e);rs=rg.getClientRects();
-        for(j=0;j<rs.length&&scr.length<150;j++){r=rs[j];if(r.width<3||r.height<4||r.height>160||r.bottom<top||r.top>ext.fl)continue;scr.push([r.left,r.top,r.width,r.height]);}
-      }
-    }
-    addEventListener('scroll',function(){scrDirty=true;},{passive:true});
     function ccn(k){
       var a=GRN[k],b=BGE[k],r=RED[k],o=[],i,v,a0;
       for(i=0;i<3;i++){v=a[i]+(b[i]-a[i])*tint;o.push(v+(r[i]-v)*rd);}
@@ -990,49 +1001,51 @@
           }
         }
       }
-      /* dégradé de profondeur le long de la pesanteur : clair en surface, plus dense au fond */
+      /* dégradé de profondeur le long de la pesanteur : clair en surface, plus dense au fond ; assez opaque pour que le « négatif » sur le texte reste contrasté */
       var dm=Math.max(120,(GX*(GX>0?ext.x1:ext.x0)+GY*(GY>0?ext.fl:ext.tp))-gt)*.9,ks=['s0','s1','s2','s3'],cs=ks.map(ccn),tr=ccn('trait'),li=ccn('lite'),rf=ccn('reflet'),L=[];
-      for(i=0;i<32;i++){
-        t=i/31*3;j=Math.min(2,Math.floor(t));k=t-j;
-        L.push([cs[j][0]+(cs[j+1][0]-cs[j][0])*k,cs[j][1]+(cs[j+1][1]-cs[j][1])*k,cs[j][2]+(cs[j+1][2]-cs[j][2])*k,cs[j][3]+(cs[j+1][3]-cs[j][3])*k]);
+      for(i=0;i<96;i++){
+        t=i/95*3;j=Math.min(2,Math.floor(t));k=t-j;
+        L.push([cs[j][0]+(cs[j+1][0]-cs[j][0])*k,cs[j][1]+(cs[j+1][1]-cs[j][1])*k,cs[j][2]+(cs[j+1][2]-cs[j][2])*k,Math.min(.9,(cs[j][3]+(cs[j+1][3]-cs[j][3])*k)*1.45)]);
       }
       gu32.fill(0);GCOL.fill(-1);
-      var dv,al,gxv,gyv,gl,nx,ny,face,edge,base,r,g,b,a,rim,o,idn=INV,idm=31/dm,up,li3=li[3],rfr=rf;
-      for(j=cy0;j<=cy1;j++){
+      var dv,al,gxv,gyv,gl,nx,ny,face,edge,base,r,g,b,a,rim,o,q,idn=INV,idm=95/dm,up,li3=li[3],rfr=rf,fx,fy,ro,py,v,ay,by,ax,bx,r0,r1,
+          fxa=Math.max(0,Math.floor(cx0*GC/SC)),fxb=Math.min(FW-1,Math.ceil((cx1+1)*GC/SC)),fya=Math.max(0,Math.floor(cy0*GC/SC)),fyb=Math.min(FH-1,Math.ceil((cy1+1)*GC/SC));
+      /* pente de la densité sur la grille grossière, puis couleur calculée pixel par pixel (interpolation bilinéaire) */
+      for(j=Math.max(1,cy0-2);j<=Math.min(GHH-2,cy1+3);j++){
         k=j*GW;
-        for(c=cx0;c<=cx1;c++){
-          o=k+c;dv=GD[o]*idn;
+        for(c=Math.max(1,cx0-2);c<=Math.min(GW-2,cx1+3);c++){o=k+c;GGX[o]=(GD[o+1]-GD[o-1])*idn;GGY[o]=(GD[o+GW]-GD[o-GW])*idn;}
+      }
+      for(j=cy0;j<=cy1;j++){k=j*GW;for(c=cx0;c<=cx1;c++)if(GCOL[c]<0&&GD[k+c]*idn>=THR)GCOL[c]=j;}
+      for(fy=fya;fy<=fyb;fy++){
+        py=(fy+.5)*SC;v=py/GC-.5;v=v<1?1:v>GHH-3.0001?GHH-3.0001:v;j=v|0;ay=v-j;by=1-ay;r0=j*GW;r1=r0+GW;ro=fy*FW;
+        for(fx=fxa;fx<=fxb;fx++){
+          ax=CAX[fx];bx=1-ax;o=r0+CIX[fx];q=r1+CIX[fx];
+          dv=((GD[o]*bx+GD[o+1]*ax)*by+(GD[q]*bx+GD[q+1]*ax)*ay)*idn;
           if(dv<.24)continue;
-          if(dv>=THR&&GCOL[c]<0)GCOL[c]=j;
           al=sm((dv-.26)/.12);if(al<=0)continue;
-          gxv=(GD[o+1]-GD[o-1])*idn;gyv=(GD[o+GW]-GD[o-GW])*idn;gl=Math.sqrt(gxv*gxv+gyv*gyv)+1e-6;
+          gxv=(GGX[o]*bx+GGX[o+1]*ax)*by+(GGX[q]*bx+GGX[q+1]*ax)*ay;
+          gyv=(GGY[o]*bx+GGY[o+1]*ax)*by+(GGY[q]*bx+GGY[q+1]*ax)*ay;
+          gl=Math.sqrt(gxv*gxv+gyv*gyv)+1e-6;
           nx=-gxv/gl;ny=-gyv/gl;
           face=-(nx*GX+ny*GY);if(face<0)face=0;
           edge=1-sm((dv-.34)/.34);
-          up=((c+.5)*GC*GX+(j+.5)*GC*GY-gt)*idm;up=up<0?0:up>31?31:up;
+          up=((fx+.5)*SC*GX+py*GY-gt)*idm;up=up<0?0:up>95?95:up;
           base=L[up|0];r=base[0];g=base[1];b=base[2];a=base[3]*al;
           if(edge>0){r+=(tr[0]-r)*edge*.9;g+=(tr[1]-g)*edge*.9;b+=(tr[2]-b)*edge*.9;a+=(.93-a)*edge*al;}
           rim=face*sm((gl-.05)/.1)*sm((dv-.4)/.12)*(1-sm((dv-.66)/.22))*.9;
           if(rim>0){r+=(rf[0]-r)*rim;g+=(rf[1]-g)*rim;b+=(rf[2]-b)*rim;a+=(.95-a)*rim;}
-          gu32[o]=((a>1?255:a*255)<<24)|(b<<16)|(g<<8)|r;
+          gu32[ro+fx]=((a>1?255:a*255)<<24)|(b<<16)|(g<<8)|r;
         }
       }
       for(c=cx0;c<=cx1;c++)if(GCOL[c]>=0&&GCOL[c]*GC<gtop)gtop=GCOL[c]*GC;
       gfx.putImageData(gimg,0,0);
       FP={mn:clamp(gtop,ext.tp,ext.fl)};
       cx.save();cx.beginPath();cx.rect(ext.x0,ext.tp,ext.x1-ext.x0,ext.fl-ext.tp);cx.clip();
-      cx.imageSmoothingEnabled=true;cx.drawImage(gfc,0,0,GW*GC,GHH*GC);
-      /* le voile de contraste sous le texte : un halo sombre et doux, ligne par ligne, uniquement là où il y a du fluide */
-      cx.globalCompositeOperation='source-atop';
-      var si,sp,sr,pd=[[18,.045],[12,.055],[7,.07],[3,.095]];
-      for(si=0;si<scr.length;si++){
-        sr=scr[si];
-        for(sp=0;sp<4;sp++){cx.fillStyle='rgba(6,0,20,'+pd[sp][1]+')';cx.fillRect(sr[0]-pd[sp][0],sr[1]-pd[sp][0]*.55,sr[2]+pd[sp][0]*2,sr[3]+pd[sp][0]*1.1);}
-      }
+      cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(gfc,0,0,FW*SC,FH*SC);
       cx.restore();
       /* le masque teinté, pour que ce qui est plongé dedans prenne la couleur du fluide */
       gtx.globalCompositeOperation='copy';gtx.drawImage(gfc,0,0);
-      gtx.globalCompositeOperation='source-in';gtx.fillStyle=cc('s2',.44);gtx.fillRect(0,0,GW,GHH);
+      gtx.globalCompositeOperation='source-in';gtx.fillStyle=cc('s2',.44);gtx.fillRect(0,0,FW,FH);
       gtx.globalCompositeOperation='source-over';
     }
     function drawBubs(dt){
@@ -1102,7 +1115,7 @@
         if(wasWork&&!LOW&&lentK<2&&raw>0&&raw<250){
           lentS+=raw;lentN++;
           if(lentN>=90){
-            if(lentS/lentN>25){lentK++;if(lentK===1&&dpr>1){dpr=1;sizeCv();}else{lentK=2;GC=6;fgrid();}}
+            if(lentS/lentN>25){lentK++;if(lentK===1&&dpr>1){dpr=1;SC=3;sizeCv();}else{lentK=2;GC=6;SC=3;fgrid();}}
             lentS=lentN=0;
           }
         }
@@ -1113,6 +1126,7 @@
         GX=ex/el;GY=ey/el;ang=Math.atan2(GX,GY);SF.nx=GX;SF.ny=GY;SF.tx=GY;SF.ty=-GX;GA=1500*clamp(Math.max(.6,gm),.6,1.6);
         /* vidange : au changement de page, le niveau baisse, les objets s'en vont */
         if(vidFin){var reste=clamp((vidFin-last)/1000,0,VIDANGE);lvl=lvlVid*reste/VIDANGE;if(!reste){vidFin=0;lvl=0;items.length=0;tintT=0;rT=0;}}
+        else lvl+=cap()/MONTEE*Math.min(.25,raw/1000||0);
         lvl=Math.min(lvl,cap());
         lvlD+=(lvl-lvlD)*Math.min(1,dt*2.6);if(lvlD<.05&&lvl===0)lvlD=0;
         tint+=(tintT-tint)*Math.min(1,dt*.7);
@@ -1133,9 +1147,7 @@
         work=lvlD>.5||drops.length>0||items.length>0||pours.length>0||(cro&&(!cro.gone||cro.deb))||(FX.eph&&FX.eph.on);
         cxF.clearRect(0,0,CW,CH);cxO.clearRect(0,0,CW,CH);
         if(work){
-          if(FP&&(scrDirty||last-scrT>450)){scan();scrDirty=false;scrT=last;}
           cx=cxF;drawFluid();drawBubs(dt);
-          if(!FP)scr.length=0;
           document.documentElement.classList.toggle('fl',!!FP);
           cx=cxO;
           for(i=0;i<items.length;i++)if(!items[i].held)drawItem(items[i]);
@@ -1148,7 +1160,7 @@
           /* ce qui est sous la surface se teinte de la couleur du fluide */
           if(FP){
             cx.save();cx.beginPath();cx.rect(ext.x0,ext.tp,ext.x1-ext.x0,ext.fl-ext.tp);cx.clip();
-            cx.globalCompositeOperation='source-atop';cx.imageSmoothingEnabled=true;cx.drawImage(gtc,0,0,GW*GC,GHH*GC);cx.restore();
+            cx.globalCompositeOperation='source-atop';cx.imageSmoothingEnabled=true;cx.drawImage(gtc,0,0,FW*SC,FH*SC);cx.restore();
           }
           placeItems();
           if(FX.eph)FX.eph.place();
@@ -1175,7 +1187,7 @@
     function splash(x,y,w){
       if(isM())pendX=x;
       var add=function(cls,css){var e=document.createElement('i');e.className=cls;e.style.cssText=css;layer.appendChild(e);return e;};
-      lvl=Math.min(cap(),lvl+inc(w));grow(x,y);wave(x,w*.55,y);
+      grow(x,y);wave(x,w*.55,y);
       var bu=add('dbu','left:'+(x-24)+'px;top:'+(y-14)+'px');
       bu.animate([{transform:'scale(.3,.1)'},{transform:'scale(1.05,1)',offset:.35},{transform:'scale(.4,0)'}],{duration:520,easing:'ease-out'}).finished.then(function(){bu.remove();});
       var rp=add('drp','left:'+(x-22)+'px;top:'+(y-4)+'px');
@@ -1209,7 +1221,7 @@
         if(perle){layer.appendChild(bead);bead.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.4)',opacity:0}],{duration:900}).finished.then(function(){bead.remove();});}
         d.animate([{transform:'translateY(0) scale(.85,'+k+')'},{transform:'translate('+dx+'px,'+dist+'px)'+rot+' scale(.75,'+k*1.3+')'}],{duration:Math.sqrt(dist/innerHeight)*850+180,easing:'cubic-bezier(.55,0,.9,.55)',fill:'forwards'}).finished.then(function(){
           var nb=mainBox();
-          if(nb&&seen){splash(x2,vsurf(x2),w);}else{lvl=Math.min(cap(),lvl+inc(w));}
+          if(nb&&seen)splash(x2,vsurf(x2),w);
           d.remove();
         });
     }
@@ -1225,7 +1237,7 @@
       function bord(){
         var b=0,hd=document.querySelector('header'),nv=document.querySelector('nav');
         if(hd)b=hd.getBoundingClientRect().bottom;
-        if(nv&&isM()){var r=nv.getBoundingClientRect();if(r.top<innerHeight/3)b=Math.max(b,r.bottom);}
+        if(nv){var r=nv.getBoundingClientRect();if(r.top<innerHeight/3)b=Math.max(b,r.bottom);}
         return Math.round(b);
       }
       /* y a-t-il une lettre a cet endroit de l'ecran ? (la nappe, les gouttes et
@@ -1532,7 +1544,7 @@
 
   /* Clins d'œil furtifs, chargés seulement sur leur page : la Fourolle (Chyren, Confiteor), le père Kitz-Latouch en tricycle (sa fiche, In Odium Fidei, Éphébus, Rouen, Saints de Rouen, le Vampirium), la fête du Délycium (Territoire), le Ver du baptistère (un peu partout) */
   (function(){
-    var CLINS=[[/^\/mode-putride\/discographie\/(chyren|confiteor)\/?$/,'Fourolle','/fourolle.js?v=4'],[/^\/mode-putride\/(in-odium-fidei|archives\/le-vampirium|bestiaire\/(epouvantus-diallo|ephebus|rouen|saints-de-rouen))\/?$/,'Kitz','/kitz.js?v=5'],[/^\/mode-putride\/territoire\/?$/,'Fete','/fete.js?v=4'],[/^\/mode-putride\/(?!archives\/ordures)/,'Ver','/ver.js?v=7']],charge={};
+    var CLINS=[[/^\/mode-putride\/discographie\/(chyren|confiteor)\/?$/,'Fourolle','/fourolle.js?v=4'],[/^\/mode-putride\/(in-odium-fidei|archives\/le-vampirium|bestiaire\/(epouvantus-diallo|ephebus|rouen|saints-de-rouen))\/?$/,'Kitz','/kitz.js?v=5'],[/^\/mode-putride\/territoire\/?$/,'Fete','/fete.js?v=4'],[/^\/mode-putride\/(?!archives\/ordures)/,'Ver','/ver.js?v=11']],charge={};
     function verif(){
       CLINS.forEach(function(q){
         if(q[0].test(location.pathname)){

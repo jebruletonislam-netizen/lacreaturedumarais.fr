@@ -18,7 +18,7 @@ from dossier_presse import LANGUES, fabrique, presentations
 RACINE = Path(__file__).resolve().parent.parent
 ZIP = RACINE / 'presse' / 'dossier-de-presse.zip'
 DATE = (2026, 1, 1, 0, 0, 0)
-PRESSE = RACINE / 'presse' / 'index.html'
+PRESSE = RACINE / 'contact' / 'index.html'
 CREDIT = '© PUANTEUR PUTRIDE Productions'
 # Taille du ZIP affichée sur chaque page Presse : (motif, séparateur décimal).
 TAILLES = {'fr': (r'(KIT PRESSE EN UN CLIC \(ZIP, )[\d,.]+( Mo\))', ','),
@@ -30,7 +30,7 @@ def visuels(s):
     kit = re.search(r'<ul class="kit">(.*?)</ul>', s, re.S)
     noms = re.findall(r'href="/images/([^"/]+)" download', kit.group(1)) if kit else []
     if not noms:
-        raise SystemExit('Visuels introuvables dans presse/index.html')
+        raise SystemExit('Visuels introuvables dans contact/index.html')
     return noms
 
 
@@ -53,7 +53,7 @@ def biography(s):
 
 
 LISEZ_MOI = f"""Kit presse — La Créature du Marais (Cul-Pointu)
-https://lacreaturedumarais.fr/presse/
+https://lacreaturedumarais.fr/contact/
 Contact : puanteur.putride.productions@gmail.com
 
 dossier-de-presse.pdf   le dossier complet

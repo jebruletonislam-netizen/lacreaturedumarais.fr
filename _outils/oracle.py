@@ -132,8 +132,8 @@ def extraits(chemin):
         texte = f'{sous} : {t}' if sous and (court or b == 'dd') else t
         if len(texte) < 12 or texte.startswith('Voir aussi'):
             continue
-        # 1 : présentation de la page ; 2 : légende (crédits, titres de films), moins prioritaire
-        k = 1 if ('accroche' in c or (not section and not sous)) else 2 if b == 'figcaption' else 0
+        # 1 : présentation de la page ; 2 : légende (crédits, titres de films, texte des images), moins prioritaire
+        k = 2 if b == 'figcaption' else 1 if ('accroche' in c or (not section and not sous)) else 0
         a = i or lec.ids.get(n) or (ancre if section else '')
         res.append([' · '.join(x for x in (h2, sous) if x), '#' + a if a else '', texte, k])
         if court or b == 'dd':

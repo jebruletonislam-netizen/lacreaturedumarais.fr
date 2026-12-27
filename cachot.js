@@ -1,30 +1,8 @@
-/* Les cachots : lampe qui suit le curseur, films chargés au clic, tombe de Kavod (cierges offerts). */
+/* Les cachots : films chargés au clic, tombe de Kavod (cierges offerts).
+   Plus de lampe qui suit le curseur ni de poussière : la lumière du lieu est une vignette de bougie statique, en CSS. */
 (function(){
   'use strict';
   var calm=(window.CALME!=null?window.CALME:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-
-  /* ---------- la lampe ---------- */
-  if(!calm&&window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-    var de=document.documentElement,tx=innerWidth/2,ty=innerHeight*.34,x=tx,y=ty,go=false;
-    addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;if(!go){go=true;requestAnimationFrame(tick);}},{passive:true});
-    function tick(){
-      x+=(tx-x)*.18;y+=(ty-y)*.18;
-      de.style.setProperty('--mx',x.toFixed(0)+'px');de.style.setProperty('--my',y.toFixed(0)+'px');
-      if(Math.abs(tx-x)>.5||Math.abs(ty-y)>.5)requestAnimationFrame(tick);else go=false;
-    }
-  }
-
-  /* ---------- poussière dans le rayon ---------- */
-  var pous=document.querySelector('.cr-poussiere');
-  if(pous&&!calm){
-    for(var i=0;i<14;i++){
-      var p=document.createElement('i');
-      p.style.left=(8+Math.random()*84).toFixed(1)+'%';
-      p.style.animationDelay='-'+(Math.random()*14).toFixed(1)+'s';
-      p.style.animationDuration=(10+Math.random()*9).toFixed(1)+'s';
-      pous.appendChild(p);
-    }
-  }
 
   /* ---------- films au clic ---------- */
   document.addEventListener('click',function(ev){

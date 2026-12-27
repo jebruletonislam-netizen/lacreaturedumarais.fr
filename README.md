@@ -4,7 +4,8 @@ Site officiel de [lacreaturedumarais.fr](https://lacreaturedumarais.fr), publié
 GitHub Pages (Jekyll). Trois couches :
 
 - **mode normal** : accueil `index.html` et pages publiques indexées (`discographie/`,
-  `nouvelles/`, `biographie/`, `presse/`, `faq/`…), la plupart sur le gabarit
+  `nouvelles/`, `biographie/`, `contact/` (contact et presse réunis ; `presse/` n'est
+  qu'une redirection), `faq/`…), la plupart sur le gabarit
   `_layouts/seo-page.html` ;
 - **mode putride** (`mode-putride/`) : bestiaire, discographie d'archives, lore,
   pages en `noindex` ;
@@ -210,8 +211,9 @@ de façon évasive, sans jamais nommer d'adresse, de personnage ou d'épisode.
 
 Les puces de départ dépendent de la page (`amorcesPage()`) : « Quel morceau écouter
 en premier ? » sur un album, « D'où vient Cul-Pointu ? » sur la Biographie,
-« Demander un dossier de presse » sur Presse… Un bouton `[data-tristana="question"]`
-dans une page ouvre la fenêtre et pose la question (`Coins.pose(q)`), comme sur Presse.
+« Demander un dossier de presse » sur Contact et presse… Un bouton
+`[data-tristana="question"]` dans une page ouvre la fenêtre et pose la question
+(`Coins.pose(q)`), comme sur Contact et presse.
 
 Les réponses sourcées de Tristana et du Ver peuvent montrer deux visuels publics,
 avec légende, crédit, ouverture de l'original et lien vers leur page. `coins.js`
@@ -279,20 +281,22 @@ refaite, repasser la page dans le débogueur de partage de Facebook.
 `python -X utf8 _outils/kit_presse.py` refait d'abord le PDF
 (`_outils/dossier_presse.py` : HTML imprimé par Edge, A4, balisé, signets), puis
 reconstruit `presse/dossier-de-presse.zip` (PDF, biographie, photos, pochettes,
-aperçus) et met à jour sa taille sur la page Presse. Le PDF ne contient que des
-données du site : présentations, repères, extraits et réseaux de `presse/index.html`,
+aperçus ; le dossier `presse/` garde ces fichiers, l'ancienne page y est une
+redirection vers `/contact/`) et met à jour sa taille sur la page Contact et presse.
+Le PDF ne contient que des données du site : présentations, repères, extraits et
+réseaux de `contact/index.html`,
 sorties du JSON-LD des fiches, clips des pages vidéo. Mêmes données, mêmes octets.
 Le dossier et les aperçus portent le blason, jamais le logo rond : blason blanc
 (`images/cachot/blason-neon.webp`) sur fond sombre, blason rouge
 (`images/cachot/blason-rouge.webp`) sur fond clair.
 Relancer `apercus.py` puis `kit_presse.py` après une nouvelle sortie ou une retouche
-de la page Presse.
+de la page Contact et presse.
 
-Version anglaise : `en/press/index.html` (`/en/press/`) traduit la page Presse et
+Version anglaise : `en/press/index.html` (`/en/press/`) traduit la page Contact et presse et
 produit `presse/press-kit.pdf`, ajouté au ZIP avec `biography-en.txt`. Chaque
 extrait y garde son original sous la traduction (`<p class="vo" lang="fr">`) ;
 `_outils/test_presse.py` vérifie que ces originaux, leur ordre et les visuels
-restent ceux de la page française. Toute retouche de la page Presse se reporte
+restent ceux de la page française. Toute retouche de la page Contact et presse se reporte
 donc sur la page anglaise. La section « Music videos » de la page anglaise
 (`<section class="clip-en" data-clip="/video/clip-…/">`) traduit la description de
 chaque clip (`.clip-description` de la page vidéo) ; le PDF anglais la reprend sous
