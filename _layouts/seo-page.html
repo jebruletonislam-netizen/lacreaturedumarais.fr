@@ -24,11 +24,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/seo-pages.css?v=9">
   <link rel="stylesheet" href="/charte.css?v=1">
   <link rel="stylesheet" href="/recherche.css?v=1">
-  {% if page.albums_css %}<link rel="stylesheet" href="/albums.css?v=2">{% endif %}
+  <link rel="stylesheet" href="/seo-pages.css?v=11">
+  {% if page.albums_css %}<link rel="stylesheet" href="/albums.css?v=4">{% endif %}
+  <link rel="stylesheet" href="/nef.css?v=13">
+  <link rel="stylesheet" href="/nef-contenu.css?v=11">
+  <script>(function(){var c=false;try{var v=localStorage.getItem("lcdm-calme");c=v?v==="1":matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}window.CALME=c;if(c)document.documentElement.classList.add("calme")})()</script>
   <meta property="og:type" content="{% if page.youtube_id %}video.other{% elsif page.og_type %}{{ page.og_type }}{% else %}website{% endif %}">
   <meta property="og:title" content="{{ page.title | escape }}">
   <meta property="og:description" content="{{ page.description | escape }}">
@@ -147,43 +149,31 @@
   {% endif %}
 </head>
 <body>
-  <header class="route-header">
-    <div class="route-cre">
-      <a class="route-cre-link" href="/" aria-label="La Créature du Marais, accueil">
-        <picture>
-          <source media="(max-width:899px)" srcset="/images/entete-creature-v3.webp">
-          <img decoding="async" width="1600" height="900" src="/images/entete-creature-v4.webp" alt="La Créature du Marais">
-        </picture>
-      </a>
+  <header class="route-header nef-bar">
+    <div class="route-cre cre nef-brand">
+      <a class="route-cre-link ci" href="/" aria-label="La Créature du Marais, accueil"><span class="nef-medal"><img decoding="async" width="3000" height="3000" src="/images/creature.webp" alt=""></span><span class="nef-name">La Créature du Marais</span><span class="nef-banniere" aria-hidden="true"></span></a>
+      <div class="nef-reseaux" role="group" aria-label="Réseaux sociaux">
+        <a aria-label="Instagram" href="https://www.instagram.com/lacreaturedumarais/" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-instagram.webp" alt=""></a>
+        <a aria-label="Spotify" href="https://open.spotify.com/artist/6TyTUlT9oP50a9Wdi4qc7J" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-spotify.webp" alt=""></a>
+        <a aria-label="YouTube" href="https://www.youtube.com/@LaCreatureduMarais" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-youtube.webp" alt=""></a>
+        <a aria-label="Deezer" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-deezer.webp" alt=""></a>
+        <a aria-label="Apple Musique" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-apple-music.webp" alt=""></a>
+        <a aria-label="X" href="https://x.com/TancredeCharon" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-x.webp" alt=""></a>
+        <a aria-label="TikTok" href="https://www.tiktok.com/@lacreaturedumarais" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-tiktok.webp" alt=""></a>
+      </div>
     </div>
-    <div class="route-mid">
-      <img decoding="async" width="1700" height="479" src="/images/entete-milieu-v2.webp" alt="Plateformes">
-      <a aria-label="Deezer" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank" style="left:15.54%"></a>
-      <a aria-label="Apple Musique" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank" style="left:25.69%"></a>
-      <a aria-label="Spotify" href="https://open.spotify.com/artist/6TyTUlT9oP50a9Wdi4qc7J" rel="noopener" target="_blank" style="left:36.21%"></a>
-      <a aria-label="Instagram" href="https://www.instagram.com/lacreaturedumarais/" rel="noopener" target="_blank" style="left:46.41%"></a>
-      <a aria-label="YouTube" href="https://www.youtube.com/@LaCreatureduMarais" rel="noopener" target="_blank" style="left:57.10%"></a>
-      <a aria-label="X" href="https://x.com/TancredeCharon" rel="noopener" target="_blank" style="left:67.57%"></a>
-      <a aria-label="TikTok" href="https://www.tiktok.com/@lacreaturedumarais" rel="noopener" target="_blank" style="left:77.82%"></a>
-    </div>
-    <a aria-label="Archives PUANTEUR PUTRIDE Productions" class="route-ppp" href="/#archives">
-      <img decoding="async" width="1233" height="590" class="route-ppp-logo" src="/images/logo-ppp-entete.webp" alt="PUANTEUR PUTRIDE Productions">
-    </a>
-    <div class="route-mobile-header-socials" aria-label="Réseaux sociaux">
-      <a aria-label="Instagram" href="https://www.instagram.com/lacreaturedumarais/" rel="noopener" target="_blank"><img decoding="async" width="152" height="152" src="/images/icone-instagram.webp" alt=""></a>
-      <a aria-label="Spotify" href="https://open.spotify.com/artist/6TyTUlT9oP50a9Wdi4qc7J" rel="noopener" target="_blank"><img decoding="async" width="152" height="152" src="/images/icone-spotify.webp" alt=""></a>
-      <a aria-label="YouTube" href="https://www.youtube.com/@LaCreatureduMarais" rel="noopener" target="_blank"><img decoding="async" width="152" height="152" src="/images/icone-youtube.webp" alt=""></a>
-    </div>
+    <nav class="route-side-nav nef-nav" aria-label="Navigation principale"{% if page.lang == 'en' %} lang="fr"{% endif %}>
+      <a href="/discographie/" aria-label="Discographie"{% if page.url contains '/discographie/' %} aria-current="true"{% endif %}><span class="route-nav-icon nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"></circle><circle cx="32" cy="32" r="8"></circle><circle cx="32" cy="32" r="2"></circle><path d="M14 22a20 20 0 0 1 10-9M50 42a20 20 0 0 1-10 9"></path></svg></span><span class="route-nav-text nav-txt">DISCOGRAPHIE</span></a>
+      <a href="/biographie/" aria-label="Biographie"{% if page.url contains '/biographie/' %} aria-current="true"{% endif %}><span class="route-nav-icon nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="46" rx="2" width="34" x="15" y="9"></rect><path d="M22 20h20M22 29h20M22 38h15M22 47h12"></path></svg></span><span class="route-nav-text nav-txt">BIOGRAPHIE</span></a>
+      <a href="/videos/" aria-label="Vidéos"{% if page.url contains '/videos/' or page.url contains '/video/' %} aria-current="true"{% endif %}><span class="route-nav-icon nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="32" rx="3" width="48" x="8" y="16"></rect><path d="M26 24l16 8-16 8z"></path></svg></span><span class="route-nav-text nav-txt">VIDÉOS</span></a>
+      <a href="/nouvelles/" aria-label="Nouvelles"{% if page.url contains '/nouvelles/' %} aria-current="true"{% endif %}><span class="route-nav-icon nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M18 12h28v40H18z"></path><path d="M24 22h16M24 31h16M24 40h12"></path></svg></span><span class="route-nav-text nav-txt">NOUVELLES</span></a>
+      <a href="/merch/" aria-label="Merch"{% if page.url contains '/merch/' %} aria-current="true"{% endif %}><span class="route-nav-icon nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M20 50V28a12 12 0 0 1 24 0v22"></path><path d="M32 16v-5"></path><circle cx="32" cy="9" r="2"></circle><path d="M13 50h38v6H13z"></path><path d="M26.5 44v-5a5.5 5.5 0 0 1 11 0v5z"></path><path d="M30 44v-2M34 44v-2M24.5 31a8 8 0 0 1 3.5-6"></path></svg></span><span class="route-nav-text nav-txt">MERCH</span></a>
+      <a href="/contact/" aria-label="Contact"{% if page.url contains '/contact/' %} aria-current="true"{% endif %}><span class="route-nav-icon nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="32" rx="3" width="46" x="9" y="16"></rect><path d="M11 19l21 17 21-17"></path></svg></span><span class="route-nav-text nav-txt">CONTACT</span></a>
+      <button aria-controls="msearch" aria-expanded="false" aria-label="Rechercher" class="sbtn" type="button"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="27" cy="27" r="16"></circle><path d="M39 39l17 17"></path></svg></button>
+      <div class="msp" hidden id="msearch"><form class="sform" role="search"><label class="sr-only" for="q2">Rechercher sur le site</label><input autocomplete="off" enterkeyhint="search" id="q2" placeholder="RECHERCHER" type="search"><button aria-label="Lancer la recherche" type="submit"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="27" cy="27" r="16"></circle><path d="M39 39l17 17"></path></svg></button></form><div aria-live="polite" class="sr" id="r2"></div></div>
+    </nav>
   </header>
   <div class="route-wrap">
-    <nav class="route-side-nav" aria-label="Navigation principale"{% if page.lang == 'en' %} lang="fr"{% endif %}>
-      <a href="/discographie/" aria-label="Discographie"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24"></circle><circle cx="32" cy="32" r="8"></circle><circle cx="32" cy="32" r="2"></circle><path d="M14 22a20 20 0 0 1 10-9M50 42a20 20 0 0 1-10 9"></path></svg></span><span class="route-nav-text">DISCOGRAPHIE</span></a>
-      <a href="/biographie/" aria-label="Biographie"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="46" rx="2" width="34" x="15" y="9"></rect><path d="M22 20h20M22 29h20M22 38h15M22 47h12"></path></svg></span><span class="route-nav-text">BIOGRAPHIE</span></a>
-      <a href="/videos/" aria-label="Vidéos"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="32" rx="3" width="48" x="8" y="16"></rect><path d="M26 24l16 8-16 8z"></path></svg></span><span class="route-nav-text">VIDÉOS</span></a>
-      <a href="/nouvelles/" aria-label="Nouvelles"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M18 12h28v40H18z"></path><path d="M24 22h16M24 31h16M24 40h12"></path></svg></span><span class="route-nav-text">NOUVELLES</span></a>
-      <a href="/merch/" aria-label="Merch"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><path d="M20 50V28a12 12 0 0 1 24 0v22"></path><path d="M32 16v-5"></path><circle cx="32" cy="9" r="2"></circle><path d="M13 50h38v6H13z"></path><path d="M26.5 44v-5a5.5 5.5 0 0 1 11 0v5z"></path><path d="M30 44v-2M34 44v-2M24.5 31a8 8 0 0 1 3.5-6"></path></svg></span><span class="route-nav-text">MERCH</span></a>
-      <a href="/contact/" aria-label="Contact"><span class="route-nav-icon"><svg aria-hidden="true" viewBox="0 0 64 64"><rect height="32" rx="3" width="46" x="9" y="16"></rect><path d="M11 19l21 17 21-17"></path></svg></span><span class="route-nav-text">CONTACT</span></a>
-    </nav>
     <main class="route-main">
       <section class="route-content">
         {% if page.crumb_title %}
@@ -195,7 +185,18 @@
       </section>
     </main>
   </div>
-  <div class="route-mobile-footer" role="group" aria-label="Réseaux sociaux et PUANTEUR PUTRIDE Productions">
+  <footer class="route-footer nef-foot"{% if page.lang == 'en' %} lang="fr"{% endif %}>
+    <div class="route-mid mid nef-plat">
+      <img decoding="async" loading="lazy" width="1700" height="479" src="/images/entete-milieu-v2.webp" alt="Plateformes">
+      <a aria-label="Deezer" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank" style="left:15.54%"></a>
+      <a aria-label="Apple Musique" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank" style="left:25.69%"></a>
+      <a aria-label="Spotify" href="https://open.spotify.com/artist/6TyTUlT9oP50a9Wdi4qc7J" rel="noopener" target="_blank" style="left:36.21%"></a>
+      <a aria-label="Instagram" href="https://www.instagram.com/lacreaturedumarais/" rel="noopener" target="_blank" style="left:46.41%"></a>
+      <a aria-label="YouTube" href="https://www.youtube.com/@LaCreatureduMarais" rel="noopener" target="_blank" style="left:57.10%"></a>
+      <a aria-label="X" href="https://x.com/TancredeCharon" rel="noopener" target="_blank" style="left:67.57%"></a>
+      <a aria-label="TikTok" href="https://www.tiktok.com/@lacreaturedumarais" rel="noopener" target="_blank" style="left:77.82%"></a>
+    </div>
+    <div class="route-mobile-footer" role="group" aria-label="Réseaux sociaux et PUANTEUR PUTRIDE Productions">
     <div class="route-mobile-socials">
       <a aria-label="Deezer" href="https://www.deezer.com/fr/artist/110734722" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-deezer.webp" alt=""></a>
       <a aria-label="Apple Musique" href="https://music.apple.com/fr/artist/cul-pointu/1535689871" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-apple-music.webp" alt=""></a>
@@ -206,20 +207,26 @@
       <a aria-label="TikTok" href="https://www.tiktok.com/@lacreaturedumarais" rel="noopener" target="_blank"><img decoding="async" loading="lazy" width="152" height="152" src="/images/icone-tiktok.webp" alt=""></a>
     </div>
     <a aria-label="Archives PUANTEUR PUTRIDE Productions" class="route-mobile-ppp" href="/#archives"><img decoding="async" loading="lazy" width="1233" height="590" src="/images/logo-ppp-entete.webp" alt="PUANTEUR PUTRIDE Productions"></a>
+    </div>
+    <div class="nef-foot-rangee">
+      <a aria-label="Archives PUANTEUR PUTRIDE Productions" class="route-ppp ppp" href="/#archives"><img decoding="async" loading="lazy" width="1233" height="590" class="route-ppp-logo" src="/images/logo-ppp-entete.webp" alt="PUANTEUR PUTRIDE Productions"></a>
+      <div class="nef-foot-centre">
+        <img decoding="async" loading="lazy" width="1400" height="283" class="route-footer-title" src="/images/pied-titre.webp" alt="La Créature du Marais — Cul-Pointu">
+        <p class="route-footer-copyright">© MMXXVI</p>
+        <p class="route-footer-droits"><a href="/contact/">Contact et presse</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/droits-d-utilisation/">Droits d’utilisation</a></p>
       </div>
-  <footer class="route-footer"{% if page.lang == 'en' %} lang="fr"{% endif %}>
-    <img decoding="async" loading="lazy" width="1400" height="283" class="route-footer-title" src="/images/pied-titre.webp" alt="La Créature du Marais — Cul-Pointu">
-    <p class="route-footer-copyright">© MMXXVI</p>
-    <p class="route-footer-droits"><a href="/presse/">Presse</a> · <a href="/mentions-legales/">Mentions légales</a> · <a href="/droits-d-utilisation/">Droits d’utilisation</a></p>
-    <p class="remonter"><button type="button">↑ REMONTER</button></p>
+      <div class="nef-foot-actes">
     <a class="egout" href="/egouts/" data-slime="dedale" aria-label="Entrer dans l’égout : mode putride"><svg viewBox="0 0 160 134" aria-hidden="true" focusable="false"><defs><linearGradient id="mh-metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#68706d"/><stop offset=".45" stop-color="#292e2c"/><stop offset=".78" stop-color="#464d49"/><stop offset="1" stop-color="#111514"/></linearGradient><radialGradient id="mh-cover" cx=".35" cy=".2"><stop stop-color="#727976"/><stop offset=".42" stop-color="#343a37"/><stop offset="1" stop-color="#171b19"/></radialGradient><pattern id="mh-texture" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 1H5M0 3H5" stroke="#aab1a9" stroke-opacity=".22" stroke-width=".7"/></pattern></defs><path class="mh-w" d="M22 92v11a58 21 0 0 0 116 0V92"/><ellipse class="mh-r" cx="80" cy="92" rx="58" ry="21"/><ellipse class="mh-h" cx="80" cy="92" rx="45" ry="15"/><g class="mh-f"><path d="M38 92C38 76 56 72 64 80C68 62 94 62 98 80C110 72 124 78 124 92A44 15 0 0 1 38 92Z"/></g><g class="mh-s"><path d="M44 106h9v13q-4.500 6-9 0z"/><path d="M76 111h10v15q-5 7-10 0z"/><path d="M106 106h9v11q-4.500 6-9 0z"/></g><g class="mh-d"><g transform="translate(48.500 124)"><path d="M0 0c-2 3-3.500 5-3.500 7a3.500 3.500 0 0 0 7 0c0-2-1.500-4-3.500-7z"/></g><g transform="translate(81 129)"><path d="M0 0c-2 3-3.500 5-3.500 7a3.500 3.500 0 0 0 7 0c0-2-1.500-4-3.500-7z"/></g><g transform="translate(110.500 120)"><path d="M0 0c-2 3-3.500 5-3.500 7a3.500 3.500 0 0 0 7 0c0-2-1.500-4-3.500-7z"/></g></g><g class="mh-lid"><ellipse cx="80" cy="92" rx="55" ry="19.500"/><ellipse class="mh-texture" cx="80" cy="92" rx="55" ry="19.500"/><ellipse cx="80" cy="92" rx="40" ry="13"/><path d="M80 79v26M52 92h56M60 83l40 18M100 83l-40 18M47 88c15-7 51-7 66 0M47 96c15 7 51 7 66 0"/><g class="mh-bolts"><circle cx="33" cy="92" r="2"/><circle cx="127" cy="92" r="2"/><path d="M32 92h2M126 92h2"/></g></g></svg></a>
+          </div>
+        </div>
   </footer>
-  <script src="/lightbox.js?v=6"></script>
+  <script src="/lightbox.js?v=7"></script>
   <script src="/navdrag.js?v=1"></script>
-  <script src="/recherche.js?v=1" defer></script>
-  {% if page.player %}<script src="/putride-genius.js?v=4"></script><script src="/lecteur.js?v=8"></script><script src="/titres.js?v=4"></script>{% elsif page.lyrics %}<script src="/putride-genius.js?v=4"></script><script src="/titres.js?v=4"></script>{% endif %}
+  <script src="/recherche.js?v=2" defer></script>
+  {% if page.player %}<script src="/putride-genius.js?v=4"></script><script src="/lecteur.js?v=9"></script><script src="/titres.js?v=4"></script>{% elsif page.lyrics %}<script src="/putride-genius.js?v=4"></script><script src="/titres.js?v=4"></script>{% endif %}
   <script src="/slime.js?v=17"></script>
 <script src="/apercu.js?v=3" defer></script>
-<script src="/coins.js?v=54" defer></script>
+<script src="/nef.js?v=3" defer></script>
+<script src="/coins.js?v=59" defer></script>
 </body>
 </html>

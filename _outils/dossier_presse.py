@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter
 
 RACINE = Path(__file__).resolve().parent.parent
-PRESSE = RACINE / 'presse' / 'index.html'
+PRESSE = RACINE / 'contact' / 'index.html'
 PDF = RACINE / 'presse' / 'dossier-de-presse.pdf'
 SITE = 'https://lacreaturedumarais.fr'
 CONTACT = 'puanteur.putride.productions@gmail.com'
@@ -33,7 +33,7 @@ MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Augus
           'September', 'October', 'November', 'December']
 LANGUES = {
     'fr': {
-        'source': PRESSE, 'pdf': PDF, 'espace': '/presse/',
+        'source': PRESSE, 'pdf': PDF, 'espace': '/contact/',
         'courte': 'Version courte', 'complete': 'Version complète', 'reseaux': 'reseaux-officiels',
         'titre': 'Dossier de presse — La Créature du Marais (Cul-Pointu)', 'sujet': 'Dossier de presse',
         'kick': 'Dossier de presse · PUANTEUR PUTRIDE Productions', 'lieu': 'Tancrède Charon · Rouen, Normandie',

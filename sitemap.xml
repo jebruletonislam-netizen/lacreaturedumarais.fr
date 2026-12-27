@@ -306,7 +306,7 @@
     <image:image><image:loc>https://lacreaturedumarais.fr/images/rigole2.webp</image:loc></image:image>
   </url>
   <url><loc>https://lacreaturedumarais.fr/faq/</loc><lastmod>2027-01-06</lastmod></url>
-  <url><loc>https://lacreaturedumarais.fr/presse/</loc><lastmod>2027-01-06</lastmod>
+  <url><loc>https://lacreaturedumarais.fr/contact/</loc><lastmod>2027-01-06</lastmod>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/creature.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-confiteor.jpg</image:loc></image:image>
     <image:image><image:loc>https://lacreaturedumarais.fr/images/pochette-omerta434-chyren.jpg</image:loc></image:image>
@@ -321,5 +321,4 @@
   <url><loc>https://lacreaturedumarais.fr/en/press/</loc><lastmod>2027-01-06</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/droits-d-utilisation/</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://lacreaturedumarais.fr/mentions-legales/</loc><lastmod>2026-11-17</lastmod></url>
-  <url><loc>https://lacreaturedumarais.fr/contact/</loc><lastmod>2026-11-01</lastmod></url>
 </urlset>

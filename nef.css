@@ -1,0 +1,358 @@
+/* =========================================================================
+   LA NEF — système visuel de la couche normale (v3)
+   Noir encre, or, rouge en petites doses, nuit en profondeur. Religath pour
+   lire et titrer, Bebas Neue pour les repères. Le vitrail est une fenêtre
+   fixe dont la lumière suit l'heure locale (--jour, posé par nef.js).
+   Ce fichier : jetons, base, en-tête, navigation, recherche, boutons, pied
+   de page, transitions. Composants de contenu : nef-contenu.css ; accueil :
+   nef-accueil.css ; gabarits internes : seo-pages.css et albums.css.
+   ========================================================================= */
+
+@font-face{font-family:"Religath";src:url("/fonts/RELIGATH-Demo.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0000-0151,U+0154-10FFFF}
+@font-face{font-family:"Religath Ligatures";src:url("/fonts/RELIGATH-LIGATURES.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap;unicode-range:U+0152-0153}
+
+@property --jour{syntax:"<number>";inherits:true;initial-value:.3}
+
+:root{
+  color-scheme:dark;
+  --jour:.3;
+  /* matière */
+  --noir:#05040f;
+  --noir-2:#0b0a1c;
+  --noir-3:#12112b;
+  --nuit:#000080;
+  --or:#fc0;
+  --or-sourd:rgba(255,204,0,.34);
+  --rouge:#f00;
+  --rouge-vif:#ff5549;
+  --ivoire:#f3ead6;
+  --ivoire-2:#d6cdb9;
+  --ivoire-3:#aaa392;
+  --blanc:#fff8e4;
+  --filet:rgba(243,234,214,.14);
+  --filet-or:rgba(255,204,0,.34);
+  /* les contours de structure (barre, pied) sont rouges, comme sur le site d'origine */
+  --filet-rouge:rgba(255,32,32,.72);
+  /* polices */
+  --f-t:"Religath","Religath Ligatures","Cinzel",Georgia,serif;
+  --f-u:"Bebas Neue","Arial Narrow",Impact,sans-serif;
+  /* échelle 4 / 8 / 12 / 16 / 24 / 32 / 48 / 72 / 112 */
+  --e1:.25rem;--e2:.5rem;--e3:.75rem;--e4:1rem;--e6:1.5rem;--e8:2rem;--e12:3rem;--e18:4.5rem;--e28:7rem;
+  /* grille */
+  --max:100rem;
+  --gut:clamp(1rem,4.5vw,3rem);
+  --bar:4.5rem;
+  --bar-marque:3.5rem;
+  --haut:var(--bar);
+  --coin:2px;
+  /* lecture : Religath tient ~0,61 em par signe ; 46 rem à 1,3 rem = 58 à 62 signes par ligne */
+  --corps:1.3rem;
+  --lh:1.72;
+  --lecture:46rem;
+  /* plafond des titres : la taille du « La Créature du Marais » en haut de l'accueil (une seule ligne sur mobile) ; les titres de section restent un cran dessous */
+  --t-max:min(4rem,calc((100vw - 2*var(--gut))/12.6));
+  --t-2:calc(var(--t-max)*.9);
+}
+@media (min-width:900px){:root{--t-max:min(clamp(3.4rem,6.2vw,8rem),calc((100vw - 2*var(--gut))/12.6))}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{
+  font-size:max(16px,calc(100vw/112));
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  background:var(--noir);
+  scroll-padding-top:calc(var(--haut) + 1rem);
+  scrollbar-color:#3a3550 var(--noir);
+}
+body{
+  margin:0;min-height:100vh;
+  background:transparent;color:var(--ivoire);
+  font:400 var(--corps)/var(--lh) var(--f-t);letter-spacing:.012em;
+  text-wrap:pretty;overflow-wrap:break-word;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+:where(h1,h2,h3,h4,p,ul,ol,dl,figure,blockquote,pre){margin:0}
+.nc{white-space:nowrap}
+/* halo sombre discret : le texte reste lisible quand le vitrail brûle derrière lui */
+main{text-shadow:0 0 .5em rgba(5,4,15,.8),0 0 .12em rgba(5,4,15,.9)}
+main .btn{text-shadow:none}
+:where(img,svg,video,iframe){max-width:100%}
+:where(button,input,textarea,select){font:inherit;color:inherit}
+a{color:inherit}
+img{-webkit-user-drag:none}
+::selection{background:var(--or);color:#000}
+
+/* focus : toujours visible, jamais masqué */
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* ---- la fenêtre : le vitrail, assombri, qui brûle aux endroits éclairés et reste lisible partout ---- */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:url("/images/fond-vitrail-texte.webp") 58% 0/cover no-repeat;
+  opacity:calc(.46 + .08*var(--jour));
+  filter:saturate(calc(1.05 + .4*var(--jour))) sepia(calc(.25*var(--jour))) brightness(calc(.9 + .1*var(--jour)));
+  /* un voile de verre sur toute la page, plus deux foyers : la rosace en haut à droite, une lancette en bas à gauche */
+  -webkit-mask-image:radial-gradient(54% 60% at 100% 0%,#000 0,rgba(0,0,0,.6) 42%,transparent 100%),radial-gradient(42% 54% at 0% 100%,rgba(0,0,0,.9) 0,rgba(0,0,0,.5) 46%,transparent 100%),linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5));
+  mask-image:radial-gradient(54% 60% at 100% 0%,#000 0,rgba(0,0,0,.6) 42%,transparent 100%),radial-gradient(42% 54% at 0% 100%,rgba(0,0,0,.9) 0,rgba(0,0,0,.5) 46%,transparent 100%),linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5));
+}
+/* grain fixe, très léger : empêche le noir d'être plat */
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ======================= EN-TÊTE ======================= */
+/* L'en-tête normal : deux rangées, la bannière de la Créature (blason rouge et mot ACCUEIL au centre exact, plateformes à droite), puis les rubriques.
+   Tout reste collé en haut, sur ordinateur comme sur mobile (seul le téléphone en paysage laisse défiler la bannière). */
+.nef-bar{
+  --demi:2.75rem;
+  position:sticky;top:calc(-1 * var(--bar-marque));z-index:50;
+  display:block;padding:0;
+  background:rgba(5,4,15,.92);
+  border-bottom:1px solid var(--filet-rouge);
+}
+@supports (backdrop-filter:blur(1px)){
+  .nef-bar{background:rgba(5,4,15,.8);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+}
+.nef-brand{position:relative;display:flex;justify-content:space-between;align-items:stretch;gap:var(--e3);height:var(--bar-marque);padding:0 var(--gut) 0 0;background:#000;overflow:hidden}
+/* toute la moitié gauche de l'en-tête, blason compris, ramène à l'accueil : le lien couvre jusqu'à --demi après le centre */
+.nef-brand a.ci,.nef-brand a.route-cre-link{
+  position:absolute;left:0;top:0;bottom:0;right:calc(50% - var(--demi));
+  display:flex;align-items:center;padding-left:0;
+  text-decoration:none;color:var(--ivoire);
+}
+.nef-medal,.nef-name{display:none}
+.nef-banniere{position:relative;display:block;flex:none;height:100%;aspect-ratio:1600/825;background:url("/images/entete-creature-v3.webp") left center/cover no-repeat}
+/* le blason rouge (sans ombre) tient le centre exact de l'en-tête, le mot ACCUEIL (sans cadre) dessous ; leurs tailles suivent la hauteur de l'en-tête */
+.nef-brand a.ci::before,.nef-brand a.route-cre-link::before{
+  content:"";position:absolute;left:calc(100% - var(--demi));top:8%;height:52%;aspect-ratio:188/264;transform:translateX(-50%);
+  background:var(--rouge);transition:filter .25s;
+  -webkit-mask:url("/images/blason-entete.webp") center/contain no-repeat;mask:url("/images/blason-entete.webp") center/contain no-repeat;
+}
+.nef-brand a.ci::after,.nef-brand a.route-cre-link::after{
+  content:"ACCUEIL";position:absolute;left:calc(100% - var(--demi));bottom:9%;transform:translateX(-50%);padding-left:.16em;
+  font:400 calc(var(--bar-marque)*.17)/1 var(--f-u);letter-spacing:.16em;white-space:nowrap;color:var(--rouge);transition:color .25s,text-shadow .25s;
+}
+.nef-brand a.ci:hover::before,.nef-brand a.route-cre-link:hover::before,.nef-brand a.ci:focus-visible::before,.nef-brand a.route-cre-link:focus-visible::before{filter:brightness(1.25)}
+.nef-brand a.ci:hover::after,.nef-brand a.route-cre-link:hover::after,.nef-brand a.ci:focus-visible::after,.nef-brand a.route-cre-link:focus-visible::after{color:#ff9a8a;text-shadow:0 0 .6em rgba(255,40,40,.7)}
+.nef-brand a.ci:focus-visible,.nef-brand a.route-cre-link:focus-visible{outline:2px solid var(--ivoire);outline-offset:-2px}
+.nef-reseaux{--g:clamp(.5rem,1vw,.875rem);display:flex;flex:1;align-items:center;justify-content:flex-end;gap:var(--g);min-width:0}
+.nef-reseaux a{flex:0 1 clamp(1.75rem,2.4vw,2.125rem);min-width:0}
+
+/* six rubriques de même largeur (la plus longue donne la mesure), la loupe en septième colonne */
+.nef-nav{display:grid;grid-template-columns:repeat(6,1fr) auto;align-items:center;margin-left:auto;min-width:0}
+.nef-nav>a{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:2.75rem;padding:0 .9rem;
+  font:400 1rem/1 var(--f-u);letter-spacing:.08em;text-decoration:none;color:var(--ivoire);
+  white-space:nowrap;
+}
+.nef-nav>a::after{
+  content:"";position:absolute;left:50%;width:1.6rem;margin-left:-.8rem;bottom:.3rem;height:2px;background:var(--rouge);
+  transform:scaleX(0);transition:transform .35s cubic-bezier(.2,.7,.2,1);
+}
+.nef-nav>a:hover,.nef-nav>a:focus-visible{color:var(--or)}
+.nef-nav>a:hover::after,.nef-nav>a:focus-visible::after,.nef-nav>a[aria-current]::after{transform:scaleX(1)}
+.nef-nav>a[aria-current]{color:var(--or)}
+.nef-nav .nav-icon,.nef-nav .route-nav-icon{display:none}
+.nef-nav .nav-icon svg,.nef-nav .route-nav-icon svg{display:block;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.nef-nav .nav-txt,.nef-nav .route-nav-text{display:block}
+
+/* loupe : un bouton qui déplie un panneau, sur tous les écrans */
+.nef-nav.nef-nav .sbtn{
+  display:flex;align-items:center;justify-content:center;flex:none;order:9;
+  width:2.75rem;height:2.75rem;min-width:44px;min-height:44px;margin-left:.35rem;padding:0;
+  background:transparent;border:1px solid transparent;border-radius:50%;color:var(--ivoire);cursor:pointer;
+}
+.nef-nav.nef-nav .sbtn:hover,.nef-nav.nef-nav .sbtn[aria-expanded="true"]{color:var(--or);border-color:var(--filet-or)}
+.nef-nav.nef-nav .sbtn svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
+.nef-nav.nef-nav .msp:not([hidden]){
+  display:block;position:absolute;top:100%;left:auto;right:var(--gut);
+  width:min(30rem,calc(100vw - 2*var(--gut)));padding:var(--e3);
+  background:var(--noir-2);color:var(--ivoire);border:1px solid var(--filet-or);border-top:0;border-bottom:1px solid var(--filet-rouge);
+}
+.nef-nav.nef-nav .sform{display:flex;border:1px solid var(--filet-or);background:var(--noir)}
+.nef-nav.nef-nav .msp .sform input{
+  flex:1;min-width:0;height:2.75rem;padding:0 var(--e3);background:transparent;color:var(--ivoire);
+  border:0;border-radius:0;font:400 1.15rem/1 var(--f-u);letter-spacing:.1em;appearance:none;
+}
+.nef-nav.nef-nav .sform input::placeholder{color:var(--ivoire-3);opacity:1}
+.nef-nav.nef-nav .sform button{
+  display:flex;align-items:center;justify-content:center;width:2.75rem;min-width:44px;padding:0;
+  background:transparent;border:0;border-left:1px solid var(--filet-or);color:var(--or);cursor:pointer;
+}
+.nef-nav.nef-nav .sform svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}
+.nef-nav.nef-nav .msp .sr{display:none;position:static;max-height:min(60vh,26rem);overflow:auto;overscroll-behavior:contain;margin-top:var(--e2);border:0}
+.nef-nav.nef-nav .msp .sr.on{display:block}
+.nef-nav.nef-nav .sr a,.nef-nav.nef-nav .sr .sn{
+  display:block;min-height:44px;height:auto;padding:var(--e2) var(--e3)!important;
+  color:var(--ivoire);border-bottom:1px solid var(--filet);text-decoration:none;
+  font:400 1.1rem/1.2 var(--f-u);letter-spacing:.06em;overflow-wrap:anywhere;
+}
+.nef-nav.nef-nav .sr b{display:block;font-weight:400}
+.nef-nav.nef-nav .sr small{display:block;margin-top:2px;padding:0;background:none;outline:0;color:var(--ivoire-2);font:400 .95rem/1.25 var(--f-t);letter-spacing:.02em}
+.nef-nav.nef-nav .sr a:hover,.nef-nav.nef-nav .sr a:focus-visible{background:var(--or);color:#000}
+.nef-nav.nef-nav .sr a:hover small,.nef-nav.nef-nav .sr a:focus-visible small{color:#000}
+/* l'ancienne zone de recherche de l'accueil reste dans le DOM pour le script, hors de vue */
+.dsearch{display:none}
+
+@media (min-width:1280px){
+  .nef-nav>a{padding:0 1rem;font-size:1.1rem;letter-spacing:.1em}
+}
+@media (max-width:1099px){
+  .nef-nav>a{padding:0 .7rem;font-size:.9rem;letter-spacing:.06em}
+}
+/* ordinateur : bannière de 7rem comme au Mode Putride, rubriques pleine largeur, icône au-dessus du mot ; toute la barre reste collée en haut */
+@media (min-width:900px){
+  :root{--bar:4rem;--bar-marque:7rem;--haut:calc(var(--bar) + var(--bar-marque) + 1px)}
+  .nef-bar{top:0}
+  .nef-nav{height:var(--bar);margin:0;padding-inline:var(--gut);border-top:1px solid var(--filet)}
+  .nef-nav>a{flex-direction:column;gap:.3rem;min-height:var(--bar)}
+  .nef-nav>a::after{bottom:.15rem}
+  .nef-nav .nav-icon,.nef-nav .route-nav-icon{display:flex;justify-content:center}
+  .nef-nav .nav-icon svg,.nef-nav .route-nav-icon svg{width:1.75rem;height:1.75rem}
+}
+
+/* mobile : la bannière et la barre d'icônes restent collées en haut ; toucher la Créature ramène à l'accueil */
+@media (max-width:899px){
+  :root{--haut:calc(var(--bar-marque) + 3rem);--corps:1.15rem;--bar-marque:4.75rem;--lead:clamp(1.13rem,4.67vw,1.53rem);--lead-lh:1.2;--lh:var(--lead-lh)}
+  .nef-bar{--demi:2.25rem;top:0}
+  .nef-brand a.ci,.nef-brand a.route-cre-link{padding-left:0}
+  .nef-reseaux{--g:clamp(.3rem,1.5vw,.55rem)}
+  .nef-reseaux a{flex:0 1 1.875rem}
+  .nef-reseaux a:nth-child(n+4){display:none}
+  .nef-nav{display:flex;height:3rem;margin:0;padding-inline:max(0px,calc(var(--gut) - .75rem));border-top:1px solid var(--filet)}
+  .nef-nav>a{flex:1 1 0;min-width:0;padding:0;min-height:3rem;height:3rem;font-size:1rem;letter-spacing:.08em}
+  .nef-nav>a::after{left:22%;right:22%;width:auto;margin-left:0;bottom:0;transform-origin:left center}
+  .nef-nav .nav-icon,.nef-nav .route-nav-icon{display:flex;align-items:center;justify-content:center}
+  .nef-nav .nav-icon svg,.nef-nav .route-nav-icon svg{width:1.45rem;height:1.45rem}
+  .nef-nav .nav-txt,.nef-nav .route-nav-text{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+  .nef-nav>a[aria-current] .nav-icon,.nef-nav>a[aria-current] .route-nav-icon{color:var(--or)}
+  .nef-nav.nef-nav .sbtn{flex:1 1 0;width:auto;margin:0;height:3rem;border-radius:0;border:0}
+  .nef-nav.nef-nav .msp:not([hidden]){left:0;right:0;width:auto;border-left:0;border-right:0;padding:var(--e3) var(--gut)}
+}
+/* trop étroit : l'en-tête se resserre (blason et mot avec lui) pour garder de l'air des deux côtés */
+@media (max-width:339px){:root{--bar-marque:4.25rem}}
+/* plus l'écran s'élargit, plus les plateformes apparaissent dans la bannière (3 d'abord) */
+@media (min-width:480px) and (max-width:899px){.nef-reseaux a:nth-child(4){display:block}}
+@media (min-width:560px) and (max-width:899px){.nef-reseaux a:nth-child(5){display:block}}
+@media (min-width:640px) and (max-width:899px){.nef-reseaux a:nth-child(6){display:block}}
+@media (min-width:720px) and (max-width:899px){.nef-reseaux a:nth-child(7){display:block}}
+/* téléphone en paysage : la bannière défile, seule la barre d'icônes reste (sinon elle mange l'écran) */
+@media (max-width:899px) and (max-height:520px){
+  :root{--haut:3rem}
+  .nef-bar{top:calc(-1 * var(--bar-marque))}
+}
+
+/* ======================= LUEURS : les plateformes et le blason s'éclairent ======================= */
+.nef-reseaux a,.nef-foot .mobile-socials a,.nef-foot .route-mobile-socials a{position:relative;aspect-ratio:1;border-radius:50%;transition:box-shadow .25s}
+.nef-reseaux img,.nef-foot .mobile-socials img,.nef-foot .route-mobile-socials img{display:block;width:100%;height:100%;border-radius:50%}
+.nef-reseaux a::after,.nef-foot .mobile-socials a::after,.nef-foot .route-mobile-socials a::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 .8rem rgba(255,40,40,.5);opacity:0;transition:opacity .25s;
+}
+.nef-reseaux a:focus-visible,.nef-foot .mobile-socials a:focus-visible,.nef-foot .route-mobile-socials a:focus-visible,
+.nef-reseaux a:active,.nef-foot .mobile-socials a:active,.nef-foot .route-mobile-socials a:active{box-shadow:0 0 .9rem rgba(255,40,40,.55)}
+.nef-reseaux a:focus-visible::after,.nef-foot .mobile-socials a:focus-visible::after,.nef-foot .route-mobile-socials a:focus-visible::after,
+.nef-reseaux a:active::after,.nef-foot .mobile-socials a:active::after,.nef-foot .route-mobile-socials a:active::after{opacity:1}
+@media (hover:hover){
+  .nef-reseaux a:hover,.nef-foot .mobile-socials a:hover,.nef-foot .route-mobile-socials a:hover{box-shadow:0 0 .9rem rgba(255,40,40,.55)}
+  .nef-reseaux a:hover::after,.nef-foot .mobile-socials a:hover::after,.nef-foot .route-mobile-socials a:hover::after{opacity:1}
+}
+/* blason PPP : sa lueur déborde du logo (3,896 % de chaque côté, 8,141 % en haut et en bas) */
+.nef-foot a.ppp,.nef-foot a.route-ppp,.nef-foot a.mobile-ppp,.nef-foot a.route-mobile-ppp{position:relative}
+.nef-foot a.ppp::after,.nef-foot a.route-ppp::after,.nef-foot a.mobile-ppp::after,.nef-foot a.route-mobile-ppp::after{
+  content:"";position:absolute;inset:-8.141% -3.896%;pointer-events:none;
+  background:url("/images/lueur-ppp.webp") center/100% 100% no-repeat;mix-blend-mode:screen;opacity:0;transition:opacity .25s;
+}
+.nef-foot a.ppp:focus-visible::after,.nef-foot a.route-ppp:focus-visible::after,.nef-foot a.mobile-ppp:focus-visible::after,.nef-foot a.route-mobile-ppp:focus-visible::after,
+.nef-foot a.ppp:active::after,.nef-foot a.route-ppp:active::after,.nef-foot a.mobile-ppp:active::after,.nef-foot a.route-mobile-ppp:active::after{opacity:1}
+@media (hover:hover){
+  .nef-foot a.ppp:hover::after,.nef-foot a.route-ppp:hover::after,.nef-foot a.mobile-ppp:hover::after,.nef-foot a.route-mobile-ppp:hover::after{opacity:1}
+}
+
+/* ======================= BOUTONS, LIENS, REPÈRES ======================= */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.5em;
+  min-height:2.75rem;margin:var(--e1) var(--e2) var(--e1) 0;padding:.45em 1.15em .35em;
+  background:rgba(5,4,15,.55);color:var(--or);
+  border:1px solid var(--filet-or);border-radius:var(--coin);
+  font:400 1.15rem/1 var(--f-u);letter-spacing:.12em;text-decoration:none;text-transform:none;
+  cursor:pointer;transition:background-color .25s,color .25s,border-color .25s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover,.btn:focus-visible{background:var(--or);border-color:var(--or);color:#000}
+.btn.play-track,.btn-play{background:var(--rouge);border-color:var(--rouge);color:#000}
+.btn.play-track:hover,.btn.play-track:focus-visible{background:var(--ivoire);border-color:var(--ivoire);color:#000}
+button.btn{appearance:none}
+/* les boutons « Partager en image » (coins.js) héritent de la police du corps : on les ramène au langage des boutons */
+.btn.cn-pd{font:400 1.15rem/1 var(--f-u);letter-spacing:.12em}
+
+.nef-kicker,.route-kicker,small.k{
+  display:block;margin:0 0 var(--e3);
+  font:400 1.05rem/1.2 var(--f-u);letter-spacing:.22em;color:var(--rouge-vif);
+}
+.nef-regle{display:block;width:2.5rem;height:2px;background:var(--rouge);margin:0 0 var(--e3)}
+
+/* ======================= PIED DE PAGE MONUMENTAL ======================= */
+footer.nef-foot{
+  position:relative;margin-top:clamp(7rem,10vw,10rem);
+  padding:0 0 var(--e8);
+  background:#000;
+  border-top:1px solid var(--filet-rouge);
+  text-align:center;
+}
+/* la lumière du vitrail s'éteint avant le pied : un fondu, pas une arête */
+footer.nef-foot::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:clamp(5rem,9vw,9rem);background:linear-gradient(to top,#000,rgba(0,0,0,0));pointer-events:none}
+/* comme au Mode Putride, à toutes les tailles, une seule colonne centrée : le blason du label, le titre, le copyright, les liens, puis la bouche d'égout.
+   Les plateformes sont dans l'en-tête : la bannière « Plateformes » et la rangée de logos restent dans le HTML, masquées. */
+.nef-foot .nef-plat,.nef-foot .mobile-footer,.nef-foot .route-mobile-footer{display:none}
+.nef-foot-rangee{
+  position:relative;width:min(calc(100% - 2*var(--gut)),var(--max));margin:0 auto;padding-top:var(--e12);
+  display:flex;flex-direction:column;align-items:center;gap:var(--e6);
+}
+.nef-foot a.ppp,.nef-foot a.route-ppp{display:block;width:min(86%,19rem);text-decoration:none}
+.nef-foot a.ppp img,.nef-foot a.route-ppp img{display:block;width:100%;height:auto}
+.nef-foot .nef-foot-centre{display:flex;flex-direction:column;align-items:center;gap:var(--e3)}
+.nef-foot .sf-t,.nef-foot .route-footer-title{display:block;width:min(100%,30rem);height:auto;margin:0 auto}
+.nef-foot .sf-c,.nef-foot .route-footer-copyright{margin:0;font:400 1.1rem/1.2 var(--f-t);letter-spacing:.3em;color:var(--ivoire-2)}
+.nef-foot .sf-d,.nef-foot .route-footer-droits{margin:0;line-height:1.2}
+.nef-foot .sf-d a,.nef-foot .route-footer-droits a{
+  display:inline-flex;align-items:center;min-height:2.75rem;padding:0 .3rem;font:400 1.1rem/1 var(--f-u);letter-spacing:.16em;
+  color:var(--ivoire-2);text-decoration:none;border:0;white-space:nowrap;
+}
+.nef-foot .sf-d a:hover,.nef-foot .sf-d a:focus-visible,.nef-foot .route-footer-droits a:hover,.nef-foot .route-footer-droits a:focus-visible{color:var(--or)}
+.nef-foot-actes{display:flex;flex-direction:column;align-items:center}
+.nef-foot .egout:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.nef-foot .egout{margin:0;padding:.25rem}
+.nef-foot .egout svg{width:6.5rem}
+/* les liens légaux tiennent sur une ligne */
+@media (min-width:1280px){
+  .nef-foot .sf-d,.nef-foot .route-footer-droits{white-space:nowrap}
+}
+@media (max-width:899px){
+  footer.nef-foot{margin-top:clamp(6rem,22vw,9rem);padding-bottom:var(--e6)}
+  .nef-foot .sf-t,.nef-foot .route-footer-title{width:min(100%,24rem)}
+  .nef-foot .egout svg{width:5.5rem}
+}
+
+/* ======================= TRANSITIONS DE PAGE ======================= */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .nef-bar{view-transition-name:nef-bar}
+  main{view-transition-name:nef-contenu}
+  ::view-transition-group(nef-bar){animation-duration:0s}
+  ::view-transition-old(nef-contenu){animation:nef-sort .2s ease-in both}
+  ::view-transition-new(nef-contenu){animation:nef-entre .42s cubic-bezier(.2,.7,.2,1) both}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+}
+@keyframes nef-sort{to{opacity:0}}
+@keyframes nef-entre{from{opacity:0;transform:translateY(14px)}}
+html.calme::view-transition-group(*),html.calme::view-transition-old(*),html.calme::view-transition-new(*){animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+html.calme *,html.calme *::before,html.calme *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}

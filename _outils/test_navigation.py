@@ -1,9 +1,14 @@
 """Rendu des rubriques et recherche mobile par couche."""
+import io
+import os
 import re
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 
@@ -15,23 +20,28 @@ class Navigation(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
-        cls.browser = cls.playwright.chromium.launch(channel='msedge')
+        cls.browser = cls.playwright.chromium.launch(channel=os.environ.get('LCDM_BROWSER', 'msedge'))
 
     @classmethod
     def tearDownClass(cls):
         cls.browser.close()
         cls.playwright.stop()
 
-    def page(self, accueil, largeur, hauteur):
-        source = ROOT / 'index.html' if accueil else ROOT / '_layouts' / 'seo-page.html'
-        texte = source.read_text(encoding='utf-8')
+    def page(self, accueil, largeur, hauteur, reference=None):
+        def lire(nom):
+            if reference:
+                return subprocess.check_output(['git', 'show', f'{reference}:{nom}'], encoding='utf-8')
+            return (ROOT / nom).read_text(encoding='utf-8')
+
+        texte = lire('index.html' if accueil else '_layouts/seo-page.html')
         nav = re.search(r'<nav\b[^>]*aria-label="Navigation principale".*?</nav>', texte, re.S).group()
-        styles = (
-            '\n'.join(re.findall(r'<style\b[^>]*>(.*?)</style>', texte, re.S))
-            if accueil else
-            '\n'.join((ROOT / nom).read_text(encoding='utf-8') for nom in ('style.css', 'seo-pages.css', 'recherche.css'))
-        )
-        styles += (ROOT / 'charte.css').read_text(encoding='utf-8')
+        feuilles = [
+            lien.lstrip('/')
+            for balise in re.findall(r'<link\b[^>]*>', texte) if 'stylesheet' in balise
+            for lien in re.findall(r'href="(/[^"?]+)', balise)
+        ]
+        styles = '\n'.join(re.findall(r'<style\b[^>]*>(.*?)</style>', texte, re.S))
+        styles += '\n'.join(lire(nom) for nom in feuilles)
         page = self.browser.new_page(viewport={'width': largeur, 'height': hauteur})
 
         def fichier(route):
@@ -52,20 +62,44 @@ class Navigation(unittest.TestCase):
         )
         page.evaluate('document.fonts.ready')
         if not accueil:
-            page.add_script_tag(path=str(ROOT / 'recherche.js'))
+            page.add_script_tag(content=lire('recherche.js'))
         return page
+
+    def test_comparaison_visuelle(self):
+        reference = os.environ.get('LCDM_REFERENCE', 'HEAD')
+        for accueil in (True, False):
+            for largeur, hauteur in ((1440, 900), (390, 844)):
+                with self.subTest(accueil=accueil, largeur=largeur):
+                    captures = []
+                    for version in (reference, None):
+                        page = self.page(accueil, largeur, hauteur, version)
+                        try:
+                            captures.append(page.locator('nav').screenshot(animations='disabled'))
+                            self.assertFalse(page.page_errors(), 'Erreur JavaScript dans la navigation')
+                        finally:
+                            page.close()
+                    avant, apres = [Image.open(io.BytesIO(image)).convert('RGB') for image in captures]
+                    # Edge a produit jusqu'à 6 niveaux d'écart par canal sur le même fond sous charge.
+                    if avant.size != apres.size or any(
+                        maximum > 6 for _, maximum in ImageChops.difference(avant, apres).getextrema()
+                    ):
+                        dossier = Path(tempfile.mkdtemp(prefix='lcdm-navigation-'))
+                        for nom, image in zip(('avant', 'apres'), captures):
+                            (dossier / f'{nom}.png').write_bytes(image)
+                        self.fail(f'Navigation modifiée par rapport à {reference} : {dossier}')
 
     def verifier_rubriques(self, page):
         rubriques = page.locator('nav > a').evaluate_all("""liens => liens.map(a => {
             const r = a.getBoundingClientRect(), s = getComputedStyle(a);
-            const visible = [...a.querySelectorAll('span')].find(e => e.getClientRects().length);
-            const texte = visible.getBoundingClientRect();
+            // icône et mot forment un seul bloc à centrer ; un mot masqué (1 px) ne compte pas
+            const boites = [...a.querySelectorAll('span')].map(e => e.getBoundingClientRect()).filter(b => b.width > 1 && b.height > 1);
+            const texte = {top: Math.min(...boites.map(b => b.top)), bottom: Math.max(...boites.map(b => b.bottom))};
             const haut = r.top + parseFloat(s.borderTopWidth);
             const bas = r.bottom - parseFloat(s.borderBottomWidth);
             return {
                 nom: a.textContent.trim(), largeur:r.width, hauteur:r.height,
                 decalage:Math.abs((texte.top+texte.bottom)/2-(haut+bas)/2),
-                contenu:texte.height
+                contenu:texte.bottom - texte.top
             };
         })""")
         self.assertEqual(len(rubriques), 6)
@@ -86,7 +120,8 @@ class Navigation(unittest.TestCase):
                     page = self.page(accueil, largeur, hauteur)
                     try:
                         self.verifier_rubriques(page)
-                        self.assertFalse(page.locator('nav .sbtn').is_visible())
+                        boite = page.locator('nav .sbtn').bounding_box()
+                        self.assertGreaterEqual(min(boite['width'], boite['height']), 44)
                         contact = page.locator('nav > a[href="/contact/"]')
                         contact.scroll_into_view_if_needed()
                         self.assertTrue(contact.is_visible())

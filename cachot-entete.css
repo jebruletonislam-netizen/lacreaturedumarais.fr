@@ -198,3 +198,249 @@ body.icone .ce-m-logo img{filter:drop-shadow(0 0 1rem rgba(255,204,0,.95))}
 .cachot .rub>a:is(:hover,:focus-visible) article h3{color:var(--jaune)}
 /* focus clavier visible partout : le contour gris du navigateur disparaît sur le noir */
 .cachot :is(a,button,summary,[tabindex]:not([tabindex="-1"])):focus-visible{outline:.2rem solid var(--jaune);outline-offset:.2rem}
+
+/* ====================================================================================================
+   V3 · LA GRAVURE : calque final de la cascade (identique dans cachot-entete.css et cachot.min.css).
+   Encre noire, traits blancs, cachet rouge, filet or. Une vignette de bougie fixe et des hachures : aucune lumière mobile.
+   Échelle : 4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 px (le rem vaut 12 px à 1440, 16 px sur mobile). Mesure ≈ 50 signes. Cible tactile ≥ 44 px.
+   ==================================================================================================== */
+:root{--v3-noir:#060606;--v3-encre:#f2f2f0;--v3-sourd:#c4c4c0;--v3-trait:rgba(255,255,255,.2);--v3-trait-2:rgba(255,255,255,.1);--v3-trait-vif:rgba(255,255,255,.5);--v3-or:#ffcc00;--v3-or-sourd:rgba(255,204,0,.6);--v3-cachet:#e10019;--v3-cachet-clair:#ff5a68;--v3-hach:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 5px);--v3-mesure:40em;--v3-photo:62rem}
+
+/* le sol : noir d'encre, hachures aux bords, une vignette de bougie fixe (ni suivi du curseur, ni vacillement) */
+:root body.cachot{background:var(--v3-noir);color:var(--v3-encre);text-shadow:none}
+:root body.cachot .wrap{background:#030303}
+:root body.cachot::before{content:"";position:fixed;inset:0;z-index:24;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(0,0,0,.62) 0 1px,transparent 1px 4px);-webkit-mask-image:radial-gradient(ellipse 92% 88% at 50% 40%,transparent 56%,#000 100%);mask-image:radial-gradient(ellipse 92% 88% at 50% 40%,transparent 56%,#000 100%)}
+:root body.cachot::after{z-index:25;animation:none;background:radial-gradient(ellipse 58% 40% at 50% 18%,rgba(255,170,76,.085),transparent 72%),radial-gradient(ellipse 125% 105% at 50% 38%,transparent 55%,rgba(0,0,0,.42) 100%)}
+
+/* l'en-tête : traits blancs sur noir, un filet d'or gradué ; plus de lavande ni de halo */
+:root body.cachot header.ce{background:linear-gradient(#000 0,#040404 55%,#0e0a06 100%);box-shadow:0 .8rem 1.4rem rgba(0,0,0,.8)}
+:root body.cachot header.ce::before{height:.4rem;background:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 1px,transparent 1px 1.6rem),linear-gradient(#ffd83a,#c99c00);box-shadow:none}
+:root body.cachot .ce-g::before{filter:grayscale(1)}
+:root body.cachot .ce-ic,:root body.cachot .ce-pp,:root body.cachot .ce-kv{filter:drop-shadow(0 .15rem 0 #000)}
+:root body.cachot .ce-ic:hover,:root body.cachot .ce-ic:focus-visible,:root body.cachot .ce-pp:hover,:root body.cachot .ce-pp:focus-visible,:root body.cachot .ce-kv:hover,:root body.cachot .ce-kv:focus-visible{transform:none;filter:drop-shadow(0 .15rem 0 #000);outline:2px solid var(--v3-or);outline-offset:3px}
+:root body.cachot .ce-bl:hover,:root body.cachot .ce-bl:focus-visible{filter:brightness(1.15)}
+:root body.cachot .ce-kv .fm{display:none}
+
+/* le plan : une planche gravée (cadre, hachures), zones à filet blanc, cachet rouge sur le lieu courant, filet or au survol et au clavier */
+:root body.cachot .plan{filter:none}
+:root body.cachot .plan .pl-m{fill:rgba(6,6,6,.6);stroke:var(--v3-encre);stroke-width:1.1}
+:root body.cachot .plan .pl-m.dim{fill:none;stroke-opacity:.45}
+:root body.cachot .plan .pl-c{stroke:#8c8c88}
+:root body.cachot .plan .pl-p{fill:#9a9a96;stroke:none}
+:root body.cachot .plan .pl-p.big{fill:var(--v3-encre)}
+:root body.cachot .plan .pl-o{stroke:#6a6a66}
+:root body.cachot .plan .pl-s{fill:#2a2a28;stroke:#8c8c88}
+:root body.cachot .plan .pl-n{fill:#b0b0ac;font:600 6.4px "Cinzel",Georgia,serif;letter-spacing:.3em}
+:root body.cachot .plan .pl-z path{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.8);stroke-width:1;filter:none;transition:fill .15s,stroke .15s}
+:root body.cachot .plan .pl-z text{fill:#fff;font:700 9px "Cinzel",Georgia,serif;stroke:#000;stroke-width:2.6px}
+:root body.cachot .plan .pl-z:hover path{fill:rgba(255,255,255,.1);stroke:var(--v3-or);stroke-width:1.7;filter:none}
+:root body.cachot .plan .pl-z:focus-visible path{fill:rgba(255,255,255,.14);stroke:var(--v3-or);stroke-width:2.6;filter:none}
+:root body.cachot .plan .pl-z.on path{fill:rgba(225,0,25,.5);stroke:var(--v3-or);stroke-width:1.7;animation:none;filter:none}
+:root body.cachot .plan .pl-ver,:root body.cachot .plan .pl-ver.rit{filter:none}
+:root body.cachot .plan .pl-chv .aile,:root body.cachot .plan .ver-img{animation:none}
+:root body.cachot .plan .pl-ver.rit .ver-img{animation:ver-rit .13s ease-in-out 6 alternate}
+:root body.cachot .plan-mini .pl-m{fill:#080808;stroke:#d8d8d4;stroke-width:8}
+:root body.cachot .plan-mini .pl-on{fill:var(--v3-cachet);stroke:var(--v3-or);stroke-width:6;animation:none}
+:root body.cachot :is(.pl-w,.pl-wf,.plan-fig){padding:1.2rem 1rem;border:1px solid var(--v3-trait);background:var(--v3-hach),#070707}
+:root body.cachot .pl-t,:root body.cachot .pl-t2{margin:0 0 .9rem;font:400 1.55rem/1 var(--goth);letter-spacing:.3em;color:var(--v3-encre);text-shadow:none}
+:root body.cachot .pl-t2{margin-bottom:1rem}
+:root body.cachot .pl-l a{grid-template-columns:2.6rem 1fr;gap:.4rem;align-items:center;min-height:max(31px,2.55rem);padding:.25rem .6rem .25rem 1rem;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--v3-trait-2);border-radius:0;font:600 max(12.5px,1.08rem)/1.25 "Cinzel",Georgia,serif;letter-spacing:.02em;color:var(--v3-encre);text-shadow:none;box-shadow:none;background:none}
+:root body.cachot .pl-l a b{justify-self:start;text-align:left;font:400 1.5rem/1 var(--goth);letter-spacing:.06em;color:var(--v3-or)}
+:root body.cachot .pl-l a:hover,:root body.cachot .pl-l a:focus-visible{color:#fff;background:rgba(255,255,255,.06);border-left-color:var(--v3-or)}
+:root body.cachot .pl-l a[aria-current]{color:#fff;background:rgba(255,255,255,.08);border-left-color:var(--v3-cachet);box-shadow:none}
+:root body.cachot .pl-l a[aria-current] b{color:var(--v3-or)}
+/* la liste et le plan se répondent : survol ou focus d'une ligne allume la zone, et inversement (par l'adresse du lieu) */
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/archives/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/archives/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/puanteur-putride/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/puanteur-putride/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/noo-noo/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/noo-noo/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/kavod-tinkiwizkhi/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/kavod-tinkiwizkhi/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/kavod-tinkiwizkhi/respects/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/kavod-tinkiwizkhi/respects/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/gazette/page-13/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/gazette/page-13/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/chapelle/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/chapelle/"]:not(.on) path,
+:root body.cachot :is(nav,.plan-hero):has(.pl-l a[href="/cachot/"]:is(:hover,:focus-visible)) .pl-z[href="/cachot/"]:not(.on) path{fill:rgba(255,255,255,.12);stroke:var(--v3-or);stroke-width:1.9}
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/archives/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/archives/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/puanteur-putride/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/puanteur-putride/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/noo-noo/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/noo-noo/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/kavod-tinkiwizkhi/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/kavod-tinkiwizkhi/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/kavod-tinkiwizkhi/respects/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/kavod-tinkiwizkhi/respects/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/gazette/page-13/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/gazette/page-13/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/chapelle/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/chapelle/"]:not([aria-current]),
+:root body.cachot :is(nav,.plan-hero):has(.pl-z[href="/cachot/"]:is(:hover,:focus-visible)) .pl-l a[href="/cachot/"]:not([aria-current]){color:#fff;background:rgba(255,255,255,.06);border-left-color:var(--v3-or)}
+
+/* le sol de la nef : la chapelle en bandeau (gris, voilé), la pierre sous la plaque ; le texte repose sur des plaques opaques */
+:root body.cachot main{padding:8.6rem 6.6rem 7.6rem;background-color:#060606;font:500 max(15px,min(1.5vw,1.85rem))/1.7 var(--lisible);color:var(--v3-encre);
+  background-image:url(/images/cachot/fonte-arcature.svg),url(/images/cachot/fonte-poutre.svg),
+    linear-gradient(90deg,#000 0,transparent 12%,transparent 88%,#000 100%),
+    linear-gradient(rgba(6,6,6,.58) 0,rgba(6,6,6,.8) 40%,#060606 88%),
+    url(/images/cachot/fond-chapelle.webp),
+    linear-gradient(rgba(6,6,6,.9),rgba(6,6,6,.9)),var(--pierre);
+  background-size:9.18rem var(--vh),9.18rem 1.72rem,100% 100%,100% var(--v3-photo),auto var(--v3-photo),auto,38rem 38rem;
+  background-position:0 0,0 100%,0 0,0 0,center top,0 0,0 0;
+  background-repeat:repeat-x,repeat-x,no-repeat,no-repeat,no-repeat,repeat,repeat;background-blend-mode:normal}
+:root body.cachot main>.grav{left:6.6rem;right:26rem;max-width:none;text-align:left;color:rgba(196,196,192,.9);font:600 1rem/1.5 "Cinzel",Georgia,serif;letter-spacing:.3em;text-shadow:0 .1rem 0 #000,0 0 .6rem #000}
+:root body.cachot main>:is(.cr-poussiere,.cr-rayon){display:none}
+:root body.cachot main>.cr-rose{animation:none;opacity:.05}
+:root body.cachot .cr-soupirail .vue{box-shadow:inset 0 0 2rem #000,0 0 0 .4rem #0d0d0d,0 0 0 calc(.4rem + 1px) var(--v3-trait-vif)}
+
+/* hiérarchie : un folio (kicker), un titre monumental, des intertitres filetés, un corps lisible */
+:root body.cachot .kicker{display:flex;align-items:center;gap:1.2rem;max-width:none;margin:0 0 1.4rem;font:600 1.1rem/1.2 "Cinzel",Georgia,serif;letter-spacing:.3em;text-transform:uppercase;color:var(--v3-sourd);opacity:1}
+:root body.cachot .kicker::before{content:"";flex:none;width:.7rem;height:.7rem;background:var(--v3-cachet);transform:rotate(45deg)}
+:root body.cachot .kicker::after{content:"";flex:0 99 7rem;min-width:0;height:1px;background:var(--v3-or-sourd)}
+:root body.cachot h1{display:block;max-width:14em;margin:0 0 1.6rem;padding:0;background:none;box-shadow:none;font:400 clamp(4rem,5.6vw,8.4rem)/.98 var(--goth);letter-spacing:.02em;text-transform:uppercase;color:#fff;text-shadow:0 .1rem 0 #000;text-wrap:balance;animation:none}
+:root body.cachot .fiche2 h1{font-size:clamp(3.6rem,4.6vw,6.6rem)}
+:root body.cachot h2{margin:4.8rem 0 1.6rem;padding:0 0 1rem 3.6rem;font:400 clamp(2.6rem,3.2vw,4rem)/1.05 var(--goth);letter-spacing:.03em;color:#fff;border-bottom:1px solid var(--v3-or-sourd);text-shadow:none;text-wrap:balance}
+:root body.cachot h2::after{left:3.6rem;width:4.8rem;height:.3rem;bottom:-.15rem}
+:root body.cachot .rsec>h2:first-child{margin-top:0}
+:root body.cachot h3{text-wrap:balance}
+:root body.cachot main :is(p,li,dd){font-family:var(--lisible);font-weight:500;line-height:1.7;letter-spacing:.03em;color:var(--v3-encre);text-shadow:none;max-width:var(--v3-mesure);text-wrap:pretty}
+:root body.cachot main p{margin:0 0 1.2em}
+:root body.cachot .fiche2 :is(p,li,dd){max-width:none}
+:root body.cachot main :is(a:not(.btn),.lk){color:var(--v3-or);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;text-decoration-color:var(--v3-or-sourd)}
+:root body.cachot main :is(a:not(.btn),.lk):is(:hover,:focus-visible){color:#fff;text-decoration-color:#fff}
+:root body.cachot .lead-title{font:600 1.3rem/1.35 "Cinzel",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--v3-sourd);text-shadow:none}
+:root body.cachot main p.role{font:600 1.05rem/1.4 "Cinzel",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--v3-or);margin:0 0 1.4rem}
+:root body.cachot main p.accroche{margin:1.4rem 0;padding:.2rem 0 .2rem 1.4rem;border-left:2px solid var(--v3-cachet);font-size:1.18em;color:#fff}
+:root body.cachot .fiche2 h3.sub{margin:2rem 0 .3rem;font:600 1.05rem/1.2 "Cinzel",Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--v3-sourd)}
+:root body.cachot main .note{border-left:2px solid var(--v3-or-sourd);color:var(--v3-sourd)}
+:root body.cachot main .rlist li{margin:.5em 0}
+:root body.cachot main .rlist li::marker{color:var(--v3-cachet)}
+:root body.cachot p.lettrine::first-letter{font:400 4.8rem/.8 var(--goth);color:#fff;text-shadow:none;padding:.3rem .8rem 0 0}
+:root body.cachot .btn{display:inline-flex;align-items:center;min-height:max(44px,3.4rem);margin:0 .8rem .8rem 0;padding:.5rem 1.6rem;border:1px solid var(--v3-trait-vif);background:#0b0b0b;color:var(--v3-or);font:700 1.25rem/1.1 var(--lisible);letter-spacing:.12em;text-decoration:none;text-shadow:none;box-shadow:none}
+:root body.cachot .btn:hover,:root body.cachot .btn:focus-visible{background:#161616;border-color:var(--v3-or);color:#fff}
+:root body.cachot .back{margin:0 0 2rem}
+
+/* les plaques : filet blanc, filet d'or en tête, hachures fines ; les images et les médias restent tels quels */
+:root body.cachot :is(.rsec,.fiche2){max-width:none;margin:4rem 0 3.2rem;padding:3.2rem 3.6rem 2.8rem;border:1px solid var(--v3-trait);border-top-color:var(--v3-or-sourd);background:var(--v3-hach),linear-gradient(rgba(8,8,8,.95),rgba(5,5,5,.96));box-shadow:none}
+:root body.cachot :is(.rsec,.fiche2)::after{display:none}
+:root body.cachot :is(h2+.rsec,h2+.rub){margin-top:2rem}
+:root body.cachot h2+.rsec{border-top-color:var(--v3-trait)}
+:root body.cachot .rsec>:last-child,:root body.cachot .fiche2>div>:last-child{margin-bottom:0}
+:root body.cachot .fiche2{grid-template-columns:minmax(17rem,24rem) 1fr;gap:3.2rem}
+:root body.cachot .fiche2>div:first-child{filter:none}
+:root body.cachot :is(.rfig,.aff,.armes figure,.fv-item){padding:.8rem;background:#050505;border:1px solid var(--v3-trait);box-shadow:none}
+:root body.cachot .rfig figcaption,:root body.cachot .aff figcaption,:root body.cachot .armes figcaption,:root body.cachot .fv-item figcaption{font:500 .85em/1.5 var(--lisible);letter-spacing:.04em;color:var(--v3-sourd);max-width:none}
+:root body.cachot .fv-item{transition:border-color .15s}
+:root body.cachot .fv-grid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root body.cachot .fv-item:hover{transform:none;box-shadow:none;border-color:var(--v3-or)}
+:root body.cachot .fv img{transition:filter .2s}
+:root body.cachot .fv:hover img,:root body.cachot .fv:focus-visible img{transform:none}
+:root body.cachot .fv-play{border:1px solid var(--v3-encre);background:rgba(0,0,0,.8)}
+:root body.cachot .fv:hover .fv-play,:root body.cachot .fv:focus-visible .fv-play{background:var(--v3-cachet);border-color:var(--v3-cachet)}
+:root body.cachot .fv-item figcaption small{font:600 .8em/1.3 "Cinzel",Georgia,serif;letter-spacing:.14em;color:var(--v3-or)}
+
+/* les médias latéraux : une seule colonne d'aside, empilée (jamais côte à côte), et l'intertitre ne passe plus sous un flottant */
+:root body.cachot .rsec>h2{display:flow-root}
+:root body.cachot main[style*="petales.webp"] .cr-soupirail .vue{background-size:auto 210%}
+@media (min-width:1180px){
+:root body.cachot :is(.rfig,.rfig.rfig-w,.vitrail.vt-lat){float:right;clear:right;width:min(38%,24rem);margin:.4rem 0 1.6rem 3.2rem}
+:root body.cachot .rfig.rfig2{float:left;clear:left;margin:.4rem 3.2rem 1.6rem 0}
+:root body.cachot .rsec>.rfig:last-child:not(:first-child){float:none;clear:both;width:min(100%,26rem);margin:2.4rem auto 0}
+:root body.cachot .rsec>.rfig:has(+ul:last-child){float:none;clear:both;width:min(100%,26rem);margin:2.4rem auto}
+}
+@media (max-width:1179px){
+:root body.cachot :is(.rfig,.rfig.rfig-w,.rfig.rfig2){float:none;clear:none;width:min(100%,30rem);margin:1.6rem auto}
+:root body.cachot .vitrail.vt-lat{float:none;clear:none;width:min(70%,18rem);margin:1.6rem auto}
+}
+
+/* le plan du portail : le héros de la page ; les dossiers : des lancettes cernées d'un filet, or au survol */
+:root body.cachot .plan-hero{grid-template-columns:minmax(24rem,32rem) minmax(0,1fr);gap:3.2rem;align-items:stretch}
+:root body.cachot .plan-hero>div>p{font-size:.86em}
+:root body.cachot .plan-fig{margin:0;display:flex;flex-direction:column;justify-content:center}
+:root body.cachot .plan-fig .plan{width:100%;max-width:none;height:auto}
+:root body.cachot .plan-fig figcaption{margin-top:1rem;font:600 .8em/1.3 "Cinzel",Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--v3-sourd);text-align:center}
+:root body.cachot .pl-grand a{min-height:max(44px,3.4rem);align-items:center;font-size:max(13px,1.15rem)}
+:root body.cachot main .pl-l a{color:var(--v3-encre);text-decoration:none}
+:root body.cachot main .pl-l a:is(:hover,:focus-visible),:root body.cachot main .pl-l a[aria-current]{color:#fff}
+:root body.cachot .rub{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:2.4rem}
+:root body.cachot .rub>a{padding:2px;background:rgba(255,255,255,.3);transition:background .15s}
+:root body.cachot .rub>a:hover,:root body.cachot .rub>a:focus-visible{background:var(--v3-or);outline:0}
+:root body.cachot .rub>a:focus-visible article h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em;text-decoration-color:var(--v3-or)}
+:root body.cachot .rub>a article{background:var(--v3-hach),linear-gradient(#0e0e0e,#050505)}
+:root body.cachot .rub>a:hover article,:root body.cachot .rub>a:focus-visible article{background:var(--v3-hach),linear-gradient(#171717,#0a0a0a)}
+:root body.cachot .rub>a article::before{box-shadow:none}
+:root body.cachot .rub>a article::after{border-width:1px;color:var(--v3-cachet-clair);border-color:var(--v3-cachet)}
+:root body.cachot .rub>a article svg,:root body.cachot .rub>a:hover article svg{filter:none}
+:root body.cachot .rub>a article p{color:var(--v3-sourd);font-size:.85em;line-height:1.55;text-shadow:none}
+:root body.cachot .rub>a:hover article p{color:#fff}
+
+/* la chapelle, la tombe : mêmes plaques, aucune braise, aucune brume, aucun pouls lumineux */
+:root body.cachot .chap{border:1px solid var(--v3-or-sourd)}
+:root body.cachot .chap-h i{animation:none;box-shadow:0 0 0 .2rem #000}
+:root body.cachot .chap-h:hover,:root body.cachot .chap-h:focus-visible,:root body.cachot .chap-h.on{box-shadow:none;background:rgba(255,204,0,.12);border-color:var(--v3-or)}
+:root body.cachot .chap figcaption{display:flex;align-items:center;font-size:1.05em;border-top:1px solid var(--v3-or-sourd);background:#070707;color:var(--v3-encre)}
+:root body.cachot .tb-scene .braises,:root body.cachot .tb-brume{display:none}
+:root body.cachot .cierge-btn{animation:none;min-height:44px;color:#0a0a0a;background:var(--v3-or);border:1px solid var(--v3-or);box-shadow:none;transition:background .15s}
+:root body.cachot .cierge-btn:hover,:root body.cachot .cierge-btn:focus-visible{background:#fff;border-color:#fff;transform:none;box-shadow:none}
+
+/* le pied : filet d'or, hachures */
+:root body.cachot .pfoot{border-top:1px solid var(--v3-or-sourd);box-shadow:none;background:var(--v3-hach),#030303}
+:root body.cachot .pfoot p{margin-left:auto;margin-right:auto;max-width:none;text-align:center}
+:root body.cachot .pfoot p.sf-c{text-shadow:none;color:var(--v3-encre)}
+:root body.cachot .pfoot .pup{min-height:max(44px,3.4rem);padding:.3rem 1.2rem;border:1px dashed var(--v3-trait-vif);color:var(--v3-sourd);opacity:1;box-shadow:none;font-size:max(1.1rem,15px);letter-spacing:.1em}
+:root body.cachot .pfoot .pup.chateau{border-style:solid}
+:root body.cachot .pfoot .pup:is(:hover,:focus-visible){color:var(--v3-or);border-color:var(--v3-or);box-shadow:none}
+:root body.cachot main :is(p,li,dd,dt) :is(a,.lk):not(.btn){padding-block:.22em}
+:root body.cachot main .rub>a{text-decoration:none}
+
+/* ordinateur : la colonne du plan s'élargit, sans zoom, et le plan prend la hauteur que la fenêtre lui laisse */
+@media (min-width:900px){
+:root body.cachot .wrap{grid-template-columns:30rem minmax(0,1fr)}
+:root body.cachot nav{padding:1.4rem 2.7rem 5.6rem 1.6rem;border-right:1px solid var(--v3-or-sourd);box-shadow:none;
+  background:url(/images/cachot/fonte-chapiteau.svg) right .2rem top/2.08rem auto no-repeat,url(/images/cachot/fonte-base.svg) right .2rem bottom/2.08rem auto no-repeat,url(/images/cachot/fonte-fut.svg) right .2rem top 3.2rem/2.08rem 3.328rem repeat-y,var(--v3-hach),#030303}
+:root body.cachot nav>*{zoom:1}
+:root body.cachot .pl-w .plan{display:block;width:auto;max-width:100%;height:clamp(19rem,calc(100vh - 48.5rem),44rem);margin:0 auto}
+:root body.cachot .pl-t::after{height:1.1rem;margin-top:.3rem}
+:root body.cachot nav .pl-w{padding:1rem .8rem}
+:root body.cachot .pl-l{margin:.9rem 0 0;gap:0}
+}
+
+/* entre 900 et 1179 px : les médias s'empilent, centrés (la colonne de texte reste lisible) : voir plus haut ; à partir de 1180 px : une figure seule face à un paragraphe se range en deux colonnes */
+@media (min-width:1180px){
+:root body.cachot .rsec:has(>.rfig:first-child+p:last-child){display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,24rem);gap:3.2rem;align-items:center}
+:root body.cachot .rsec:has(>.rfig:first-child+p:last-child)>.rfig{grid-column:2;grid-row:1;float:none;width:auto;max-width:none;margin:0}
+:root body.cachot .rsec:has(>.rfig:first-child+p:last-child)>p{grid-column:1;grid-row:1;margin:0}
+}
+
+/* mobile (899 px et moins) : barre « vous êtes ici », feuille du plan, plaques pleine largeur */
+@media (max-width:899px){
+:root body.cachot header.ce{background:linear-gradient(#000 0,#050505 60%,#0e0a06 100%);box-shadow:0 .5rem 1rem rgba(0,0,0,.8)}
+:root body.cachot header.ce::before{height:.3rem;background:linear-gradient(#ffd83a,#c99c00)}
+:root body.cachot :is(.ce-soc img,.ce-m-logo img,.ce-bas img){filter:none}
+:root body.cachot.icone .ce-m-logo img{filter:drop-shadow(0 0 .8rem rgba(255,204,0,.95))}
+:root body.cachot .ce-soc a{flex:0 1 2.75rem}
+:root body.cachot nav{background:#050505;box-shadow:0 .5rem 1rem rgba(0,0,0,.7),inset 0 -1px 0 var(--v3-or-sourd)}
+:root body.cachot .pl-mob{height:4.9rem;padding:.4rem .5rem 0}
+:root body.cachot .pl-fl{width:3rem;color:var(--v3-or);border:1px solid var(--v3-trait);border-bottom:0;background:#0a0a0a}
+:root body.cachot a.pl-fl:active{background:#1a1a1a}
+:root body.cachot .pl-cur{border:1px solid var(--v3-or-sourd);border-bottom:0;background:var(--v3-hach),#0a0a0a}
+:root body.cachot .pl-txt small{font:600 .75rem/1.1 "Cinzel",Georgia,serif;color:var(--v3-or)}
+:root body.cachot .pl-txt b{font:600 1rem/1.1 "Cinzel",Georgia,serif;text-shadow:none}
+:root body.cachot .pl-fond{background:rgba(0,0,0,.82)}
+:root body.cachot .pl-vo{background:var(--v3-or);filter:none}
+:root body.cachot .pl-vi{margin:2px 2px 0;background:radial-gradient(ellipse 70% 30% at 50% 0,rgba(255,170,76,.08),transparent 70%),var(--v3-hach),#050505}
+:root body.cachot .pl-poignee{background:var(--v3-trait-vif)}
+:root body.cachot .pl-x{width:2.8rem;height:2.8rem;border:1px solid var(--v3-trait-vif)}
+:root body.cachot .pl-wf .plan{height:min(40dvh,26rem)}
+:root body.cachot .pl-lf a{min-height:44px;padding:.5rem .6rem;font-size:max(14px,.92rem)}
+:root body.cachot .pl-grand a{padding:.5rem .6rem}
+:root body.cachot main{--v3-photo:26rem;font-size:1.1rem;padding:6.8rem 1.2rem 5rem}
+:root body.cachot main>.grav{line-height:1.35}
+:root body.cachot main>.grav{left:1.2rem;right:auto;max-width:calc(86vw - 4rem);font-size:.72rem;letter-spacing:.2em}
+:root body.cachot .cr-soupirail{display:none}
+:root body.cachot main>.cr-toile.h{opacity:.4}
+:root body.cachot .back .btn,:root body.cachot .btn{font-size:1.05rem;padding:.4rem 1.2rem}
+:root body.cachot h1{font-size:clamp(2.8rem,12vw,4.4rem)}
+:root body.cachot .fiche2 h1{font-size:clamp(2.8rem,11vw,4rem)}
+:root body.cachot h2{margin-top:3.2rem;padding-left:2.8rem;font-size:clamp(2.2rem,8vw,3rem)}
+:root body.cachot h2::after{left:2.8rem}
+:root body.cachot .kicker{font-size:.8rem;letter-spacing:.2em;gap:.8rem}
+:root body.cachot main :is(p,li,dd){max-width:none}
+:root body.cachot :is(.rsec,.fiche2){margin:2.4rem 0 2rem;padding:2rem 1.2rem 1.8rem}
+:root body.cachot .fiche2{grid-template-columns:1fr;gap:1.6rem}
+:root body.cachot .plan-hero{grid-template-columns:1fr;gap:1.6rem}
+:root body.cachot .plan-fig .plan{max-width:22rem;margin:0 auto}
+}
+
+/* mouvement : aucun décor ne boucle (seule l'araignée interactive anime ses pattes) ; mode calme et réglage système suppriment aussi les fondus */
+html.calme body.cachot :is(.plan .pas){animation:none;opacity:.95}
+@media (prefers-reduced-motion:reduce){:root body.cachot *,:root body.cachot ::before,:root body.cachot ::after{transition:none!important}}

@@ -25,7 +25,7 @@ def texte_page(chemin):
 
 class Extraits(unittest.TestCase):
     def test_extraits_mot_pour_mot(self):
-        s = (RACINE / 'presse' / 'index.html').read_text(encoding='utf-8')
+        s = (RACINE / 'contact' / 'index.html').read_text(encoding='utf-8')
         citations = re.findall(r'<blockquote class="quote"><p>(.*?)</p><cite>(.*?)</cite>', s, re.S)
         self.assertTrue(citations)
         for q, cite in citations:

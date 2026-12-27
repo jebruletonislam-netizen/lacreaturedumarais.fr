@@ -202,13 +202,6 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rouvrir);else rouvrir();
   })();
 
-  /* « ↑ REMONTER » (pied du mode normal, sur mobile) : retour en haut de la page */
-  document.addEventListener('click',function(ev){
-    if(!(ev.target.closest&&ev.target.closest('.remonter button')))return;
-    var doux=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-    try{window.scrollTo({top:0,left:0,behavior:doux?'smooth':'auto'});}catch(e){window.scrollTo(0,0);}
-  });
-
   /* Retour à la bonne hauteur. Chaque entrée de l'historique note sa position de défilement (sessionStorage).
      Le mode putride (navigation sans rechargement) et l'accueil (rubriques à ancre) la rétablissent eux-mêmes
      (history.scrollRestoration='manual'), les autres pages laissent faire le navigateur.

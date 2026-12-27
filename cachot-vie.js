@@ -1,8 +1,7 @@
-/* Les cachots : le fond vivant. Fumées, reflets, chauves-souris, paillettes, reliques cachées, petits secrets. */
+/* Les cachots : le fond vivant. Toast, éclats déclenchés par un geste, reliques cachées, araignée, petits secrets. */
 (function(){
   'use strict';
   var calm=(window.CALME!=null?window.CALME:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-  var fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
   var NS='http://www.w3.org/2000/svg',KEY='lcm-reliques',TOTAL=9;
   var body=document.body;
   var rnd=function(a,b){return a+Math.random()*(b-a);};
@@ -31,14 +30,6 @@
   }
   function gerbe(x,y,n){for(var i=0;i<n;i++)paillette(x+rnd(-60,60),y+rnd(-50,50),true);}
   window.crGerbe=gerbe;
-  if(fine&&!calm){
-    var last=0;
-    addEventListener('pointermove',function(e){
-      var now=performance.now();
-      if(now-last<70)return;last=now;
-      if(Math.random()<.55)paillette(e.clientX+rnd(-6,6),e.clientY+rnd(-6,6),false);
-    },{passive:true});
-  }
   /* confettis : le sac qui a sauté, un grand jour */
   function confettis(n){
     if(calm)return;
@@ -53,29 +44,8 @@
     }
   }
   window.crConfettis=confettis;
-
-  if(!calm){
-    /* ---------- fumées qui montent du sol, reflets d'une boule à facettes qui tourne ---------- */
-    var fu=div('cr-fumee');fu.setAttribute('aria-hidden','true');for(var i=0;i<3;i++)fu.appendChild(document.createElement('i'));
-    var di=div('cr-disco');di.setAttribute('aria-hidden','true');
-    for(i=0;i<(fine?16:8);i++){
-      var s=document.createElement('i');s.style.left=rnd(6,92).toFixed(0)+'%';s.style.top=rnd(6,92).toFixed(0)+'%';
-      s.style.setProperty('--s',rnd(3,9).toFixed(1)+'rem');s.style.setProperty('--d',rnd(4,9).toFixed(1)+'s');s.style.animationDelay='-'+rnd(0,8).toFixed(1)+'s';
-      di.appendChild(s);
-    }
-
-    /* ---------- une chauve-souris traverse la salle de temps en temps ---------- */
-    var BAT='M0-3C2-6 4-5 5-2C9-6 15-8 20-4C17-3 16 0 15 3C13 1 11 1 9 3C8 1 6 2 5 4L3 3C2 6 1 8 0 10C-1 8-2 6-3 3L-5 4C-6 2-8 1-9 3C-11 1-13 1-15 3C-16 0-17-3-20-4C-15-8-9-6-5-2C-4-5-2-6 0-3Z';
-    var bat=function(){
-      if(document.hidden){setTimeout(bat,8000);return;}
-      var b=div('cr-chauve'+(Math.random()<.5?' g':''));b.setAttribute('aria-hidden','true');
-      b.style.setProperty('--y',rnd(8,46).toFixed(0)+'vh');b.style.setProperty('--d',rnd(8,13).toFixed(1)+'s');
-      b.innerHTML='<span class="v"><svg viewBox="-22 -10 44 22"><path d="'+BAT+'" fill="#000" stroke="#d9d9d9" stroke-width=".7"/><circle cx="-1.6" cy="-1.4" r=".75" fill="#e10019"/><circle cx="1.6" cy="-1.4" r=".75" fill="#e10019"/></svg></span>';
-      b.addEventListener('animationend',function(){b.remove();});
-      setTimeout(bat,rnd(22000,48000));
-    };
-    setTimeout(bat,7000);
-  }
+  /* Plus de fumées, de reflets de boule à facettes, de chauves-souris en vol ni de traînée de paillettes au curseur :
+     seuls restent les éclats déclenchés par un geste (relique trouvée, vitrail touché). */
 
   /* ---------- l'araignée : la toile glisse sur la ligne du haut ; le fil s'étire autour de cette attache et restitue la traction au lâcher. ---------- */
   var arc0=document.querySelector('.cr-araignee'),hd=document.querySelector('header');
@@ -132,7 +102,7 @@
       var m=innerWidth<900,hb=hd?hd.getBoundingClientRect().bottom:0,nv=m&&document.querySelector('nav');
       if(nv){var q=nv.getBoundingClientRect();if(q.top<innerHeight/3)hb=Math.max(hb,q.bottom);}
       A.y=hb+(m?46:10);
-      if(!libre)A.x=innerWidth*(m?.88:.58);
+      if(!libre)A.x=innerWidth*(m?.88:.78);
     };
     maison();
     var bx=function(x){return Math.max(14,Math.min(innerWidth-14,x));};

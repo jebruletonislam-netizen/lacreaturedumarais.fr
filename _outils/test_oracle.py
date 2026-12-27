@@ -48,6 +48,14 @@ class OracleExtractionTests(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         self.assertNotIn("metadata-only", entries[0][2])
 
+    def test_texte_d_image_en_tete_reste_une_legende(self):
+        _, entries = self.extrait(
+            "<main><h1>La Créature</h1>"
+            '<img src="a.webp" alt="Portrait en robe noire, une lance à la main, devant un vitrail">'
+            "<p>La présentation de la page, assez longue pour être retenue.</p></main>"
+        )
+        self.assertEqual([entry[3] for entry in entries], [2, 1])
+
     def test_navigation_et_blocs_masques_exclus(self):
         _, entries = self.extrait(
             "<main><h1>Registres</h1><nav><p>Navigation à ne pas indexer.</p></nav>"
