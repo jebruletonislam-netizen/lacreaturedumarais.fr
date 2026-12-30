@@ -272,10 +272,17 @@ class RenduInfolettre(unittest.TestCase):
 
     def test_liens_jaunes(self):
         from PIL import Image
+        modes = ('normal', 'gmail-clair', 'gmail-sombre', 'sans-css')
+        if self.modele == 'scatholique':
+            modes += ('sans-degrade-jaune',)
         for largeur in (390, 700):
-            for mode in ('normal', 'gmail-clair', 'gmail-sombre', 'sans-css'):
+            for mode in modes:
                 with self.subTest(largeur=largeur, mode=mode):
-                    page = self.page(largeur, sans_styles=mode == 'sans-css')
+                    page = self.page(largeur, sans_styles=mode in ('sans-css', 'sans-degrade-jaune'))
+                    if mode == 'sans-degrade-jaune':
+                        page.locator('.gmail-yellow').evaluate_all(
+                            "es => es.forEach(e => e.style.backgroundImage = 'none')"
+                        )
                     if mode.startswith('gmail'):
                         self.gmail(page)
                     if mode == 'gmail-sombre':

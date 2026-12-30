@@ -12,7 +12,9 @@ Une fiche par cause et contexte, selon le [format du carnet](../SKILL.md). Place
 - Correction initiale non concluante : ciblage `u + div` et libellés seuls en PNG ; les neuf premiers contrôles ne couvraient pas le cadre sans CSS d'en-tête.
 - Nouvelle correction : `_outils/infolettre/scatholique.html` conserve fonds et masques en styles inline, donne explicitement du blanc aux deux paragraphes et utilise des graphiques d'action complets à 4x. L'icône Instagram est intégrée ; aucune marge CSS ne peut être inversée indépendamment du graphique.
 - Vérification : contrôles ciblés dans Edge avec la vraie vignette lue depuis la branche du clip : fond et contraste après perte du CSS d'en-tête, deux paragraphes sous une citation grise, liens jaunes et soulignements, absence de bandes CSS autour des boutons, sans polices distantes, à 320, 390, 700 et 1 440 px selon le contrôle.
-- Prochaine vérification : réception réelle du nouvel essai sur Gmail Android et iPhone, en clair et sombre. Les captures réelles invalident les anciennes conclusions ; la nouvelle simulation ne prouve toujours pas le comportement de l'application.
+- Retour réel : le propriétaire valide le dernier rendu Android et iPhone, sauf les liens texte blancs sur Android.
+- Dernière correction : ajouter `background-color:#ffcc00` aux masques jaunes, en conservant leur dégradé et tous les autres styles. Sans dégradé jaune, l'ancien masque produit 0 pixel jaune et 696 pixels blancs dans un lien témoin ; avec ce fond de secours, il produit 696 pixels jaunes et 0 pixel blanc. Le test des liens couvre désormais ce scénario ; le test sombre existant réussit aussi.
+- Prochaine vérification : jaune des liens dans le nouvel essai Android. Le déclencheur précis de la perte du dégradé sur l'appareil reste non établi ; le rendu iPhone validé doit rester inchangé.
 
 ## ERR-003 — Égouts : attente intermittente au démarrage sur Edge
 

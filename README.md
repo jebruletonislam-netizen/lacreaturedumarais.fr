@@ -441,7 +441,10 @@ conteneurs `gmail-screen` / `gmail-difference` entourent seulement le texte,
 jamais les images. Leur masque blanc protège le texte courant. Chaque libellé
 cliquable ajoute, dans cet ordre, `gmail-yellow`, `gmail-yellow-multiply` et
 `gmail-yellow-difference` : le masque du texte est teinté en jaune par multiplication
-avant la fusion avec le fond, sans colorer le rectangle du lien. Conserver ces
+avant la fusion avec le fond, sans colorer le rectangle du lien. Dans Scatholique,
+`gmail-yellow` porte aussi `background-color:#ffcc00` en ligne : si le dégradé jaune
+n'est pas peint, ce fond uni évite que les liens ressortent blancs. Le dégradé
+conserve la protection contre l'inversion iPhone. Conserver ces
 trois couches à l'intérieur de `gmail-difference`, y compris pour les liens dans
 les paragraphes et le pied de page. Hors Gmail ou sans CSS, les spans héritent
 du jaune `#ffcc00` défini en ligne sur le lien ; Scatholique le répète explicitement
