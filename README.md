@@ -379,11 +379,13 @@ comme le site ; Cinzel, également prévu sur le site, prend le relais si Religa
 Book Antiqua, Palatino, Georgia, Times New Roman, puis `serif`, selon disponibilité.
 Les capitales sont conservées par `text-transform:uppercase` en ligne, sans modifier
 le texte source ; le corps reste à 16 px minimum. Bebas Neue reste prioritaire pour
-les boutons, puis Arial Narrow et Arial. Dans Scatholique, les dix libellés d’action
-sont des PNG `bouton-*.png` à 2x, en Bebas Neue et jaune `#ffcc00`, sur noir ou
-rouge `#b00000` selon le bouton. Ils conservent ainsi leur police et leur couleur
-sur Android et iPhone, même sans polices distantes. Chaque image porte le libellé
-en texte alternatif ; elle reste hors des conteneurs de fusion Gmail.
+les boutons, puis Arial Narrow et Arial. Dans Scatholique, les dix actions
+sont des PNG `action-*.png` à 4x, en Bebas Neue et jaune `#ffcc00`, sur noir ou
+rouge `#b00000` selon le bouton. Chaque graphique inclut le fond, les marges et
+les bordures : aucun fond CSS séparé ne peut former une bande de couleur différente.
+L'icône Instagram fait partie du même graphique que son libellé. Chaque image
+porte le libellé en texte alternatif et reste hors des conteneurs de fusion Gmail.
+Les fichiers `bouton-*.png` sont les anciens libellés seuls, inutilisés dans ce mail.
 Les déclarations de polices externes sont
 masquées à Outlook classique par une condition `!mso` : son moteur Word peut ignorer
 la pile de repli lorsqu'il rencontre `@font-face`. Le titre en Religath et la signature du
@@ -423,13 +425,18 @@ Vérifier la police réellement utilisée, pas seulement `getComputedStyle().fon
 Ces simulations ne remplacent pas une réception réelle dans Gmail, Outlook ou Mail.
 Un aperçu local du seul corps ne prouve pas l'absence de l'habillage Buttondown.
 Le texte repose sur un dégradé bleu nuit `#000020` → `#000068` → `#000030`,
-inspiré du bleu profond du site. Le dégradé reste dans le bloc CSS, jamais en ligne :
-les clients qui retirent les styles ou ignorent les dégradés gardent le bleu uni de secours.
+inspiré du bleu profond du site. Dans Monsieur Clergé, le dégradé reste dans le
+bloc CSS. Dans Scatholique, les fonds et les masques de fusion sont en ligne :
+la perte des blocs `<style>` ne doit plus désactiver la protection des couleurs.
+Les deux paragraphes portent explicitement `color:#fff!important`, sans héritage
+du gris d'un conteneur de citation. Les clients qui ignorent les dégradés gardent
+un fond uni de secours ; ceux qui ignorent aussi les modes de fusion peuvent
+perdre le bleu derrière le texte. Les essais ciblent Gmail avec un compte Google.
 Gmail sur iPhone peut inverser les couleurs unies tout en conservant les dégradés :
 ne jamais verrouiller seulement le fond, au risque d'obtenir du texte sombre sur
-fond sombre. Scatholique cible Gmail avec `u + div` : le gabarit Buttondown ne
-conserve pas la classe de notre `body`. Monsieur Clergé utilise encore
-`u + .lettre-body` avec son gabarit `naked`. Les deux
+fond sombre. Scatholique garde `u + div` pour les retouches de l'habillage
+Buttondown, mais ses fonds et masques ne dépendent plus de ce sélecteur.
+Monsieur Clergé utilise encore `u + .lettre-body` avec son gabarit `naked`. Les deux
 conteneurs `gmail-screen` / `gmail-difference` entourent seulement le texte,
 jamais les images. Leur masque blanc protège le texte courant. Chaque libellé
 cliquable ajoute, dans cet ordre, `gmail-yellow`, `gmail-yellow-multiply` et
@@ -444,8 +451,9 @@ Pour les liens soulignés, répéter
 au masque intérieur pour rester visible et jaune, notamment dans les paragraphes.
 Les boutons pleins utilisent
 ce jaune sur rouge `#b00000` pour conserver un contraste d'au moins 4,5:1.
-Les images gardent leurs couleurs. Si le CSS est retiré, aucune image de fond ne reste verrouillée
-seule : les couleurs unies peuvent être adaptées ensemble par la messagerie.
+Dans Scatholique, supprimer les blocs CSS conserve ensemble les fonds verrouillés
+et les masques de texte en ligne. Les essais précédents ne reproduisaient pas cette
+perte de CSS pour le cadre ; la simulation sans styles n'en vérifiait que le texte.
 Source du correctif : [Gmail et les modes de fusion](https://www.hteumeuleu.com/2021/fixing-gmail-dark-mode-css-blend-modes/).
 Les tests de rendu optionnels nécessitent Playwright Python et Pillow :
 `$env:INFOLETTRE_RENDU='1'; python -X utf8 -m unittest discover -s _outils -p test_infolettre.py`.
@@ -456,7 +464,10 @@ Ils reproduisent la transformation observée, mesurent un contraste d'au moins
 pixel, elle fausserait le fond mesuré ; chaque capture est recadrée sur les pixels
 qui diffèrent du fond, sinon un bloc large autour d'un libellé court noierait ses
 lettres), vérifient les pixels jaunes des libellés et de leur soulignement,
-le fond noir, le dégradé bleu, les images et les débordements.
+le fond noir, le dégradé bleu, les images et les débordements. Pour Scatholique,
+ils vérifient aussi le cadre après perte des styles d'en-tête, les deux paragraphes
+et leurs couleurs explicites sous une citation grise, ainsi que l'absence de
+marges ou bordures CSS autour des graphiques d'action.
 Vérifier la couleur peinte, pas seulement `color`, car les modes
 de fusion modifient le rendu final. WebKit n'est pas
 l'application Gmail iPhone : terminer par un test reçu sur l'appareil, en clair et

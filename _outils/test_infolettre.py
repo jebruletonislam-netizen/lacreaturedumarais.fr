@@ -247,7 +247,7 @@ class RenduInfolettre(unittest.TestCase):
                 page = self.page(largeur)
                 self.assertEqual(page.locator('.gmail-screen').first.evaluate(
                     'e => getComputedStyle(e).mixBlendMode'
-                ), 'normal')
+                ), 'screen' if self.modele == 'scatholique' else 'normal')
                 self.assertEqual(page.locator('img').evaluate_all(
                     'images => images.filter(i => !i.complete || !i.naturalWidth).length'
                 ), 0)
@@ -351,6 +351,47 @@ class RenduInfolettreScatholique(RenduInfolettre):
                 for bouton in page.locator('.lettre-bouton').all():
                     self.assertGreaterEqual(bouton.bounding_box()['height'], 44)
                 page.close()
+
+    def test_gmail_sans_css_de_tete(self):
+        from PIL import Image
+        for largeur in (320, 390, 700):
+            with self.subTest(largeur=largeur):
+                page = self.page(largeur, sans_styles=True)
+                self.gmail(page)
+                self.inverser(page)
+                image = Image.open(io.BytesIO(page.locator('.lettre-cadre').screenshot())).convert('RGB')
+                self.assertLess(max(image.getpixel((5, 10))), 20, 'Fond blanc sans CSS de tete')
+                self.verifier_degrade(page.locator('.lettre-prose'))
+                for paragraphe in page.locator('.lettre-prose p').all():
+                    self.assertGreaterEqual(self.contraste(paragraphe), 4.5)
+                self.assertLessEqual(page.evaluate('document.documentElement.scrollWidth'), largeur)
+                page.close()
+
+    def test_paragraphes_blancs_meme_dans_une_citation(self):
+        page = self.page(390, sans_styles=True)
+        page.locator('.lettre-prose p').nth(1).evaluate("""p => {
+            const citation = document.createElement('div');
+            citation.style.color = '#808080';
+            p.replaceWith(citation);
+            citation.appendChild(p);
+        }""")
+        self.assertEqual(page.locator('.lettre-prose p').evaluate_all(
+            'ps => ps.map(p => getComputedStyle(p).color)'
+        ), ['rgb(255, 255, 255)', 'rgb(255, 255, 255)'])
+        page.close()
+
+    def test_boutons_complets_sans_bande_css(self):
+        page = self.page(390, sans_styles=True)
+        for image in page.locator('.lettre-libelle').all():
+            self.assertEqual(image.locator('..').evaluate("""a => {
+                const s = getComputedStyle(a);
+                return [s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft,
+                        s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth];
+            }"""), ['0px'] * 8, image.get_attribute('alt'))
+        self.assertEqual(page.locator(
+            'a[href="https://www.instagram.com/lacreaturedumarais/"] img'
+        ).count(), 1, 'Icone Instagram isolee susceptible de changer de couleur')
+        page.close()
 
 
 if __name__ == '__main__':
