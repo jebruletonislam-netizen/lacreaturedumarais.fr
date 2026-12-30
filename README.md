@@ -365,9 +365,13 @@ Buttondown (compte `lacreaturedumarais`, français, heure de Paris). Modèle de 
 sortie : `_outils/infolettre/monsieur-clerge.html`, repris pour
 `_outils/infolettre/scatholique.html` (document HTML complet, styles essentiels en ligne, sans ligne vide ;
 remplacer `{{POCHETTE}}` et `{{CLIP}}` par des URL absolues du site et préfixer le corps
-par `<!-- buttondown-editor-mode: plaintext -->`). Affecter `template: "naked"` à
-chaque campagne utilisant ce document : `modern` ajoute un second titre, une icône
-et de grandes marges autour du cadre. Ne pas changer le modèle des confirmations
+par `<!-- buttondown-editor-mode: plaintext -->`). Le plan gratuit refuse `naked`
+(`Your current plan doesn't include the Naked email template`) : Monsieur Clergé l'a
+utilisé, Scatholique passe par `classic`. Buttondown place alors le document dans
+son propre gabarit et y applique son CSS : `classic` impose 16 px et 600 px aux `p`
+et `div`, `modern` ajoute un en-tête (icône, sujet, date), un fond `#fafafa` et
+`div{color:#000}`. Le bloc `<style>` « Sans le gabarit naked » du modèle neutralise
+ces règles ; le reporter dans tout nouveau mail. Ne pas changer le modèle des confirmations
 d'inscription. Le document fournit son fond noir, son viewport et un cadre de
 640 px maximum, sans marge extérieure sur mobile. Le texte de présentation conserve
 les paragraphes validés par l'auteur (trois pour Monsieur Clergé, deux pour Scatholique). Le texte utilise Religath et ses ligatures,
