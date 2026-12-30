@@ -19,6 +19,8 @@ jobs:
       run: python3 -m unittest discover -s _outils -p 'test_*seo.py'
     - name: Check link validator
       run: python3 -m unittest discover -s _outils -p test_liens.py
+    - name: Check single platform collectors
+      run: python3 -m unittest discover -s _outils -p test_recolter_liens.py
     - name: Check the Mode Putride sewer lock
       run: python3 -m unittest discover -s _outils -p test_egouts.py
     - name: Build the site in the jekyll/builder container
