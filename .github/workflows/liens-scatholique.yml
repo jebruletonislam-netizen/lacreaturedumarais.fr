@@ -1,0 +1,54 @@
+name: Collecte des liens — Scatholique
+
+on:
+  schedule:
+    - cron: "11,41 23 5 1 *"
+    - cron: "11,41 * 6,7 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liens-scatholique
+  cancel-in-progress: false
+
+jobs:
+  recolter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Contrôler la fenêtre de collecte
+        id: periode
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Lancer la collecte depuis main."; exit 1
+          fi
+          maintenant=$(date -u +%s)
+          debut=$(date -u -d "2027-01-05T23:00:00Z" +%s)
+          fin=$(date -u -d "2027-01-08T00:00:00Z" +%s)
+          if [ "$EVENT" = "workflow_dispatch" ] || { [ "$maintenant" -ge "$debut" ] && [ "$maintenant" -lt "$fin" ]; }; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Hors de la fenêtre de sortie 2027 : aucune collecte."
+            echo "active=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.periode.outputs.active == 'true'
+        with:
+          persist-credentials: false
+      - name: Tester les collecteurs
+        if: steps.periode.outputs.active == 'true'
+        run: python3 -m unittest discover -s _outils -p test_recolter_liens.py
+      - name: Récolter les liens publics
+        if: steps.periode.outputs.active == 'true'
+        run: python3 -X utf8 _outils/recolter_liens.py "Scatholique" "$RUNNER_TEMP/liens-scatholique.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.periode.outputs.active == 'true'
+        with:
+          name: liens-scatholique-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/liens-scatholique.json
+          retention-days: 30
+          if-no-files-found: error

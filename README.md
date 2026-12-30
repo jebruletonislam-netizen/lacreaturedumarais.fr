@@ -500,6 +500,32 @@ et aux descriptions existantes.
 Le dialogue local ne comprend pas librement tous les sujets comme un modèle
 génératif. Une question sans trace fiable reçoit une réponse d'incertitude.
 
+### Récolte automatique des liens de Scatholique
+
+Le workflow [Collecte des liens — Scatholique](.github/workflows/liens-scatholique.yml)
+interroge les catalogues publics Apple Music et Deezer et la page Spotify officielle
+de Cul-Pointu, sans clé API ni dépendance supplémentaire. Il cherche le titre exact,
+vérifie l'artiste et refuse les éditions homonymes ambiguës. Les résultats ne sont
+jamais remplacés par des liens de recherche. Odesli n'est pas utilisé : son endpoint
+public renvoie désormais `401 PUBLIC_API_ACCESS_DEPRECATED`.
+
+Les tentatives sont prévues toutes les trente minutes à partir du 6 janvier 2027,
+00 h Paris, puis pendant les 6 et 7 janvier. Les crons GitHub peuvent arriver plusieurs
+heures en retard : aucun horaire exact n'est garanti. Le lancement manuel depuis
+`main` reste possible avec **Run workflow**. Chaque exécution fournit un résumé
+et un artifact `liens-scatholique-…`, conservé trente jours, contenant le JSON des liens,
+des plateformes manquantes et des erreurs. `en_attente` signifie que certains liens
+ne sont pas encore trouvés ; `erreur` fait échouer la collecte et conserve les liens
+déjà confirmés. Les tentatives suivantes continuent indépendamment.
+
+Commande locale : `python -X utf8 _outils\recolter_liens.py "Scatholique" "$env:TEMP\liens-scatholique.json"`.
+Tests : `python -X utf8 -m unittest discover -s _outils -p test_recolter_liens.py`.
+Les liens Apple peuvent apparaître avant la sortie : leur présence dans le catalogue
+ne prouve pas que l'écoute est disponible. La collecte ne modifie ni les pages du site,
+ni le brouillon Buttondown, et ne programme ni n'envoie de mail. Les catalogues sont
+actuellement petits ; atteindre 100 albums Deezer ou 200 résultats Apple nécessite
+de compléter la pagination, avec une erreur explicite plutôt qu'un relevé tronqué.
+
 ### Interface du dialogue
 
 - **Entrée** envoie, **Maj+Entrée** va à la ligne (champ multiligne, 2 000 caractères).
