@@ -8,10 +8,11 @@ Une fiche par cause et contexte, selon le [format du carnet](../SKILL.md). Place
 - Statut : ouvert.
 - Contexte et reproduction : mail en gabarit Buttondown `classic`, ouvert dans Gmail iPhone en sombre ; captures du propriétaire.
 - Attendu / observé : cadre noir, texte clair sur bleu nuit et actions jaunes ; cadre blanc, texte sombre sur rose et actions orangées. Android affiche une police différente dans les boutons.
-- Cause et preuve : les règles `u + .lettre-body` dépendent de la classe de notre `body`, absente dans l'habillage Buttondown. La simulation précédente conservait cette classe. Les règles de masque blanc et l'héritage de couleur peuvent aussi remplacer le jaune des libellés. Les polices distantes ne sont pas prises en charge uniformément.
-- Correction : `_outils/infolettre/scatholique.html` cible `u + div`, rétablit le jaune des liens et utilise des libellés PNG en Bebas Neue hors des masques de fusion.
-- Vérification : neuf contrôles ciblés réussis dans Edge, avec la vraie vignette lue depuis la branche du clip. Tests en clair, inversion simulée sans classe de body, sans CSS et sans polices distantes, à 320, 390, 700 et 1 440 px selon le contrôle ; contraste des libellés d'au moins 4,5:1. La marge vide ajoutée par Buttondown reste noire.
-- Prochaine vérification : réception réelle du nouveau brouillon sur Gmail Android et iPhone, en clair et sombre. La simulation ne prouve pas le comportement de l'application iPhone.
+- Cause et preuve : les premières corrections de sélecteur réussissaient seulement dans la simulation. De nouvelles captures montrent encore le cadre blanc sur iPhone sombre et des fonds de petites images blanchis sur Android. Retirer les blocs CSS puis simuler l'inversion reproduit le cadre blanc `(255,255,255)` et le texte sombre `(17,17,17)` de l'ancien modèle : la protection dépendait entièrement du CSS d'en-tête. Le second paragraphe héritait sa couleur. La cause exacte de la perte de CSS et de la recoloration des petites images sur les appareils reste non établie sans le HTML reçu.
+- Correction initiale non concluante : ciblage `u + div` et libellés seuls en PNG ; les neuf premiers contrôles ne couvraient pas le cadre sans CSS d'en-tête.
+- Nouvelle correction : `_outils/infolettre/scatholique.html` conserve fonds et masques en styles inline, donne explicitement du blanc aux deux paragraphes et utilise des graphiques d'action complets à 4x. L'icône Instagram est intégrée ; aucune marge CSS ne peut être inversée indépendamment du graphique.
+- Vérification : contrôles ciblés dans Edge avec la vraie vignette lue depuis la branche du clip : fond et contraste après perte du CSS d'en-tête, deux paragraphes sous une citation grise, liens jaunes et soulignements, absence de bandes CSS autour des boutons, sans polices distantes, à 320, 390, 700 et 1 440 px selon le contrôle.
+- Prochaine vérification : réception réelle du nouvel essai sur Gmail Android et iPhone, en clair et sombre. Les captures réelles invalident les anciennes conclusions ; la nouvelle simulation ne prouve toujours pas le comportement de l'application.
 
 ## ERR-003 — Égouts : attente intermittente au démarrage sur Edge
 
