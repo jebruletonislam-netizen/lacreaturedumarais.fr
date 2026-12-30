@@ -379,7 +379,12 @@ comme le site ; Cinzel, également prévu sur le site, prend le relais si Religa
 Book Antiqua, Palatino, Georgia, Times New Roman, puis `serif`, selon disponibilité.
 Les capitales sont conservées par `text-transform:uppercase` en ligne, sans modifier
 le texte source ; le corps reste à 16 px minimum. Bebas Neue reste prioritaire pour
-les boutons, puis Arial Narrow et Arial. Les déclarations de polices externes sont
+les boutons, puis Arial Narrow et Arial. Dans Scatholique, les dix libellés d’action
+sont des PNG `bouton-*.png` à 2x, en Bebas Neue et jaune `#ffcc00`, sur noir ou
+rouge `#b00000` selon le bouton. Ils conservent ainsi leur police et leur couleur
+sur Android et iPhone, même sans polices distantes. Chaque image porte le libellé
+en texte alternatif ; elle reste hors des conteneurs de fusion Gmail.
+Les déclarations de polices externes sont
 masquées à Outlook classique par une condition `!mso` : son moteur Word peut ignorer
 la pile de repli lorsqu'il rencontre `@font-face`. Le titre en Religath et la signature du
 site sont aussi fournis en PNG, avec texte alternatif, pour conserver leur dessin.
@@ -422,8 +427,9 @@ inspiré du bleu profond du site. Le dégradé reste dans le bloc CSS, jamais en
 les clients qui retirent les styles ou ignorent les dégradés gardent le bleu uni de secours.
 Gmail sur iPhone peut inverser les couleurs unies tout en conservant les dégradés :
 ne jamais verrouiller seulement le fond, au risque d'obtenir du texte sombre sur
-fond sombre. Le modèle cible Gmail avec `u + .lettre-body` (conserver le doctype
-et la classe du body), puis protège les fonds et le texte ensemble. Les deux
+fond sombre. Scatholique cible Gmail avec `u + div` : le gabarit Buttondown ne
+conserve pas la classe de notre `body`. Monsieur Clergé utilise encore
+`u + .lettre-body` avec son gabarit `naked`. Les deux
 conteneurs `gmail-screen` / `gmail-difference` entourent seulement le texte,
 jamais les images. Leur masque blanc protège le texte courant. Chaque libellé
 cliquable ajoute, dans cet ordre, `gmail-yellow`, `gmail-yellow-multiply` et
@@ -431,7 +437,9 @@ cliquable ajoute, dans cet ordre, `gmail-yellow`, `gmail-yellow-multiply` et
 avant la fusion avec le fond, sans colorer le rectangle du lien. Conserver ces
 trois couches à l'intérieur de `gmail-difference`, y compris pour les liens dans
 les paragraphes et le pied de page. Hors Gmail ou sans CSS, les spans héritent
-du jaune `#ffcc00` défini en ligne sur le lien. Pour les liens soulignés, répéter
+du jaune `#ffcc00` défini en ligne sur le lien ; Scatholique le répète explicitement
+sur les masques, pour que le blanc du texte courant ne l'emporte pas.
+Pour les liens soulignés, répéter
 `text-decoration:underline` sur `gmail-yellow-difference` : le trait doit appartenir
 au masque intérieur pour rester visible et jaune, notamment dans les paragraphes.
 Les boutons pleins utilisent
