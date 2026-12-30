@@ -324,6 +324,21 @@ class RenduInfolettreScatholique(RenduInfolettre):
         # Buttondown ne conserve pas la classe de notre body dans le body Gmail.
         page.locator('body > div').evaluate("e => e.removeAttribute('class')")
 
+    def test_fond_gmail_hors_cadre(self):
+        from PIL import Image
+        page = self.page(390)
+        self.gmail(page)
+        message = page.locator('body > div')
+        message.evaluate("""e => {
+            const marge = document.createElement('p');
+            marge.style.cssText = 'height:16px;margin:0';
+            e.prepend(marge);
+        }""")
+        self.inverser(page)
+        image = Image.open(io.BytesIO(message.screenshot())).convert('RGB')
+        self.assertLess(max(image.getpixel((5, 5))), 20, 'Marge Buttondown blanche')
+        page.close()
+
     def test_libelles_sans_polices_distantes(self):
         for largeur in (320, 390, 700):
             with self.subTest(largeur=largeur):
