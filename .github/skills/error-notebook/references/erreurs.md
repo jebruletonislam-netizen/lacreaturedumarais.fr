@@ -2,6 +2,17 @@
 
 Une fiche par cause et contexte, selon le [format du carnet](../SKILL.md). Placer les nouvelles fiches en tête.
 
+## ERR-004 — Infolettre Scatholique : inversion Gmail iPhone et libellés non jaunes
+
+- Date de dernière observation : 2026-12-30
+- Statut : ouvert.
+- Contexte et reproduction : mail en gabarit Buttondown `classic`, ouvert dans Gmail iPhone en sombre ; captures du propriétaire.
+- Attendu / observé : cadre noir, texte clair sur bleu nuit et actions jaunes ; cadre blanc, texte sombre sur rose et actions orangées. Android affiche une police différente dans les boutons.
+- Cause et preuve : les règles `u + .lettre-body` dépendent de la classe de notre `body`, absente dans l'habillage Buttondown. La simulation précédente conservait cette classe. Les règles de masque blanc et l'héritage de couleur peuvent aussi remplacer le jaune des libellés. Les polices distantes ne sont pas prises en charge uniformément.
+- Correction : `_outils/infolettre/scatholique.html` cible `u + div`, rétablit le jaune des liens et utilise des libellés PNG en Bebas Neue hors des masques de fusion.
+- Vérification : huit tests ciblés réussis dans Edge, avec la vraie vignette lue depuis la branche du clip. Tests en clair, inversion simulée sans classe de body, sans CSS et sans polices distantes, à 320, 390, 700 et 1 440 px selon le contrôle ; contraste des libellés d'au moins 4,5:1.
+- Prochaine vérification : réception réelle du nouveau brouillon sur Gmail Android et iPhone, en clair et sombre. La simulation ne prouve pas le comportement de l'application iPhone.
+
 ## ERR-003 — Égouts : attente intermittente au démarrage sur Edge
 
 - Date de dernière observation : 2026-12-27
