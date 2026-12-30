@@ -281,9 +281,9 @@ class RenduInfolettre(unittest.TestCase):
                     if mode == 'gmail-sombre':
                         self.inverser(page)
                     for lien in page.locator('a').all():
-                        if not lien.inner_text().strip():
+                        if not lien.inner_text().strip() and not lien.locator('.lettre-libelle').count():
                             continue
-                        texte = lien.locator('.gmail-yellow').first
+                        texte = lien.locator('.lettre-libelle, .gmail-yellow').first
                         self.assertEqual(texte.count(), 1, lien.inner_text())
                         image = Image.open(io.BytesIO(texte.screenshot())).convert('RGB')
                         pixels = image.tobytes()
@@ -318,6 +318,24 @@ class RenduInfolettreScatholique(RenduInfolettre):
         '{{POCHETTE}}': '/images/pochette-scatholique.jpg',
         '{{CLIP}}': '/images/infolettre/scatholique-clip.jpg',
     }
+
+    def gmail(self, page):
+        super().gmail(page)
+        # Buttondown ne conserve pas la classe de notre body dans le body Gmail.
+        page.locator('body > div').evaluate("e => e.removeAttribute('class')")
+
+    def test_libelles_sans_polices_distantes(self):
+        for largeur in (320, 390, 700):
+            with self.subTest(largeur=largeur):
+                page = self.page(largeur)
+                for image in page.locator('.lettre-libelle').all():
+                    self.assertEqual(image.evaluate(
+                        'e => !!e.naturalWidth && !e.closest(".gmail-difference")'
+                    ), True, image.get_attribute('alt'))
+                    self.assertGreaterEqual(self.contraste(image), 4.5)
+                for bouton in page.locator('.lettre-bouton').all():
+                    self.assertGreaterEqual(bouton.bounding_box()['height'], 44)
+                page.close()
 
 
 if __name__ == '__main__':
